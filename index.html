@@ -13,24 +13,20 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#03040c}
 body{font-family:Georgia,"Times New Roman",serif;cursor:crosshair;user-select:none;-webkit-tap-highlight-color:transparent}
 #sky{position:fixed;inset:0;width:100%;height:100%;display:block}
 .topline{position:fixed;z-index:2;top:max(22px,env(safe-area-inset-top));left:0;right:0;text-align:center;pointer-events:none;color:rgba(255,231,190,.7);font:600 10px/1.5 system-ui,sans-serif;letter-spacing:.42em;text-transform:uppercase;text-shadow:0 0 18px #ffb95a}
-.bottom{position:fixed;z-index:2;bottom:max(24px,env(safe-area-inset-bottom));left:0;right:0;text-align:center;pointer-events:none}
-#caption{margin:0 0 10px;color:#fff5dc;font:500 clamp(18px,2.4vw,28px)/1.1 Georgia,serif;letter-spacing:.08em;text-shadow:0 0 22px rgba(255,184,88,.55);opacity:0;transition:opacity .5s}
-#hint{color:rgba(240,239,255,.58);font:10px/1.5 system-ui,sans-serif;letter-spacing:.2em;text-transform:uppercase;transition:opacity .6s}
-.dot{display:inline-block;width:5px;height:5px;border-radius:50%;background:#ffd38a;margin:0 10px 1px 0;box-shadow:0 0 12px #ffc36f}
-@media(max-width:600px){.topline{font-size:8px;letter-spacing:.27em}#hint{font-size:8px;letter-spacing:.12em}}
-@media(prefers-reduced-motion:reduce){#caption{transition:none}}
+
+
 </style>
 </head>
 <body>
-<canvas id="sky" aria-label="Spectacle de feux d'artifice : un aigle, un guépard et Bonne année 2027 dessinés par des étincelles"></canvas>
+<canvas id="sky" aria-label="Spectacle de feux d'artifice interactif"></canvas>
 <div class="topline">Une nuit · Mille lumières · 2027</div>
-<div class="bottom"><p id="caption" aria-live="polite"></p><div id="hint"><span class="dot"></span>Touchez le ciel pour déclencher votre feu d’artifice</div></div>
+
 <script>
 (()=>{'use strict';
 const canvas=document.getElementById('sky'),ctx=canvas.getContext('2d',{alpha:false,desynchronized:true});
-const caption=document.getElementById('caption'),hint=document.getElementById('hint');
+
 const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
-let w=0,h=0,dpr=1,last=0,nextAuto=0,nextMasterpiece=0,stage=null,stageIndex=0,hintTimer=0;
+let w=0,h=0,dpr=1,last=0,nextAuto=0,nextMasterpiece=0,stage=null,stageIndex=0;
 const rockets=[],particles=[],rings=[],stars=[];
 const rand=(a,b)=>a+Math.random()*(b-a),pick=a=>a[Math.random()*a.length|0];
 const palettes=[
@@ -148,16 +144,15 @@ class Rocket{
  draw(){for(let i=0;i<this.trail.length;i++){const p=this.trail[i];ctx.globalAlpha=(i+1)/this.trail.length*.55;ctx.fillStyle=this.colors[1];ctx.fillRect(p[0],p[1],1.5,1.5)}ctx.globalAlpha=1;ctx.fillStyle='#fff8dc';ctx.beginPath();ctx.arc(this.x,this.y,2,0,6.28);ctx.fill()}
 }
 function launch(x=rand(w*.12,w*.88),y=rand(h*.12,h*.47),power=1){rockets.push(new Rocket(x,y,power))}
-function hideHint(){hint.style.opacity='0';clearTimeout(hintTimer);hintTimer=setTimeout(()=>{hint.style.display='none'},800)}
 function triggerUserFire(x,y){
- hideHint();const count=w<600?2:3;
+ const count=w<600?2:3;
  for(let i=0;i<count;i++)setTimeout(()=>launch(x+rand(-65,65),Math.max(55,y+rand(-115,25)),rand(1,1.35)),i*85);
  if(particles.length<700)burst(x,y,pick(palettes),.72,'ring');
 }
 addEventListener('pointerdown',e=>triggerUserFire(e.clientX,e.clientY),{passive:true});
 addEventListener('keydown',e=>{if(e.code==='Space'){e.preventDefault();triggerUserFire(rand(w*.25,w*.75),rand(h*.2,h*.6))}});
 
-const names=[['eagle','Un aigle prend son envol'],['cheetah','La vitesse à l’état pur'],['text','BONNE ANNÉE 2027']];
+const names=['eagle','wolf','text'];
 function beginMasterpiece(kind,now){
  const points=designs[kind];if(!points||!points.length)return false;
  const isText=kind==='text',ratio=isText?1500/360:960/520;
@@ -167,10 +162,9 @@ function beginMasterpiece(kind,now){
  const colors=isText?['#fff8e5','#ffd36e','#fff0bd']:kind==='eagle'?['#f7fbff','#d8edff','#ffe19a']:['#fff0c7','#ffbd62','#fff3d8'];
  const dots=points.map(p=>{
   const tx=left+p.x*tw,ty=top+p.y*th;
-  return {tx,ty,sx:tx+rand(-95,95),sy:h*.85+rand(-40,45),x:0,y:0,color:p.accent?(kind==='cheetah'?'#ffae48':'#ffd46f'):pick(colors),size:rand(.95,1.9),vx:rand(-2.7,2.7),vy:rand(-2.8,1.4),phase:rand(0,6.28)};
+  return {tx,ty,sx:tx+rand(-95,95),sy:h*.85+rand(-40,45),x:0,y:0,color:p.accent?(kind==='wolf'?'#e9d2ad':'#ffd46f'):pick(colors),size:rand(.95,1.9),vx:rand(-2.7,2.7),vy:rand(-2.8,1.4),phase:rand(0,6.28)};
  });
  stage={kind,dots,start:now,assemble:1150,hold:isText?3000:2300,dissolve:1050};
- caption.textContent=names.find(n=>n[0]===kind)[1];caption.style.opacity='1';
  return true;
 }
 function drawStage(now){
@@ -195,7 +189,7 @@ function drawStage(now){
   if(p.size>1.45&&alpha>.55){ctx.globalAlpha=alpha*.22;ctx.beginPath();ctx.arc(p.x,p.y,3.8,0,6.28);ctx.fill()}
  }
  ctx.globalAlpha=1;
- if(elapsed>total){stage=null;caption.style.opacity='0';nextMasterpiece=now+500}
+ if(elapsed>total){stage=null;nextMasterpiece=now+500}
 }
 function frame(now){
  const dt=Math.min(38,now-(last||now));last=now;
@@ -204,7 +198,7 @@ function frame(now){
  ctx.globalAlpha=1;
  if(now>nextAuto){nextAuto=now+(reduced?2600:1550);const edge=Math.random()<.5;launch(edge?rand(w*.08,w*.25):rand(w*.75,w*.92),rand(h*.12,h*.48),rand(.78,1.12))}
  if(now>nextMasterpiece&&!stage){
-  const kind=names[stageIndex%names.length][0];
+  const kind=names[stageIndex%names.length];
   if(beginMasterpiece(kind,now)){stageIndex++;nextMasterpiece=now+6200}
  }
  for(let i=rockets.length-1;i>=0;i--){const r=rockets[i];r.update(dt);r.draw();if(r.dead)rockets.splice(i,1)}
