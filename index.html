@@ -61,17 +61,16 @@ function rasterText(){
  g.font='900 198px system-ui, "DejaVu Sans", sans-serif';
  g.lineWidth=10;g.strokeStyle='#fff';g.strokeText('BONNE ANNÉE',1200,168,2260);
  g.fillStyle='#fff';g.fillText('BONNE ANNÉE',1200,168,2260);
- g.letterSpacing='13px';g.font='900 258px system-ui, "DejaVu Sans", sans-serif';
- g.lineWidth=12;g.strokeText('2027',1200,455,1500);
- g.fillText('2027',1200,455,1500);
+ g.letterSpacing='13px';g.font='900 300px system-ui, "DejaVu Sans", sans-serif';
+ g.lineWidth=15;g.strokeText('2027',1200,455,1640);
+ g.fillText('2027',1200,455,1640);
  const data=g.getImageData(0,0,c.width,c.height).data,raw=[];
+ // Keep every point on a tight 2px lattice; no random thinning means clean letter edges.
  for(let y=0;y<c.height;y+=2)for(let x=0;x<c.width;x+=2){
-  if(data[(y*c.width+x)*4+3]>175)raw.push({x,y,tone:y>310?1:0});
+  const coverage=data[(y*c.width+x)*4+3]/255;
+  if(coverage>.42)raw.push({x,y,tone:y>310?1:0,coverage});
  }
- let seed=2027;const random=()=>{seed=(seed*1664525+1013904223)>>>0;return seed/4294967296};
- for(let i=raw.length-1;i>0;i--){const j=Math.floor(random()*(i+1));[raw[i],raw[j]]=[raw[j],raw[i]]}
- const selected=raw.slice(0,Math.min(5200,raw.length));
- return selected.map(p=>({x:p.x/c.width,y:p.y/c.height,tone:p.tone,edge:true}));
+ return raw.map(p=>({x:p.x/c.width,y:p.y/c.height,tone:p.tone,edge:p.coverage<.88,coverage:p.coverage}));
 }
 const designs={eagle:parseMask(eagleMask),wolf:parseMask(wolfMask),text:rasterText()};
 
@@ -135,12 +134,12 @@ function beginMasterpiece(kind,now){
  const dots=points.map((p,i)=>{
   const palette=palettesByTone[p.tone]||palettesByTone[0];
   const color=pick(palette),edge=!!p.edge;
-  const jitter=isText?rand(-.12,.12):(edge?rand(-.9,.9):rand(-2.45,2.45));
-  const x=p.x*tw+jitter,y=p.y*th+(isText?rand(-.1,.1):rand(edge?-.55:-1.5,edge?.55:1.5));
-  const size=isText?rand(.72,1.16):(edge?rand(.55,.92):rand(.38,.76));
-  const alpha=isText?rand(.93,1):(edge?rand(.78,1):rand(.62,.9));
+  const jitter=isText?0:(edge?rand(-.9,.9):rand(-2.45,2.45));
+  const x=p.x*tw+jitter,y=p.y*th+(isText?0:rand(edge?-.55:-1.5,edge?.55:1.5));
+  const size=isText?.8+(p.coverage||1)*.19:(edge?rand(.55,.92):rand(.38,.76));
+  const alpha=isText?.84+(p.coverage||1)*.16:(edge?rand(.78,1):rand(.62,.9));
   layerCtx.globalAlpha=alpha;layerCtx.fillStyle=color;
-  if(i%(isText?29:31)===0){layerCtx.shadowColor=color;layerCtx.shadowBlur=isText?1.1:1.6}else layerCtx.shadowBlur=0;
+  if(i%(isText?47:31)===0){layerCtx.shadowColor=color;layerCtx.shadowBlur=isText?1.05:1.6}else layerCtx.shadowBlur=0;
   layerCtx.beginPath();layerCtx.arc(x,y,size,0,6.28);layerCtx.fill();layerCtx.shadowBlur=0;
   if(!isText&&i%5===0){const angle=rand(0,6.28),length=rand(.9,2.5);layerCtx.globalAlpha=alpha*.34;layerCtx.strokeStyle=color;layerCtx.lineWidth=rand(.3,.55);layerCtx.beginPath();layerCtx.moveTo(x,y);layerCtx.lineTo(x+Math.cos(angle)*length,y+Math.sin(angle)*length);layerCtx.stroke()}
   if(!isText&&edge&&i%9===0){layerCtx.globalAlpha=alpha*.58;layerCtx.strokeStyle=color;layerCtx.lineWidth=.5;layerCtx.beginPath();layerCtx.moveTo(x-1.35,y);layerCtx.lineTo(x+1.35,y);layerCtx.moveTo(x,y-1.35);layerCtx.lineTo(x,y+1.35);layerCtx.stroke()}
