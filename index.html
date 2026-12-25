@@ -22,38 +22,13 @@ body{font-family:Georgia,"Times New Roman",serif;cursor:crosshair;user-select:no
 
 
 
-.topline{opacity:0;transition:opacity .8s ease}
-#entryScreen{position:fixed;inset:0;z-index:8;display:grid;place-items:center;padding:24px;background:linear-gradient(180deg,rgba(2,8,19,.42),rgba(2,8,19,.12) 48%,rgba(2,8,19,.40));backdrop-filter:brightness(.76);transition:opacity .85s ease,visibility .85s ease;cursor:default}
-#entryScreen.is-leaving{opacity:0;visibility:hidden;pointer-events:none}
-.entry-card{text-align:center;color:#fff5df;transform:translateY(-2vh);text-shadow:0 2px 30px rgba(0,0,0,.55)}
-.entry-kicker{margin:0 0 4px;color:rgba(255,229,188,.86);font:600 10px/1.4 system-ui,sans-serif;letter-spacing:.38em}
-.entry-card h1{margin:0 0 28px;font:400 clamp(90px,19vw,190px)/.94 Georgia,"Times New Roman",serif;letter-spacing:.045em;color:#fff1d1;text-shadow:0 0 18px rgba(255,198,118,.22),0 0 60px rgba(255,185,98,.22)}
-#startShow{height:56px;display:inline-flex;align-items:center;justify-content:center;gap:12px;padding:0 24px;border:1px solid rgba(255,224,174,.75);border-radius:999px;background:rgba(8,18,32,.52);color:#fff0d1;box-shadow:0 8px 34px rgba(0,0,0,.24),inset 0 0 18px rgba(255,217,160,.06);backdrop-filter:blur(12px);cursor:pointer;font:600 10px/1 system-ui,sans-serif;letter-spacing:.16em;transition:transform .22s ease,background .22s ease,border-color .22s ease}
-#startShow:hover{transform:translateY(-2px);background:rgba(40,40,42,.78);border-color:#fff1d2}
-#startShow svg{width:17px;height:17px;fill:currentColor;stroke:none}
-.entry-note{margin:17px 0 0;color:rgba(255,231,199,.7);font:500 9px/1.5 system-ui,sans-serif;letter-spacing:.21em}
-#soundToggle{opacity:0;visibility:hidden;pointer-events:none;transform:translateY(8px)}
-body.is-started .topline{opacity:1}
-body.is-started #soundToggle{opacity:1;visibility:visible;pointer-events:auto;transform:translateY(0)}
-@media(max-width:600px){.entry-kicker{font-size:9px;letter-spacing:.28em}#startShow{height:52px;padding:0 18px;font-size:9px;letter-spacing:.11em}.entry-note{font-size:8px}}
-@media(prefers-reduced-motion:reduce){#entryScreen,#startShow{transition:none}}
+.topline{opacity:1}
 
 </style>
 </head>
 <body>
 <canvas id="sky" aria-label="Spectacle de feux d'artifice interactif"></canvas>
 <div class="topline">Une nuit · Mille lumières · 2027</div>
-<section id="entryScreen" aria-label="Entrée dans le spectacle">
- <div class="entry-card">
-  <p class="entry-kicker">UNE NUIT DE LUMIÈRE</p>
-  <h1>2027</h1>
-  <button id="startShow" type="button">
-   <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>
-   <span>ENTRER DANS LE SPECTACLE</span>
-  </button>
-  <p class="entry-note">LA MUSIQUE DÉMARRE À L’ENTRÉE</p>
- </div>
-</section>
 <button id="soundToggle" type="button" aria-label="Activer le son" aria-pressed="false" title="Activer le son">
  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg><span id="soundLabel">Activer le son</span>
 </button>
@@ -66,7 +41,6 @@ body.is-started #soundToggle{opacity:1;visibility:visible;pointer-events:auto;tr
 (()=>{'use strict';
 const canvas=document.getElementById('sky'),ctx=canvas.getContext('2d',{alpha:false,desynchronized:true});
 const music=document.getElementById('backgroundMusic'),soundButton=document.getElementById('soundToggle');
-const entryScreen=document.getElementById('entryScreen'),startButton=document.getElementById('startShow');
 const cityImage=new Image();cityImage.src='assets/images/city-night-background.webp';
 const soundFiles=['fireworkBurst','fireworkWhistle','fireworkEcho'].map(id=>document.getElementById(id));
 let soundEnabled=false,lastBurstSound=0,lastWhistleSound=0,soundAttempt=0;
@@ -79,18 +53,10 @@ function setSoundEnabled(enabled){
  soundButton.title=enabled?'Couper le son':'Activer le son';
  document.getElementById('soundLabel').textContent=enabled?'Son activé':'Activer le son';
  soundButton.innerHTML=(enabled?'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg>':'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="m16 9 5 6m0-6-5 6"/></svg>')+'<span id="soundLabel">'+(enabled?'Son activé':'Activer le son')+'</span>';
- if(enabled){
-  music.play().then(()=>{if(attempt===soundAttempt)soundButton.dataset.ready='true'}).catch(error=>{
-   if(attempt!==soundAttempt)return;
-   soundEnabled=false;soundButton.setAttribute('aria-pressed','false');
-   soundButton.dataset.ready='false';soundButton.title='Réactiver le son';
-   soundButton.setAttribute('aria-label','Activer le son');
-   document.getElementById('soundLabel').textContent='Activer le son';
-   console.info('Audio playback was not allowed by the browser.',error.name);
-  });
- }else{music.pause();soundButton.dataset.ready='false'}
+ if(enabled){music.play().catch(()=>{soundEnabled=false;soundButton.setAttribute('aria-pressed','false');document.getElementById('soundLabel').textContent='Activer le son';});}else{music.pause();soundButton.dataset.ready='false'}
 }
 soundButton.addEventListener('pointerdown',e=>e.stopPropagation());
+setSoundEnabled(false);
 function playFireworkSound(kind,now){
  if(!soundEnabled)return;
  if(kind==='burst'){
@@ -106,7 +72,7 @@ function playFireworkSound(kind,now){
 
 
 const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
-let w=0,h=0,dpr=1,last=0,nextAuto=0,nextMasterpiece=0,stage=null,stageIndex=0,started=false;
+let w=0,h=0,dpr=1,last=0,nextAuto=0,nextMasterpiece=0,stage=null,stageIndex=0;
 const rockets=[],particles=[],rings=[],stars=[],buildings=[],waterGlints=[];
 const rand=(a,b)=>a+Math.random()*(b-a),pick=a=>a[Math.random()*a.length|0];
 const palettes=[
@@ -350,24 +316,9 @@ function triggerUserFire(x,y){
  for(let i=0;i<count;i++)setTimeout(()=>launch(x+rand(-65,65),Math.max(55,y+rand(-115,25)),rand(1,1.35)),i*85);
  if(particles.length<700)burst(x,y,pick(palettes),.72,'ring');
 }
-function startShow(){
- if(started)return;
- started=true;
- document.body.classList.add('is-started');
- entryScreen.classList.add('is-leaving');
- setSoundEnabled(true);
- const now=performance.now();
- nextAuto=now+480;nextMasterpiece=now+1350;
- for(let i=0;i<(w<600?3:4);i++){
-  setTimeout(()=>launch(rand(w*.22,w*.78),rand(h*.17,h*.43),rand(1.08,1.34)),i*155);
- }
- setTimeout(()=>entryScreen.remove(),950);
-}
-startButton.addEventListener('pointerdown',e=>e.stopPropagation());
-startButton.addEventListener('click',startShow);
 soundButton.addEventListener('click',()=>setSoundEnabled(!soundEnabled));
-addEventListener('pointerdown',e=>{if(!started)return;if(!soundEnabled)setSoundEnabled(true);triggerUserFire(e.clientX,e.clientY)},{passive:true});
-addEventListener('keydown',e=>{if(e.code==='Space'||e.code==='Enter'){e.preventDefault();if(!started){startShow();return}if(!soundEnabled)setSoundEnabled(true);triggerUserFire(rand(w*.25,w*.75),rand(h*.2,h*.6))}});
+addEventListener('pointerdown',e=>{if(!soundEnabled)setSoundEnabled(true);triggerUserFire(e.clientX,e.clientY)},{passive:true});
+addEventListener('keydown',e=>{if(e.code==='Space'){e.preventDefault();if(!soundEnabled)setSoundEnabled(true);triggerUserFire(rand(w*.25,w*.75),rand(h*.2,h*.6))}});
 
 const names=['eagle','wolf','text'];
 function beginMasterpiece(kind,now){
@@ -494,7 +445,6 @@ function drawStage(now){
 function frame(now){
  const dt=Math.min(38,now-(last||now));last=now;
  drawNightCity(now);
- if(!started){requestAnimationFrame(frame);return;}
  if(now>nextAuto){nextAuto=now+(reduced?2600:1550);const edge=Math.random()<.5;launch(edge?rand(w*.08,w*.25):rand(w*.75,w*.92),rand(h*.12,h*.48),rand(.78,1.12))}
  if(now>nextMasterpiece&&!stage){
   const kind=names[stageIndex%names.length];
@@ -508,7 +458,7 @@ function frame(now){
  ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over';
  requestAnimationFrame(frame);
 }
-nextAuto=Infinity;nextMasterpiece=Infinity;
+nextAuto=performance.now()+450;nextMasterpiece=performance.now()+1200;
 requestAnimationFrame(frame);
 })();
 </script>
