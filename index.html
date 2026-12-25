@@ -56,7 +56,7 @@ function playFireworkSound(kind,now){
  }else{
   if(now-lastWhistleSound<720)return;lastWhistleSound=now;
  }
- const source=kind==='burst'?soundFiles[0]:kind==='whistle'?soundFiles[1]:soundFiles[2];
+ const source=kind==='burst'?(Math.random()<.24?soundFiles[2]:soundFiles[0]):kind==='whistle'?soundFiles[1]:soundFiles[2];
  const audio=source.cloneNode();audio.volume=kind==='burst'?.68:.36;audio.play().catch(()=>{});
  audio.addEventListener('ended',()=>audio.remove(),{once:true});
 }
