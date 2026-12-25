@@ -154,7 +154,8 @@ function beginMasterpiece(kind,now){
   dots.push({x:left+eyeX,y:top+eyeY,color:'#fff0b5',size:1.8,phase:rand(0,6.28),edge:true});dots.push({x:left+noseX,y:top+noseY,color:'#f5d99b',size:1.1,phase:rand(0,6.28),edge:true});
  }
  layerCtx.globalAlpha=1;layerCtx.shadowBlur=0;
- const sparkles=dots.filter((_,i)=>i%Math.max(1,Math.ceil(dots.length/125))===0).slice(0,125);
+ const sparkleCount=isText?220:125;
+ const sparkles=dots.filter((_,i)=>i%Math.max(1,Math.ceil(dots.length/sparkleCount))===0).slice(0,sparkleCount);
  const cx=left+tw/2,cy=top+th/2,maxRadius=Math.hypot(tw,th)*.56;
  stage={kind,layer,left,top,tw,th,cx,cy,maxRadius,sparkles,start:now,assemble:reduced?600:1350,hold:isText?4300:2600,dissolve:isText?1450:1100};
  return true;
@@ -193,7 +194,7 @@ function drawStage(now){
   ctx.save();ctx.globalAlpha=fade;ctx.globalCompositeOperation='source-over';ctx.drawImage(stage.layer,stage.left,stage.top,stage.tw,stage.th);ctx.restore();
   if(elapsed<stage.assemble+stage.hold){
    ctx.save();ctx.globalCompositeOperation='lighter';
-   for(const p of stage.sparkles){const glow=.25+.75*Math.pow(Math.max(0,Math.sin(now*.004+p.phase)),3);ctx.globalAlpha=glow*.8;ctx.fillStyle='#fff8dc';ctx.beginPath();ctx.arc(p.x,p.y,p.size,0,6.28);ctx.fill();if(p.edge&&glow>.82){ctx.globalAlpha=glow*.55;ctx.strokeStyle=p.color;ctx.lineWidth=.55;ctx.beginPath();ctx.moveTo(p.x-2,p.y);ctx.lineTo(p.x+2,p.y);ctx.moveTo(p.x,p.y-2);ctx.lineTo(p.x,p.y+2);ctx.stroke()}}
+   for(const p of stage.sparkles){const wave=Math.max(0,Math.sin(now*(stage.kind==='text'?.006:.004)+p.phase));const glow=stage.kind==='text'?.08+.92*Math.pow(wave,9):.25+.75*Math.pow(wave,3);ctx.globalAlpha=glow*.9;ctx.fillStyle='#fff8dc';ctx.beginPath();ctx.arc(p.x,p.y,p.size*(stage.kind==='text'?1.25:1),0,6.28);ctx.fill();if(p.edge&&glow>(stage.kind==='text'?.72:.82)){ctx.globalAlpha=glow*.65;ctx.strokeStyle=p.color;ctx.lineWidth=stage.kind==='text'?.7:.55;ctx.beginPath();ctx.moveTo(p.x-2.4,p.y);ctx.lineTo(p.x+2.4,p.y);ctx.moveTo(p.x,p.y-2.4);ctx.lineTo(p.x,p.y+2.4);ctx.stroke()}}
    ctx.restore();
   }else if(fade>0){
    ctx.save();ctx.globalCompositeOperation='lighter';
