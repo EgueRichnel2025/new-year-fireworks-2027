@@ -134,6 +134,12 @@ function beginMasterpiece(kind,now){
   if(edge&&i%9===0){layerCtx.globalAlpha=alpha*.58;layerCtx.strokeStyle=color;layerCtx.lineWidth=.5;layerCtx.beginPath();layerCtx.moveTo(x-1.35,y);layerCtx.lineTo(x+1.35,y);layerCtx.moveTo(x,y-1.35);layerCtx.lineTo(x,y+1.35);layerCtx.stroke()}
   return{x:left+x,y:top+y,color,size:rand(.6,1.25),phase:rand(0,6.28),edge};
  });
+ if(kind==='wolf'){
+  const eyeX=.223*tw,eyeY=.124*th;
+  layerCtx.globalAlpha=.98;layerCtx.fillStyle='#fff0b5';layerCtx.shadowColor='#ffd982';layerCtx.shadowBlur=3;
+  layerCtx.beginPath();layerCtx.arc(eyeX,eyeY,1.35,0,6.28);layerCtx.fill();layerCtx.shadowBlur=0;
+  dots.push({x:left+eyeX,y:top+eyeY,color:'#fff0b5',size:1.5,phase:rand(0,6.28),edge:true});
+ }
  layerCtx.globalAlpha=1;layerCtx.shadowBlur=0;
  const sparkles=dots.filter((_,i)=>i%Math.max(1,Math.ceil(dots.length/125))===0).slice(0,125);
  const cx=left+tw/2,cy=top+th/2,maxRadius=Math.hypot(tw,th)*.56;
