@@ -55,13 +55,23 @@ const wolfMask='146,8,0,1;152,4,0,1;158,8,0,1;142,14,0,1;152,14,0,0;162,16,1,1;1
 function parseMask(encoded){return encoded.split(';').map(v=>{const [x,y,tone,edge]=v.split(',').map(Number);return{x:x/1000,y:y/1000,tone,edge}})}
 
 function rasterText(){
- const c=document.createElement('canvas');c.width=1500;c.height=360;
- const g=c.getContext('2d',{willReadFrequently:true});g.fillStyle='#fff';g.textAlign='center';g.textBaseline='middle';
- g.font='900 132px system-ui, sans-serif';g.fillText('BONNE ANNÉE',750,112,1400);
- g.font='900 174px system-ui, sans-serif';g.fillText('2027',750,267,1400);
- const d=g.getImageData(0,0,c.width,c.height).data,raw=[];
- for(let y=0;y<c.height;y+=3)for(let x=0;x<c.width;x+=3){if(d[(y*c.width+x)*4+3]>100)raw.push({x:x/c.width,y:y/c.height,accent:false})}
- const stride=Math.max(1,Math.ceil(raw.length/1050));return raw.filter((_,i)=>i%stride===0).slice(0,1050);
+ const c=document.createElement('canvas');c.width=2400;c.height=620;
+ const g=c.getContext('2d',{willReadFrequently:true});
+ g.textAlign='center';g.textBaseline='middle';g.lineJoin='round';g.miterLimit=2;g.letterSpacing='7px';
+ g.font='900 198px system-ui, "DejaVu Sans", sans-serif';
+ g.lineWidth=10;g.strokeStyle='#fff';g.strokeText('BONNE ANNÉE',1200,168,2260);
+ g.fillStyle='#fff';g.fillText('BONNE ANNÉE',1200,168,2260);
+ g.letterSpacing='13px';g.font='900 258px system-ui, "DejaVu Sans", sans-serif';
+ g.lineWidth=12;g.strokeText('2027',1200,455,1500);
+ g.fillText('2027',1200,455,1500);
+ const data=g.getImageData(0,0,c.width,c.height).data,raw=[];
+ for(let y=0;y<c.height;y+=2)for(let x=0;x<c.width;x+=2){
+  if(data[(y*c.width+x)*4+3]>175)raw.push({x,y,tone:y>310?1:0});
+ }
+ let seed=2027;const random=()=>{seed=(seed*1664525+1013904223)>>>0;return seed/4294967296};
+ for(let i=raw.length-1;i>0;i--){const j=Math.floor(random()*(i+1));[raw[i],raw[j]]=[raw[j],raw[i]]}
+ const selected=raw.slice(0,Math.min(5200,raw.length));
+ return selected.map(p=>({x:p.x/c.width,y:p.y/c.height,tone:p.tone,edge:true}));
 }
 const designs={eagle:parseMask(eagleMask),wolf:parseMask(wolfMask),text:rasterText()};
 
