@@ -123,14 +123,15 @@ function beginMasterpiece(kind,now){
  const dots=points.map((p,i)=>{
   const palette=palettesByTone[p.tone]||palettesByTone[0];
   const color=pick(palette),edge=!!p.edge;
-  const jitter=edge?rand(-.65,.65):rand(-1.65,1.65);
+  const jitter=edge?rand(-.9,.9):rand(-2.45,2.45);
   const x=p.x*tw+jitter,y=p.y*th+rand(edge?-.55:-1.5,edge?.55:1.5);
   const size=edge?rand(.55,.92):rand(.38,.76);
   const alpha=edge?rand(.78,1):rand(.62,.9);
   layerCtx.globalAlpha=alpha;layerCtx.fillStyle=color;
   if(i%31===0){layerCtx.shadowColor=color;layerCtx.shadowBlur=1.6}else layerCtx.shadowBlur=0;
   layerCtx.beginPath();layerCtx.arc(x,y,size,0,6.28);layerCtx.fill();layerCtx.shadowBlur=0;
-  if(edge&&i%4===0){layerCtx.globalAlpha=alpha*.55;layerCtx.strokeStyle=color;layerCtx.lineWidth=.45;layerCtx.beginPath();layerCtx.moveTo(x-1.35,y);layerCtx.lineTo(x+1.35,y);layerCtx.moveTo(x,y-1.35);layerCtx.lineTo(x,y+1.35);layerCtx.stroke()}
+  if(i%5===0){const angle=rand(0,6.28),length=rand(.9,2.5);layerCtx.globalAlpha=alpha*.34;layerCtx.strokeStyle=color;layerCtx.lineWidth=rand(.3,.55);layerCtx.beginPath();layerCtx.moveTo(x,y);layerCtx.lineTo(x+Math.cos(angle)*length,y+Math.sin(angle)*length);layerCtx.stroke()}
+  if(edge&&i%9===0){layerCtx.globalAlpha=alpha*.58;layerCtx.strokeStyle=color;layerCtx.lineWidth=.5;layerCtx.beginPath();layerCtx.moveTo(x-1.35,y);layerCtx.lineTo(x+1.35,y);layerCtx.moveTo(x,y-1.35);layerCtx.lineTo(x,y+1.35);layerCtx.stroke()}
   return{x:left+x,y:top+y,color,size:rand(.6,1.25),phase:rand(0,6.28),edge};
  });
  layerCtx.globalAlpha=1;layerCtx.shadowBlur=0;
