@@ -161,7 +161,7 @@ function triggerUserFire(x,y){
  if(particles.length<700)burst(x,y,pick(palettes),.72,'ring');
 }
 addEventListener('pointerdown',e=>{if(!soundEnabled)setSoundEnabled(true);triggerUserFire(e.clientX,e.clientY)},{passive:true});
-addEventListener('keydown',e=>{if(e.code==='Space'){e.preventDefault();triggerUserFire(rand(w*.25,w*.75),rand(h*.2,h*.6))}});
+addEventListener('keydown',e=>{if(e.code==='Space'){e.preventDefault();if(!soundEnabled)setSoundEnabled(true);triggerUserFire(rand(w*.25,w*.75),rand(h*.2,h*.6))}});
 
 const names=['eagle','wolf','text'];
 function beginMasterpiece(kind,now){
