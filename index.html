@@ -249,25 +249,27 @@ function drawWaterfront(t){
 }
 function drawNightCity(t){
  ctx.globalCompositeOperation='source-over';ctx.globalAlpha=1;
- const sky=ctx.createLinearGradient(0,0,0,h);
- sky.addColorStop(0,'#030b1d');sky.addColorStop(.34,'#102947');
- sky.addColorStop(.68,'#31516d');sky.addColorStop(1,'#172b43');
- ctx.fillStyle=sky;ctx.fillRect(0,0,w,h);
- glow(w*.52,h*.56,Math.max(w,h)*.48,'#d38d66',.16);
- glow(w*.8,h*.52,w*.28,'#417da6',.14);
- for(const s of stars){
-  const tw=.6+.4*Math.sin(t*.0018+s.p);
-  ctx.globalAlpha=s.a*tw;ctx.fillStyle='#deebff';
-  ctx.beginPath();ctx.arc(s.x,s.y,s.r,0,6.28);ctx.fill();
+ ctx.fillStyle='#07162a';ctx.fillRect(0,0,w,h);
+ if(cityImage.complete&&cityImage.naturalWidth){
+  const iw=cityImage.naturalWidth,ih=cityImage.naturalHeight;
+  const scale=Math.max(w/iw,h/ih);
+  const sw=w/scale,sh=h/scale;
+  const sx=(iw-sw)*.5,sy=(ih-sh)*.5;
+  ctx.drawImage(cityImage,sx,sy,sw,sh,0,0,w,h);
+  const atmosphere=ctx.createLinearGradient(0,0,0,h);
+  atmosphere.addColorStop(0,'rgba(2,8,20,.22)');
+  atmosphere.addColorStop(.48,'rgba(2,8,20,.015)');
+  atmosphere.addColorStop(.78,'rgba(2,8,20,.06)');
+  atmosphere.addColorStop(1,'rgba(2,8,20,.27)');
+  ctx.fillStyle=atmosphere;ctx.fillRect(0,0,w,h);
+ }else{
+  const fallback=ctx.createLinearGradient(0,0,0,h);
+  fallback.addColorStop(0,'#030b1d');fallback.addColorStop(1,'#18324c');
+  ctx.fillStyle=fallback;ctx.fillRect(0,0,w,h);
  }
- ctx.globalAlpha=1;
- // Quiet moon with a clean, unobstructed night sky.
- const mx=w*.82,my=h*.16,mr=Math.max(13,Math.min(w,h)*.025);
- glow(mx,my,mr*6,'#b9d9f4',.2);
- ctx.fillStyle='#fff0cf';ctx.globalAlpha=.88;ctx.beginPath();ctx.arc(mx,my,mr,0,6.28);ctx.fill();
- ctx.globalAlpha=.1;ctx.fillStyle='#7d9cba';ctx.beginPath();
- ctx.arc(mx-mr*.35,my-mr*.2,mr*.82,0,6.28);ctx.fill();ctx.globalAlpha=1;
- drawWaterfront(t);
+ const vignette=ctx.createRadialGradient(w*.5,h*.46,Math.min(w,h)*.2,w*.5,h*.46,Math.max(w,h)*.78);
+ vignette.addColorStop(0,'rgba(0,0,0,0)');vignette.addColorStop(1,'rgba(1,6,15,.24)');
+ ctx.fillStyle=vignette;ctx.fillRect(0,0,w,h);
 }
 function resize(){
  dpr=Math.min(devicePixelRatio||1,1.1);w=innerWidth;h=innerHeight;
