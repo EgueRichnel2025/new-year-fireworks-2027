@@ -109,39 +109,57 @@ const names=['eagle','wolf','text'];
 function beginMasterpiece(kind,now){
  const points=designs[kind];if(!points||!points.length)return false;
  const isText=kind==='text',ratio=isText?1500/360:(kind==='eagle'?960/440:507/486);
- let maxW=w*(isText?.9:(kind==='eagle'?.9:.72)),maxH=h*(isText?.52:(kind==='eagle'?.68:.68));
+ const maxW=w*(isText?.9:(kind==='eagle'?.9:.72)),maxH=h*(isText?.52:(kind==='eagle'?.68:.68));
  let tw=maxW,th=tw/ratio;if(th>maxH){th=maxH;tw=th*ratio}
  const left=(w-tw)/2,top=(h-th)/2-(isText?8:12);
- const colors=isText?['#fff8e5','#ffd36e','#fff0bd']:kind==='eagle'?['#ffc15b','#f7fbff','#ffe17b']:['#fff0d6','#e4efff','#ffd18b'];
- const dots=points.map(p=>{
-  const tx=left+p.x*tw,ty=top+p.y*th;
-  return {tx,ty,sx:tx+rand(-95,95),sy:h*.85+rand(-40,45),x:0,y:0,color:kind==='eagle'?colors[p.tone]:kind==='wolf'?colors[p.tone]:pick(colors),edge:p.edge,size:p.edge?rand(.9,1.35):rand(.5,.88),vx:rand(-1.9,1.9),vy:rand(-2.1,1.1),phase:rand(0,6.28)};
+ const palettesByTone=kind==='eagle'?
+  [['#e5a13d','#ffc15b','#f7d28a','#d88b2f'],['#fffaf0','#e8f4ff','#cfe3fb','#ffffff'],['#ffb32e','#ffcf5b','#ffe7a1']]:
+  kind==='wolf'?
+  [['#b5c4d8','#d5e1ef','#eef4fb','#8da2bc'],['#e7f0ff','#fff7e9','#d1e3fa'],['#e7ad59','#ffd78a','#fff0c7']]:
+  [['#fff8e5','#ffd36e','#fff0bd']];
+ const layer=document.createElement('canvas'),ratioPixels=Math.min(dpr,1.35);
+ layer.width=Math.max(1,Math.ceil(tw*ratioPixels));layer.height=Math.max(1,Math.ceil(th*ratioPixels));
+ const layerCtx=layer.getContext('2d');layerCtx.setTransform(ratioPixels,0,0,ratioPixels,0,0);
+ const dots=points.map((p,i)=>{
+  const palette=palettesByTone[p.tone]||palettesByTone[0];
+  const color=pick(palette),edge=!!p.edge;
+  const jitter=edge?rand(-.65,.65):rand(-1.65,1.65);
+  const x=p.x*tw+jitter,y=p.y*th+rand(edge?-.55:-1.5,edge?.55:1.5);
+  const size=edge?rand(.55,.92):rand(.38,.76);
+  const alpha=edge?rand(.78,1):rand(.62,.9);
+  layerCtx.globalAlpha=alpha;layerCtx.fillStyle=color;
+  if(i%31===0){layerCtx.shadowColor=color;layerCtx.shadowBlur=1.6}else layerCtx.shadowBlur=0;
+  layerCtx.beginPath();layerCtx.arc(x,y,size,0,6.28);layerCtx.fill();layerCtx.shadowBlur=0;
+  if(edge&&i%4===0){layerCtx.globalAlpha=alpha*.55;layerCtx.strokeStyle=color;layerCtx.lineWidth=.45;layerCtx.beginPath();layerCtx.moveTo(x-1.35,y);layerCtx.lineTo(x+1.35,y);layerCtx.moveTo(x,y-1.35);layerCtx.lineTo(x,y+1.35);layerCtx.stroke()}
+  return{x:left+x,y:top+y,color,size:rand(.6,1.25),phase:rand(0,6.28),edge};
  });
- stage={kind,dots,start:now,assemble:1150,hold:isText?3000:2300,dissolve:1050};
+ layerCtx.globalAlpha=1;layerCtx.shadowBlur=0;
+ const sparkles=dots.filter((_,i)=>i%Math.max(1,Math.ceil(dots.length/125))===0).slice(0,125);
+ const cx=left+tw/2,cy=top+th/2,maxRadius=Math.hypot(tw,th)*.56;
+ stage={kind,layer,left,top,tw,th,cx,cy,maxRadius,sparkles,start:now,assemble:reduced?600:1350,hold:isText?3000:2600,dissolve:1100};
  return true;
 }
 function drawStage(now){
  if(!stage)return;
  const elapsed=now-stage.start,total=stage.assemble+stage.hold+stage.dissolve;
- for(const p of stage.dots){
-  let alpha=1;
-  if(elapsed<stage.assemble){
-   const t=Math.min(1,elapsed/stage.assemble),ease=1-Math.pow(1-t,3);
-   p.x=p.sx+(p.tx-p.sx)*ease;p.y=p.sy+(p.ty-p.sy)*ease;
-   alpha=.25+.75*Math.min(1,t*1.5);
-  }else if(elapsed<stage.assemble+stage.hold){
-   const t=elapsed-stage.assemble;p.x=p.tx+Math.sin(t*.006+p.phase)*.5;p.y=p.ty+Math.cos(t*.005+p.phase)*.45;
-   alpha=.77+.23*Math.abs(Math.sin(t*.009+p.phase));
-  }else{
-   const t=Math.min(1,(elapsed-stage.assemble-stage.hold)/stage.dissolve),ease=t*t;
-   p.x=p.tx+p.vx*95*ease;p.y=p.ty+p.vy*95*ease+90*ease;
-   alpha=1-t;
+ if(elapsed<stage.assemble){
+  const t=Math.max(0,elapsed/stage.assemble),ease=1-Math.pow(1-t,2.15),radius=stage.maxRadius*ease;
+  ctx.save();ctx.beginPath();ctx.arc(stage.cx,stage.cy,Math.max(1,radius),0,6.28);ctx.clip();
+  ctx.drawImage(stage.layer,stage.left,stage.top,stage.tw,stage.th);ctx.restore();
+  if(t<.995){ctx.save();ctx.globalCompositeOperation='lighter';ctx.strokeStyle='#ffe3a2';ctx.lineWidth=1.5;ctx.shadowColor='#ffc66e';ctx.shadowBlur=9;ctx.globalAlpha=.7*(1-t*.35);ctx.beginPath();ctx.arc(stage.cx,stage.cy,radius,0,6.28);ctx.stroke();ctx.restore()}
+ }else{
+  const fade=elapsed<stage.assemble+stage.hold?1:Math.max(0,1-(elapsed-stage.assemble-stage.hold)/stage.dissolve);
+  ctx.save();ctx.globalAlpha=fade;ctx.drawImage(stage.layer,stage.left,stage.top,stage.tw,stage.th);ctx.restore();
+  if(elapsed<stage.assemble+stage.hold){
+   ctx.save();ctx.globalCompositeOperation='lighter';
+   for(const p of stage.sparkles){const glow=.25+.75*Math.pow(Math.max(0,Math.sin(now*.004+p.phase)),3);ctx.globalAlpha=glow*.8;ctx.fillStyle='#fff8dc';ctx.beginPath();ctx.arc(p.x,p.y,p.size,0,6.28);ctx.fill();if(p.edge&&glow>.82){ctx.globalAlpha=glow*.55;ctx.strokeStyle=p.color;ctx.lineWidth=.55;ctx.beginPath();ctx.moveTo(p.x-2,p.y);ctx.lineTo(p.x+2,p.y);ctx.moveTo(p.x,p.y-2);ctx.lineTo(p.x,p.y+2);ctx.stroke()}}
+   ctx.restore();
+  }else if(fade>0){
+   ctx.save();ctx.globalCompositeOperation='lighter';
+   for(const p of stage.sparkles){const t=(elapsed-stage.assemble-stage.hold)/stage.dissolve;ctx.globalAlpha=fade*.7;ctx.fillStyle=p.color;ctx.beginPath();ctx.arc(p.x+(p.x-stage.cx)*t*.18,p.y+(p.y-stage.cy)*t*.18+36*t,p.size*(1-t*.35),0,6.28);ctx.fill()}
+   ctx.restore();
   }
-  ctx.globalAlpha=alpha;ctx.fillStyle=p.color;const r=p.size*(.7+.3*Math.sin(now*.006+p.phase));
-  ctx.beginPath();ctx.arc(p.x,p.y,Math.max(.45,r),0,6.28);ctx.fill();
-  if(p.edge&&alpha>.72&&p.size>1.05){ctx.globalAlpha=alpha*.42;ctx.strokeStyle=p.color;ctx.lineWidth=.55;ctx.beginPath();ctx.moveTo(p.x-1.4,p.y);ctx.lineTo(p.x+1.4,p.y);ctx.moveTo(p.x,p.y-1.4);ctx.lineTo(p.x,p.y+1.4);ctx.stroke()}
  }
- ctx.globalAlpha=1;
  if(elapsed>total){stage=null;nextMasterpiece=now+500}
 }
 function frame(now){
