@@ -115,7 +115,7 @@ function beginMasterpiece(kind,now){
  const palettesByTone=kind==='eagle'?
   [['#e5a13d','#ffc15b','#f7d28a','#d88b2f'],['#fffaf0','#e8f4ff','#cfe3fb','#ffffff'],['#ffb32e','#ffcf5b','#ffe7a1'],['#080b12']]:
   kind==='wolf'?
-  [['#b5c4d8','#d5e1ef','#eef4fb','#8da2bc'],['#e7f0ff','#fff7e9','#d1e3fa'],['#e7ad59','#ffd78a','#fff0c7']]:
+  [['#b8c7d9','#c8d5e4','#d7e1ec','#a9b9ce'],['#d2deeb','#e0e8f2','#c7d5e5'],['#d8bb88','#e5cca0','#c9ad7b']]:
   [['#fff8e5','#ffd36e','#fff0bd']];
  const layer=document.createElement('canvas'),ratioPixels=Math.min(dpr,1.35);
  layer.width=Math.max(1,Math.ceil(tw*ratioPixels));layer.height=Math.max(1,Math.ceil(th*ratioPixels));
@@ -137,8 +137,10 @@ function beginMasterpiece(kind,now){
  if(kind==='wolf'){
   const eyeX=.223*tw,eyeY=.124*th;
   layerCtx.globalAlpha=.98;layerCtx.fillStyle='#fff0b5';layerCtx.shadowColor='#ffd982';layerCtx.shadowBlur=3;
-  layerCtx.beginPath();layerCtx.arc(eyeX,eyeY,1.35,0,6.28);layerCtx.fill();layerCtx.shadowBlur=0;
-  dots.push({x:left+eyeX,y:top+eyeY,color:'#fff0b5',size:1.5,phase:rand(0,6.28),edge:true});
+  layerCtx.beginPath();layerCtx.arc(eyeX,eyeY,1.65,0,6.28);layerCtx.fill();layerCtx.shadowBlur=0;
+  layerCtx.globalAlpha=.8;layerCtx.strokeStyle='#ffe6a8';layerCtx.lineWidth=.6;layerCtx.beginPath();layerCtx.moveTo(eyeX-2.3,eyeY);layerCtx.lineTo(eyeX+2.3,eyeY);layerCtx.stroke();
+  const noseX=.365*tw,noseY=.292*th;layerCtx.globalAlpha=.82;layerCtx.fillStyle='#f5d99b';layerCtx.beginPath();layerCtx.arc(noseX,noseY,.95,0,6.28);layerCtx.fill();
+  dots.push({x:left+eyeX,y:top+eyeY,color:'#fff0b5',size:1.8,phase:rand(0,6.28),edge:true});dots.push({x:left+noseX,y:top+noseY,color:'#f5d99b',size:1.1,phase:rand(0,6.28),edge:true});
  }
  layerCtx.globalAlpha=1;layerCtx.shadowBlur=0;
  const sparkles=dots.filter((_,i)=>i%Math.max(1,Math.ceil(dots.length/125))===0).slice(0,125);
