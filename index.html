@@ -155,7 +155,7 @@ function beginMasterpiece(kind,now){
   node.debris=Array.from({length:22},()=>({angle:rand(0,Math.PI*2),speed:rand(22,88),size:rand(.65,1.6),color:pick(['#fff8dc','#ffd27a','#fff1c2']),phase:rand(0,6.28)}));
   for(const p of node.points){
    const palette=palettesByTone[p.tone]||palettesByTone[0],color=pick(palette);
-   let group=colorGroups.get(color);if(!group){group={color,heads:[],trails:[],glints:[]};colorGroups.set(color,group)}
+   let group=colorGroups.get(color);if(!group){group={color,heads:Array.from({length:6},()=>[]),trails:[],glints:[]};colorGroups.set(color,group)}
    const tx=left+p.x*tw,ty=top+p.y*th,dx=tx-node.cx,dy=ty-node.cy;
    const duration=(reduced?300:470)+Math.min(360,Math.hypot(dx,dy)*.52);
    const spark={group,node,tx,ty,fromX:node.cx+rand(-4,4),fromY:node.cy+rand(-4,4),
@@ -200,7 +200,7 @@ function drawStage(now){
   }
  }
  // Sparks travel outward from each explosion and settle exactly on the letter/animal contours.
- for(const group of stage.groups){group.heads.length=0;group.trails.length=0;group.glints.length=0}
+ for(const group of stage.groups){for(const layer of group.heads)layer.length=0;group.trails.length=0;group.glints.length=0}
  const dissolveStart=stage.assemble+stage.hold;
  for(let i=0;i<stage.sparks.length;i++){
   const p=stage.sparks[i];let t=(now-p.startAt)/p.duration;if(t<0)continue;
@@ -217,12 +217,13 @@ function drawStage(now){
    if(elapsed>dissolveStart){const d=Math.min(1,(elapsed-dissolveStart)/stage.dissolve),fall=d*d;x+=p.driftX*fall;y+=p.driftY*fall;alpha=1-d;size*=1-d*.45}
    else alpha=.76+.24*Math.abs(Math.sin(now*.006+p.phase));
   }
-  p.group.heads.push([x,y,size,alpha]);
+  if(alpha>.12)p.group.heads[Math.min(5,Math.floor(alpha*6))].push([x,y,size]);
   if(p.edge&&t>=1&&elapsed<dissolveStart&&i%13===0&&Math.sin(now*.008+p.phase)>.72)p.group.glints.push([x,y]);
  }
  for(const group of stage.groups){
   if(group.trails.length){ctx.globalAlpha=.58;ctx.strokeStyle=group.color;ctx.lineWidth=.72;ctx.beginPath();for(const v of group.trails){ctx.moveTo(v[0],v[1]);ctx.lineTo(v[2],v[3])}ctx.stroke()}
-  if(group.heads.length){ctx.globalAlpha=.92;ctx.fillStyle=group.color;ctx.beginPath();for(const v of group.heads){ctx.moveTo(v[0]+v[2],v[1]);ctx.arc(v[0],v[1],Math.max(.45,v[2]),0,6.28)}ctx.fill()}
+  ctx.fillStyle=group.color;
+  for(let bin=0;bin<6;bin++){const heads=group.heads[bin];if(!heads.length)continue;ctx.globalAlpha=(bin+1)/6*.92;ctx.beginPath();for(const v of heads){ctx.moveTo(v[0]+v[2],v[1]);ctx.arc(v[0],v[1],Math.max(.45,v[2]),0,6.28)}ctx.fill()}
   if(group.glints.length){ctx.globalAlpha=.9;ctx.strokeStyle='#fff8dc';ctx.lineWidth=.65;ctx.beginPath();for(const v of group.glints){ctx.moveTo(v[0]-2.1,v[1]);ctx.lineTo(v[0]+2.1,v[1]);ctx.moveTo(v[0],v[1]-2.1);ctx.lineTo(v[0],v[1]+2.1)}ctx.stroke()}
  }
  ctx.restore();
