@@ -362,7 +362,8 @@ function burst(x,y,colors,power=1,style='peony'){
  const base=pick(colors),angleOffset=rand(0,Math.PI*2);
  if(y<h*.79&&waterReflections.length<7)waterReflections.push(new WaterReflection(x,base,power));
  emitSmoke(x,y,Math.round(13*power),rand(.9,1.35),base);
- shellFlares.push({x,y,radius:rand(34,58)*power,life:520,maxLife:520,color:base});
+ shellFlares.push({x,y,radius:rand(34,58)*power,life:520,maxLife:520,color:base,intensity:.34});
+ shellFlares.push({x,y,radius:rand(10,18)*power,life:150,maxLife:150,color:'#fff8e6',intensity:.82});
  const n=Math.min(280,Math.round(rand(style==='chrysanthemum'?185:118,style==='chrysanthemum'?245:188)*power));
  // A short, hot centre flash replaces the artificial expanding outline.
  for(let i=0;i<Math.min(10,Math.ceil(power*8));i++)addSpark(x,y,rand(0,Math.PI*2),rand(.3,1.7),i%3?'#fff5d7':base,rand(220,420),rand(.9,1.5),.035,.97,false);
@@ -475,7 +476,7 @@ function frame(now){
  for(let i=shellFlares.length-1;i>=0;i--){
   const f=shellFlares[i];f.life-=dt;f.radius+=dt*.105;
   const fade=Math.max(0,f.life/f.maxLife);
-  glow(f.x,f.y,f.radius,f.color,fade*.34);
+  glow(f.x,f.y,f.radius,f.color,fade*(f.intensity??.34));
   if(f.life<=0)shellFlares.splice(i,1);
  }
  for(let i=particles.length-1;i>=0;i--){const p=particles[i];p.update(dt);p.draw();if(p.life<=0||p.y>h+30)particles.splice(i,1)}
