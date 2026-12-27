@@ -965,8 +965,21 @@ fuse_jacket = principled('Firework fuse | dark olive-brown braided casing', (0.1
 fuse_fiber_light = principled('Firework fuse | dry flax fibres', (0.29, 0.235, 0.135), 0.98)
 fuse_fiber_dark = principled('Firework fuse | charcoal fibres', (0.055, 0.052, 0.035), 1.0)
 
-def fuse_ground_point(x, depth, lift=0.035):
-    return Vector((x, -depth, terrain_height(x, depth) + lift))
+def fuse_surface_height(x, depth):
+    # The stone promenade sits 4.7 cm above the snow mesh. Follow its top
+    # surface where the cable crosses it; otherwise follow the snow itself.
+    surface = terrain_height(x, depth)
+    over_pavers = (
+        abs(x - park_path_center(depth)) < 2.52
+        and 10.0 <= depth <= 15.6
+    )
+    if over_pavers:
+        surface += 0.047
+    return surface + 0.085
+
+
+def fuse_ground_point(x, depth):
+    return Vector((x, -depth, fuse_surface_height(x, depth)))
 
 def catmull_rom_points(control_points, steps_per_span=22, follow_snow=True):
     sampled = []
@@ -989,7 +1002,7 @@ def catmull_rom_points(control_points, steps_per_span=22, follow_snow=True):
             # Keep the long cord runs resting just above the uneven snow.
             # Only the final short segment climbs from the snow into the rocket tail.
             if follow_snow and span < count - 2:
-                point.z = terrain_height(point.x, -point.y) + 0.035
+                point.z = fuse_surface_height(point.x, -point.y)
             sampled.append(point)
     sampled.append(control_points[-1].copy())
     return sampled
