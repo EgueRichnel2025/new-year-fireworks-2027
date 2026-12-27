@@ -836,6 +836,8 @@ function frame(now){
  }
  if(finalePhase==='idle'&&now>=nextGrandFinale){
   finalePhase='volley';finalePhaseAt=now;finaleVolleyNext=now;autoShow=false;
+  byId('finaleCountdown').classList.add('hidden');
+  byId('finaleCountdown').setAttribute('aria-label','La grande finale commence');
  }
  if(finalePhase==='volley'){
   if(now>=finaleVolleyNext){
@@ -858,7 +860,6 @@ function frame(now){
  if(finalePhase==='closing'&&now-finalePhaseAt>2400){
   for(let i=0;i<7;i++)setTimeout(()=>burst(rand(w*.12,w*.88),rand(h*.12,h*.46),activePalette,rand(1.1,1.55),pick(['chrysanthemum','brocade','crossette','pistil'])),i*130);
   finalePhase='complete';finaleCompleted=true;autoShow=true;nextAuto=now+900;
-  byId('finaleCountdown').classList.add('hidden');
  }
  for(let i=rockets.length-1;i>=0;i--){const r=rockets[i];r.update(dt);r.draw();if(r.dead)rockets.splice(i,1)}
  ctx.globalCompositeOperation='lighter';
