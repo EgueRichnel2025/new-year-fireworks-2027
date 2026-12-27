@@ -26,6 +26,23 @@ test('the grand finale countdown is exactly fifteen seconds', () => {
   assert.match(script, /finaleCountdown'\)\.classList\.add\('hidden'\)/);
 });
 
+test('the grand finale launches exactly two distinct writing fireworks', () => {
+  assert.match(script, /const shells=\[/);
+  assert.match(script, /style:'chrysanthemum',power:1\.72/);
+  assert.match(script, /style:'brocade',power:1\.82/);
+  assert.match(script, /finalePairExploded>=2/);
+  assert.match(script, /origins:finaleExplosionOrigins/);
+  assert.doesNotMatch(script, /finalePhase==='volley'/);
+});
+
+test('finale lettering is dense, large, bright and held on screen', () => {
+  assert.match(script, /maxSparks=options\.maxSparks\|\|\(lines\.length>1\?3400:2100\)/);
+  assert.match(script, /spark\.radius=rand\(lines\.length>1\?2\.05:1\.9,lines\.length>1\?3\.05:2\.75\)/);
+  assert.match(script, /ctx\.shadowBlur=17/);
+  assert.match(script, /hold:9200/);
+  assert.match(script, /'PAIX • AMOUR • PROSPÉRITÉ'/);
+});
+
 test('the fireworks use one fixed Cosmos palette and varied shells', () => {
   assert.match(script, /const activePalette=\['#fff5ff','#e7a4ff','#bd79ff','#8b62ff','#64d9ff','#ff79d2','#ffffff'\]/);
   for (const pattern of ['peony', 'chrysanthemum', 'palm', 'willow', 'brocade', 'ring', 'crossette', 'spider', 'strobe', 'pistil']) {

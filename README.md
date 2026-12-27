@@ -7,7 +7,7 @@ A full-screen New Year fireworks experience built with HTML, CSS, Canvas 2D and 
 - One fixed **Cosmos** palette: violet, magenta, electric blue and white.
 - Automatic fireworks with faster launches and varied shells: peony, chrysanthemum, palm, willow, brocade, ring, crossette, spider, strobe and pistil.
 - A **00:15** countdown to a one-time grand finale.
-- Finale greetings written by moving sparks, including **BONNE ANNÉE 2027**, **MEILLEURS VŒUX 2027**, **SANTÉ · BONHEUR · RÉUSSITE** and **PAIX · AMOUR · PROSPÉRITÉ**.
+- The finale launches **two distinct shells** (a chrysanthemum and a golden brocade); their sparks gather into large, bright, four-line greetings: **BONNE ANNÉE 2027**, **MEILLEURS VŒUX 2027**, **SANTÉ · BONHEUR · RÉUSSITE** and **PAIX · AMOUR · PROSPÉRITÉ**.
 - Personal wishes that are also assembled from firework particles.
 - Only three main actions: **Mon vœu**, **Plein écran** and **Partager**. Sound can be enabled separately.
 - Native share on supported browsers, clipboard copy as a fallback, and a selectable link / WhatsApp fallback when clipboard access is blocked.
@@ -25,7 +25,7 @@ Open <http://localhost:4174/>.
 
 ## Verify
 
-The small dependency-free smoke-test suite checks the visible controls, one-minute finale timer, fixed Cosmos palette, firework patterns, New Year-only greetings and share fallbacks.
+The small dependency-free smoke-test suite checks the visible controls, 15-second finale timer, two-shell finale, dense spark lettering, fixed Cosmos palette, New Year-only greetings and share fallbacks.
 
 ```bash
 node --test tests/site.test.mjs
