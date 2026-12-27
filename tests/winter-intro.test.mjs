@@ -82,23 +82,23 @@ test('the garden GLB contains one visible braided fuse network with four rocket 
   assert.ok(blenderSource.includes('Shared_Main_Ignition_Fuse'));
   assert.ok(blenderSource.includes('Rocket_{index:02d}_Individual_Fuse'));
   assert.ok(blenderSource.includes('Shared_Fuse_Four_Way_Knot'));
-  assert.ok(blenderSource.includes('pale flax braid highlights'));
-  assert.match(blenderSource, /path, 0\.045, fuse_jacket, 12/);
-  assert.match(moduleSource, /TubeGeometry\(curve, 144, 0\.045, 9/);
-  assert.ok(moduleSource.includes('color: 0xc18a45'));
-  assert.ok(blenderSource.includes('terrain_height(point.x, -point.y) + 0.055'));
+  assert.ok(blenderSource.includes('dry flax fibres'));
+  assert.match(blenderSource, /path, 0\.022, fuse_jacket, 9/);
+  assert.match(moduleSource, /TubeGeometry\(curve, 96, 0\.031, 7/);
+  assert.ok(moduleSource.includes('color: 0x66704f'));
+  assert.ok(blenderSource.includes('terrain_height(point.x, -point.y) + 0.035'));
   assert.ok(moduleSource.includes("garden.getObjectByName('Park_Firework_Fuses')"));
   assert.ok(moduleSource.includes('staticFusePreview.visible = false'));
 });
 
-test('the shared ignition fuse and match are staged in the camera-facing foreground', () => {
-  assert.match(moduleSource, /const fuseStart = new THREE\.Vector3\(-3\.55, surfaceY\(-3\.55, 16\.2\) \+ 0\.06, 16\.2\)/);
-  assert.match(moduleSource, /new THREE\.Vector3\(-3\.62, surfaceY\(-3\.62, 13\.0\)/);
-  assert.match(moduleSource, /new THREE\.Vector3\(-3\.18, surfaceY\(-3\.18, 10\.0\)/);
-  assert.match(moduleSource, /const matchHeadStart = new THREE\.Vector3\(-5\.05, surfaceY\(-5\.05, 16\.05\)/);
-  assert.match(blenderSource, /fuse_start = fuse_ground_point\(-3\.55, 16\.2\)/);
-  assert.match(blenderSource, /fuse_ground_point\(-3\.62, 13\.0\)/);
-  assert.match(blenderSource, /fuse_ground_point\(-3\.18, 10\.0\)/);
+test('the shared ignition fuse stays on the camera-facing side of the rocket row, inside the frame', () => {
+  assert.match(moduleSource, /const fuseStart = new THREE\.Vector3\(-3\.55, surfaceY\(-3\.55, 12\.2\) \+ 0\.06, 12\.2\)/);
+  assert.match(moduleSource, /new THREE\.Vector3\(-3\.62, surfaceY\(-3\.62, 10\.9\)/);
+  assert.match(moduleSource, /new THREE\.Vector3\(-3\.18, surfaceY\(-3\.18, 8\.8\)/);
+  assert.match(moduleSource, /const matchHeadStart = new THREE\.Vector3\(-5\.05, surfaceY\(-5\.05, 12\.05\)/);
+  assert.match(blenderSource, /fuse_start = fuse_ground_point\(-3\.55, 12\.2\)/);
+  assert.match(blenderSource, /fuse_ground_point\(-3\.62, 10\.9\)/);
+  assert.match(blenderSource, /fuse_ground_point\(-3\.18, 8\.8\)/);
 });
 
 test('the production intro loads the winter park GLB and the existing city-night backdrop', () => {
@@ -110,7 +110,7 @@ test('the production intro loads the winter park GLB and the existing city-night
 });
 
 test('the visible fuse revision bypasses stale cached garden assets and scripts', () => {
-  const revision = '20261227-fuse-visible-03';
+  const revision = '20261227-fuse-camera-side-05';
   assert.ok(moduleSource.includes(`city-winter-garden.glb?v=${revision}`));
   assert.ok(previewModuleSource.includes(`city-winter-garden.glb?v=${revision}`));
   assert.ok(html.includes(`winter-intro.js?v=${revision}`));
@@ -129,7 +129,7 @@ test('the match is a physical 3D object with no hand or character asset', () => 
 test('one shared ground fuse feeds four rocket branches and launches the rockets', () => {
   assert.match(moduleSource, /Main braided ignition fuse/);
   assert.match(moduleSource, /Rocket branch fuse/);
-  assert.match(moduleSource, /One shared lead starts at the very front edge of the visible snow/);
+  assert.match(moduleSource, /The shared lead stays just behind the rocket row/);
   assert.ok(moduleSource.includes('MAIN_START = 2.45'));
   assert.ok(moduleSource.includes('MAIN_DURATION = 3.35'));
   assert.ok(moduleSource.includes('BRANCH_INTERVAL = 0.88'));
