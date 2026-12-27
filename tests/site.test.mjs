@@ -36,12 +36,17 @@ test('the grand finale launches exactly two distinct writing fireworks', () => {
   assert.doesNotMatch(script, /finalePhase==='volley'/);
 });
 
-test('finale lettering is dense, large, bright and held on screen', () => {
-  assert.match(script, /maxSparks=options\.maxSparks\|\|\(lines\.length>1\?3400:2100\)/);
-  assert.match(script, /spark\.radius=rand\(lines\.length>1\?2\.05:1\.9,lines\.length>1\?3\.05:2\.75\)/);
-  assert.match(script, /ctx\.shadowBlur=17/);
-  assert.match(script, /hold:9200/);
+test('finale lettering uses bold typography and evenly packed luminous sparks', () => {
+  assert.match(script, /paint\.font='900 '\+size\+'px "DejaVu Sans", "Arial Black"/);
+  assert.match(script, /paint\.strokeText\(line/);
+  assert.match(script, /sampleStep=8;sampleStep<=18;sampleStep\+=2/);
+  assert.match(script, /w<600\?4200:9800/);
+  assert.match(script, /spark\.radius=rand\(lines\.length>1\?3\.05:2\.9,lines\.length>1\?3\.7:3\.5\)/);
+  assert.match(script, /ctx\.arc\(this\.x,this\.y,this\.radius\*1\.85/);
+  assert.match(script, /hold:8800,maxSparks:w<600\?4200:9800,softTransition:true/);
   assert.match(script, /'PAIX • AMOUR • PROSPÉRITÉ'/);
+  assert.match(script, /particle\.life=Math\.min\(particle\.life,850\)/);
+  assert.match(script, /puff\.life=Math\.min\(puff\.life,780\)/);
 });
 
 test('the fireworks use one fixed Cosmos palette and varied shells', () => {
