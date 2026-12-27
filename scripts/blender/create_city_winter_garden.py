@@ -379,7 +379,7 @@ wood_ramp.color_ramp.elements[0].color=(.055,.022,.009,1)
 wood_ramp.color_ramp.elements[1].position=.78
 wood_ramp.color_ramp.elements[1].color=(.29,.145,.065,1)
 wood_links.new(wood_noise.outputs['Fac'],wood_ramp.inputs['Fac'])
-wood_links.new(wood_ramp.outputs['Color'],wood_bsdf.inputs['Base Color'])
+# Keep the Principled base color unlinked so glTF writes its brown baseColorFactor.
 wood_bump=wood_nodes.new('ShaderNodeBump')
 wood_bump.inputs['Strength'].default_value=.12
 wood_bump.inputs['Distance'].default_value=.012
