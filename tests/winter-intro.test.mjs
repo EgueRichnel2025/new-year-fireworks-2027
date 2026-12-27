@@ -75,6 +75,17 @@ test('the park contains mature snowy oaks, a snow field and four grounded stick 
   assert.match(blenderSource, /ParkLampGlow_/);
 });
 
+test('the garden GLB contains one visible braided fuse network with four rocket branches', () => {
+  assert.ok(blenderSource.includes('Park_Firework_Fuses'));
+  assert.ok(blenderSource.includes('Shared_Main_Ignition_Fuse'));
+  assert.ok(blenderSource.includes('Rocket_{index:02d}_Individual_Fuse'));
+  assert.ok(blenderSource.includes('Shared_Fuse_Four_Way_Knot'));
+  assert.ok(blenderSource.includes('dry flax fibres'));
+  assert.ok(blenderSource.includes('terrain_height(point.x, -point.y) + 0.035'));
+  assert.ok(moduleSource.includes("garden.getObjectByName('Park_Firework_Fuses')"));
+  assert.ok(moduleSource.includes('staticFusePreview.visible = false'));
+});
+
 test('the production intro loads the winter park GLB and the existing city-night backdrop', () => {
   assert.ok(moduleSource.includes('city-winter-garden.glb'));
   assert.match(moduleSource, /city-night-background\.webp/);
