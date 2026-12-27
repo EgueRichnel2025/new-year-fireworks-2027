@@ -140,7 +140,7 @@ export async function startWinterIntro({ onComplete = () => {}, preview = false 
       }
       object.castShadow = false;
     }
-    if (object.name === 'Park_Furniture_and_Mortar_Static_Hardware') {
+    if (object.name === 'Park_Furniture_and_Rocket_Details') {
       const materials = Array.isArray(object.material) ? object.material : [object.material];
       for (const material of materials) material.roughness = Math.max(material.roughness ?? 0.8, 0.78);
     }
@@ -167,28 +167,42 @@ export async function startWinterIntro({ onComplete = () => {}, preview = false 
     return hit ? hit.point.y : 0.08;
   };
 
-  // Main ignition path is laid directly on the irregular snow surface.
+  // One shared lead lies on the snow and fans out into four individual rocket tails.
   const fuseStart = new THREE.Vector3(-2.58, surfaceY(-2.58, 2.12) + 0.055, 2.12);
-  const junction = new THREE.Vector3(0, surfaceY(0, -2.34) + 0.062, -2.34);
+  const junction = new THREE.Vector3(0, surfaceY(0, 3.48) + 0.062, 3.48);
   const mainFuse = new THREE.CatmullRomCurve3([
     fuseStart,
-    new THREE.Vector3(-2.13, surfaceY(-2.13, 1.02) + 0.06, 1.02),
-    new THREE.Vector3(-1.25, surfaceY(-1.25, 0.08) + 0.065, 0.08),
-    new THREE.Vector3(-0.43, surfaceY(-0.43, -1.15) + 0.065, -1.15),
+    new THREE.Vector3(-2.00, surfaceY(-2.00, 2.62) + 0.06, 2.62),
+    new THREE.Vector3(-1.12, surfaceY(-1.12, 3.12) + 0.065, 3.12),
     junction,
-  ], false, 'centripetal', 0.35);
+  ], false, 'centripetal', 0.32);
 
-  const tubeXs = [-3.15, -1.05, 1.05, 3.15];
-  const tubeZ = -4.55;
-  const branchCurves = tubeXs.map((x, index) => {
-    const end = new THREE.Vector3(x, surfaceY(x, tubeZ) + 0.055, tubeZ);
-    const direction = index < 2 ? -1 : 1;
+  const rocketXs = [-5.8, -3.7, 3.7, 5.8];
+  const rocketDepth = 10.8;
+  const branchCurves = rocketXs.map((x, index) => {
+    const side = x < 0 ? -1 : 1;
+    const approachX = x * 0.64;
+    const tailX = x + side * 0.11;
+    const tailDepth = rocketDepth - 0.24;
+    const tailGround = new THREE.Vector3(
+      tailX,
+      surfaceY(tailX, tailDepth) + 0.055,
+      tailDepth
+    );
+    // The final raised section visibly meets the lower edge of the rocket casing.
+    const rocketContact = new THREE.Vector3(
+      x + side * 0.095,
+      surfaceY(x + side * 0.095, rocketDepth) + 0.82,
+      rocketDepth
+    );
     return new THREE.CatmullRomCurve3([
       junction,
-      new THREE.Vector3(direction * 0.65, surfaceY(direction * 0.65, -3.02) + 0.07, -3.02),
-      new THREE.Vector3(x * 0.72, surfaceY(x * 0.72, -3.78) + 0.065, -3.78),
-      end,
-    ], false, 'centripetal', 0.35);
+      new THREE.Vector3(x * 0.18, surfaceY(x * 0.18, 4.28) + 0.06, 4.28),
+      new THREE.Vector3(approachX, surfaceY(approachX, 5.28) + 0.06, 5.28),
+      new THREE.Vector3(x * 0.88, surfaceY(x * 0.88, 8.45) + 0.06, 8.45),
+      tailGround,
+      rocketContact,
+    ], false, 'centripetal', 0.28);
   });
 
   const fuseBaseMaterial = new THREE.MeshStandardMaterial({
@@ -299,7 +313,7 @@ export async function startWinterIntro({ onComplete = () => {}, preview = false 
   }
 
   const mainCord = addBraidedFuse(mainFuse, 'Main braided ignition fuse');
-  const branchCords = branchCurves.map((curve, index) => addBraidedFuse(curve, `Mortar branch fuse ${index + 1}`));
+  const branchCords = branchCurves.map((curve, index) => addBraidedFuse(curve, `Rocket branch fuse ${index + 1}`));
 
   // The matchstick is a complete 3D prop. There is deliberately no hand or character.
   const match = new THREE.Group();
@@ -331,7 +345,7 @@ export async function startWinterIntro({ onComplete = () => {}, preview = false 
   setMatchHeadPosition(matchHeadStart);
 
   // Four separate launch projectiles exported by Blender retain their individual pivots.
-  const rockets = tubeXs.map((x, index) => {
+  const rockets = rocketXs.map((x, index) => {
     const projectile = garden.getObjectByName(`RocketProjectile_${String(index + 1).padStart(2, '0')}`);
     if (!projectile) console.warn(`Missing RocketProjectile_${String(index + 1).padStart(2, '0')} in winter-garden.glb`);
     const exhaust = createFlame(0xff6a22, 0xffe7a3, 1.55);
