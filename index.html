@@ -761,9 +761,12 @@ function frame(now){
  requestAnimationFrame(frame);
 }
 nextAuto=performance.now()+450;
-setTimeout(()=>launch(w*.22,h*.34,.94),850);
-setTimeout(()=>launch(w*.7,h*.29,1.08),1700);
-setTimeout(()=>launch(w*.48,h*.39,1.15),2650);
+// A deliberate opening volley makes the first impression feel like a live event.
+setTimeout(()=>burst(w*.69,h*.29,activePalette,1.05,'chrysanthemum'),720);
+setTimeout(()=>launch(w*.22,h*.34,.94),1050);
+setTimeout(()=>burst(w*.39,h*.24,activePalette,1.12,'willow'),1880);
+setTimeout(()=>launch(w*.7,h*.29,1.08),2200);
+setTimeout(()=>launch(w*.48,h*.39,1.15),2920);
 requestAnimationFrame(frame);
 })();
 </script>
