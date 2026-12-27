@@ -17,6 +17,19 @@
 *{box-sizing:border-box}
 html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#07152b}
 #winterScene{position:fixed;inset:0;z-index:30;width:100%;height:100%;display:block;opacity:1;visibility:visible;pointer-events:auto;touch-action:none;cursor:default;background:transparent;transition:opacity 1.5s ease}
+#winterLoading{position:fixed;inset:0;z-index:32;display:grid;place-items:center;padding:24px;background:radial-gradient(ellipse at 50% 46%,rgba(28,65,105,.52) 0%,rgba(10,29,55,.94) 48%,#061326 100%);opacity:1;visibility:visible;transition:opacity .75s ease,visibility .75s ease;pointer-events:none}
+#winterLoading.is-ready{opacity:0;visibility:hidden}
+.winter-loading-content{display:flex;flex-direction:column;align-items:center;gap:17px;width:min(340px,calc(100vw - 44px));text-align:center}
+.winter-loading-brand{color:#e9c98d;font:700 9px/1.3 var(--sans);letter-spacing:.28em;text-transform:uppercase}
+.winter-loading-spinner{position:relative;width:46px;height:46px;border:1px solid rgba(233,201,141,.22);border-top-color:#f2d39b;border-right-color:rgba(242,211,155,.62);border-radius:50%;animation:winterLoaderSpin 1.05s linear infinite}
+.winter-loading-spinner:after{content:"";position:absolute;inset:8px;border:1px solid rgba(179,211,245,.16);border-bottom-color:#9dc6ed;border-radius:50%;animation:winterLoaderSpin 1.65s linear infinite reverse}
+.winter-loading-title{color:#fff2da;font:600 17px/1.3 var(--serif);letter-spacing:.015em}
+.winter-loading-caption{margin-top:-8px;color:rgba(213,226,242,.68);font:500 9px/1.5 var(--sans);letter-spacing:.16em;text-transform:uppercase}
+.winter-loading-track{position:relative;display:block;width:170px;height:2px;overflow:hidden;margin-top:5px;background:rgba(203,220,240,.14)}
+.winter-loading-track:after{content:"";position:absolute;top:0;bottom:0;left:-42%;width:42%;background:linear-gradient(90deg,transparent,#eacb91,rgba(157,198,237,.9),transparent);animation:winterLoaderSweep 1.45s ease-in-out infinite}
+@keyframes winterLoaderSpin{to{transform:rotate(360deg)}}
+@keyframes winterLoaderSweep{to{left:100%}}
+@media(prefers-reduced-motion:reduce){.winter-loading-spinner,.winter-loading-spinner:after,.winter-loading-track:after{animation-duration:3s}}
 #winterInteractionHint{position:fixed;z-index:31;left:50%;top:max(18px,env(safe-area-inset-top));transform:translateX(-50%);max-width:calc(100vw - 28px);padding:13px 19px;border:1px solid rgba(244,220,183,.32);border-radius:3px;background:rgba(5,12,24,.78);box-shadow:0 12px 42px rgba(0,0,0,.26);backdrop-filter:blur(14px);color:#fff0d2;text-align:center;font:700 10px/1.4 var(--sans);letter-spacing:.13em;text-transform:uppercase;pointer-events:none}
 #winterInteractionHint[hidden]{display:none}
 @media(max-width:620px){#winterInteractionHint{width:max-content;max-width:calc(100vw - 24px);padding:12px 15px;font-size:9px;letter-spacing:.09em}}
@@ -178,6 +191,15 @@ body.is-live .hero-index{opacity:0}
 </head>
 <body class="winter-intro-active">
 <canvas id="winterScene" tabindex="0" aria-label="Allumez l’allumette en la touchant, puis faites-la glisser jusqu’à la mèche centrale."></canvas>
+<div id="winterLoading" role="status" aria-live="polite" aria-label="Chargement du jardin d’hiver">
+ <div class="winter-loading-content">
+  <span class="winter-loading-brand">BONNE ANNÉE 2027</span>
+  <span class="winter-loading-spinner" aria-hidden="true"></span>
+  <strong class="winter-loading-title">Préparation du jardin d’hiver</strong>
+  <span class="winter-loading-caption">Chargement de la scène 3D…</span>
+  <span class="winter-loading-track" aria-hidden="true"></span>
+ </div>
+</div>
 <div id="winterInteractionHint" role="status" aria-live="polite" hidden>Touchez l’allumette pour l’allumer.</div>
 <canvas id="sky" aria-label="Spectacle de feux d'artifice pour la nouvelle année 2027"></canvas>
 <div class="ambient-shade"></div><div class="ambient-grain"></div>
@@ -971,7 +993,7 @@ window.startCosmosShow=()=>{
 })();
 </script>
 <script type="module">
-import { startWinterIntro } from './src/js/winter-intro.js?v=20261227-no-loading-poster-12';
+import { startWinterIntro } from './src/js/winter-intro.js?v=20261227-animated-loader-13';
 startWinterIntro({onComplete:()=>window.startCosmosShow()}).catch(error=>{
  console.error('Winter 3D intro failed; restoring the approved Cosmos show.',error);
  document.body.classList.remove('winter-intro-active');

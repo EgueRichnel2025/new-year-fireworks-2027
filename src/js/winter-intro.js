@@ -19,6 +19,7 @@ export async function startWinterIntro({ onComplete = () => {}, preview = false 
   if (!canvas) throw new Error('Missing #winterScene canvas');
   canvas.dataset.stage = 'loading';
   const interactionHint = document.getElementById('winterInteractionHint');
+  const loadingScreen = document.getElementById('winterLoading');
 
   let renderer;
   try {
@@ -866,6 +867,7 @@ export async function startWinterIntro({ onComplete = () => {}, preview = false 
     canvas.removeEventListener('pointerleave', handleMatchPointerLeave);
     canvas.removeEventListener('keydown', handleMatchKeyDown);
     setInteractionHint('', true);
+    if (loadingScreen) loadingScreen.remove();
     renderer.setAnimationLoop(null);
     renderer.dispose();
     dracoLoader.dispose();
@@ -878,7 +880,6 @@ export async function startWinterIntro({ onComplete = () => {}, preview = false 
     window.requestAnimationFrame(() => {
       canvas.dataset.stage = 'complete';
       canvas.remove();
-      if (poster) poster.remove();
       document.body.classList.remove('winter-intro-active');
       onComplete();
     });
@@ -923,6 +924,10 @@ export async function startWinterIntro({ onComplete = () => {}, preview = false 
     if (!hasRenderedGarden) {
       hasRenderedGarden = true;
       canvas.dataset.stage = 'garden';
+      if (loadingScreen) {
+        loadingScreen.classList.add('is-ready');
+        window.setTimeout(() => loadingScreen.remove(), 800);
+      }
       if (!preview) setInteractionHint('Touchez l’allumette pour l’allumer.');
       if (preview) {
         window.__winterGardenReady = true;
@@ -965,6 +970,8 @@ function finishFallback() {
   if (canvas) canvas.remove();
   const interactionHint = document.getElementById('winterInteractionHint');
   if (interactionHint) interactionHint.remove();
+  const loadingScreen = document.getElementById('winterLoading');
+  if (loadingScreen) loadingScreen.remove();
   document.body.classList.remove('winter-intro-active');
   if (typeof window.startCosmosShow === 'function') window.startCosmosShow();
 }
