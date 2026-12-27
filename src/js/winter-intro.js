@@ -20,6 +20,22 @@ export async function startWinterIntro({ onComplete = () => {}, preview = false 
   canvas.dataset.stage = 'loading';
   const interactionHint = document.getElementById('winterInteractionHint');
   const loadingScreen = document.getElementById('winterLoading');
+  const loadingBar = document.getElementById('winterLoadingBar');
+  const loadingPercent = document.getElementById('winterLoadingPercent');
+  const loadingCaption = document.getElementById('winterLoadingCaption');
+  const loadingProgress = document.getElementById('winterLoadingProgress');
+  let displayedLoadingProgress = 0;
+
+  function updateLoadingProgress(value, caption) {
+    const next = Math.max(displayedLoadingProgress, Math.min(100, Math.round(value)));
+    displayedLoadingProgress = next;
+    if (loadingBar) loadingBar.style.width = `${next}%`;
+    if (loadingPercent) loadingPercent.textContent = `${next}%`;
+    if (loadingProgress) loadingProgress.setAttribute('aria-valuenow', String(next));
+    if (loadingCaption && caption) loadingCaption.textContent = caption;
+  }
+
+  updateLoadingProgress(1, 'Initialisation du chargement…');
 
   let renderer;
   try {
@@ -81,7 +97,22 @@ export async function startWinterIntro({ onComplete = () => {}, preview = false 
   loader.setDRACOLoader(dracoLoader);
   let gltf;
   try {
-    gltf = await loader.loadAsync(MODEL_URL);
+    updateLoadingProgress(3, 'Téléchargement du jardin 3D…');
+    gltf = await new Promise((resolve, reject) => {
+      loader.load(
+        MODEL_URL,
+        resolve,
+        (event) => {
+          // Prefer actual transferred bytes. If the server omits Content-Length,
+          // use a bounded asymptotic estimate and never claim completion early.
+          const fraction = event.total > 0
+            ? event.loaded / event.total
+            : 1 - Math.exp(-event.loaded / (5.5 * 1024 * 1024));
+          updateLoadingProgress(3 + Math.min(1, fraction) * 74, 'Téléchargement du jardin 3D…');
+        },
+        reject
+      );
+    });
   } catch (error) {
     console.error('The Blender winter-garden model could not be loaded:', error);
     renderer.dispose();
@@ -89,11 +120,24 @@ export async function startWinterIntro({ onComplete = () => {}, preview = false 
     finishFallback();
     return null;
   }
+  updateLoadingProgress(80, 'Préparation du modèle 3D…');
 
-  const cityTexture = await new THREE.TextureLoader().loadAsync(
-    new URL('../../assets/images/city-night-background.webp', import.meta.url).href
-  );
+  let cityTexture;
+  try {
+    const textureUrl = new URL('../../assets/images/city-night-background.webp', import.meta.url).href;
+    cityTexture = await new THREE.TextureLoader().loadAsync(textureUrl, (event) => {
+      const fraction = event.total > 0
+        ? event.loaded / event.total
+        : 1 - Math.exp(-event.loaded / (180 * 1024));
+      updateLoadingProgress(80 + Math.min(1, fraction) * 11, 'Chargement du décor…');
+    });
+  } catch (error) {
+    console.warn('The city backdrop texture could not be loaded; continuing without it.', error);
+    cityTexture = new THREE.Texture();
+    updateLoadingProgress(91, 'Préparation du jardin 3D…');
+  }
   cityTexture.colorSpace = THREE.SRGBColorSpace;
+  updateLoadingProgress(92, 'Assemblage de la scène 3D…');
   const cityBackdrop = new THREE.Mesh(
     new THREE.PlaneGeometry(90, 50.625),
     new THREE.MeshBasicMaterial({ map: cityTexture, toneMapped: false, fog: false })
@@ -102,6 +146,7 @@ export async function startWinterIntro({ onComplete = () => {}, preview = false 
   cityBackdrop.position.set(0, 6.8, -13.55);
   scene.add(cityBackdrop);
 
+  updateLoadingProgress(95, 'Assemblage du jardin et des éclairages…');
   const garden = gltf.scene;
   // The GLB copy is visible in the static garden preview; the intro draws animated equivalents.
   const staticFusePreview = garden.getObjectByName('Park_Firework_Fuses');
@@ -924,6 +969,7 @@ export async function startWinterIntro({ onComplete = () => {}, preview = false 
     if (!hasRenderedGarden) {
       hasRenderedGarden = true;
       canvas.dataset.stage = 'garden';
+      updateLoadingProgress(100, 'Jardin prêt !');
       if (loadingScreen) {
         loadingScreen.classList.add('is-ready');
         window.setTimeout(() => loadingScreen.remove(), 800);
