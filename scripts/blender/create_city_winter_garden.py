@@ -961,11 +961,11 @@ for index, x in enumerate(rocket_xs, 1):
 
 
 # ---------- visible ground-laid braided fuses: one lead and four rocket branches ----------
-fuse_jacket = principled('Firework fuse | dark olive-brown braided casing', (0.105, 0.092, 0.055), 0.97)
-fuse_fiber_light = principled('Firework fuse | dry flax fibres', (0.29, 0.235, 0.135), 0.98)
-fuse_fiber_dark = principled('Firework fuse | charcoal fibres', (0.055, 0.052, 0.035), 1.0)
+fuse_jacket = principled('Firework fuse | dark waxed umber casing', (0.065, 0.038, 0.022), 0.97)
+fuse_fiber_light = principled('Firework fuse | pale flax braid highlights', (0.50, 0.32, 0.12), 0.98)
+fuse_fiber_dark = principled('Firework fuse | dark tarred braid fibres', (0.015, 0.012, 0.008), 1.0)
 
-def fuse_ground_point(x, depth, lift=0.035):
+def fuse_ground_point(x, depth, lift=0.055):
     return Vector((x, -depth, terrain_height(x, depth) + lift))
 
 def catmull_rom_points(control_points, steps_per_span=22, follow_snow=True):
@@ -989,7 +989,7 @@ def catmull_rom_points(control_points, steps_per_span=22, follow_snow=True):
             # Keep the long cord runs resting just above the uneven snow.
             # Only the final short segment climbs from the snow into the rocket tail.
             if follow_snow and span < count - 2:
-                point.z = terrain_height(point.x, -point.y) + 0.035
+                point.z = terrain_height(point.x, -point.y) + 0.055
             sampled.append(point)
     sampled.append(control_points[-1].copy())
     return sampled
@@ -1041,7 +1041,7 @@ def add_static_braided_fuse(control_points, label, rises_to_rocket=False):
         steps_per_span=26,
         follow_snow=True
     )
-    pieces = [fuse_tube_mesh(label + "_Core", path, 0.022, fuse_jacket, 9)]
+    pieces = [fuse_tube_mesh(label + "_Core", path, 0.045, fuse_jacket, 12)]
 
     # Two narrow helical fibres follow the cord and make its braided texture readable.
     travelled = 0.0
@@ -1066,11 +1066,11 @@ def add_static_braided_fuse(control_points, label, rises_to_rocket=False):
             up = side.cross(tangent).normalized()
             angle = travelled * math.tau / 0.16 + strand * math.pi
             offset = side * math.cos(angle) + up * math.sin(angle)
-            strand_points.append(point + offset * 0.015)
+            strand_points.append(point + offset * 0.031)
         pieces.append(fuse_tube_mesh(
             label + ("_FlaxBraid" if strand == 0 else "_DarkBraid"),
             strand_points,
-            0.0048,
+            0.008,
             fuse_fiber_light if strand == 0 else fuse_fiber_dark,
             5
         ))
@@ -1078,12 +1078,12 @@ def add_static_braided_fuse(control_points, label, rises_to_rocket=False):
 
 # The accessible free end sits in the camera-facing foreground and leads
 # along the left edge of the promenade into the shared four-way junction.
-fuse_start = fuse_ground_point(-3.55, 14.2)
+fuse_start = fuse_ground_point(-3.55, 16.2)
 fuse_junction = fuse_ground_point(0.0, 3.48)
 main_fuse_controls = [
     fuse_start,
-    fuse_ground_point(-3.62, 11.4),
-    fuse_ground_point(-3.18, 8.8),
+    fuse_ground_point(-3.62, 13.0),
+    fuse_ground_point(-3.18, 10.0),
     fuse_ground_point(-2.48, 6.2),
     fuse_ground_point(-1.72, 4.35),
     fuse_ground_point(-1.12, 3.12),
