@@ -22,6 +22,7 @@ test('the visible dock contains only the three requested actions', () => {
 
 test('the previously validated full-screen Cosmos interface is the default page', () => {
   assert.match(html, /<body>\s*<canvas id="sky"/);
+  assert.match(html, /<link rel="icon" href="data:,">/);
   assert.doesNotMatch(html, /is-intro|ignitionHint|matchState|class="topbar"|class="app-bar"|class="navbar"/);
   assert.match(html, /<section class="control-room" id="controlRoom"/);
   assert.match(html, /<div class="control-dock" role="toolbar"/);
