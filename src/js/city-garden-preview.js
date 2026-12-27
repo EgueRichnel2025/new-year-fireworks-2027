@@ -2,7 +2,7 @@ import * as THREE from '../../assets/vendor/three/build/three.module.js';
 import { GLTFLoader } from '../../assets/vendor/three/examples/jsm/loaders/GLTFLoader.js';
 import { DRACOLoader } from '../../assets/vendor/three/examples/jsm/loaders/DRACOLoader.js';
 
-const MODEL_URL = './assets/3d/city-winter-garden.glb?v=20261227-fuse-visible-03';
+const MODEL_URL = './assets/3d/city-winter-garden.glb?v=20261227-fuse-camera-side-05';
 const clamp = (v, min, max) => Math.max(min, Math.min(max, v));
 
 async function startCityGarden() {
