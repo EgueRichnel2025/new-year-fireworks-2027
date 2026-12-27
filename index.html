@@ -684,65 +684,97 @@ function launchSkyMessage(message,options={}){
  if(!lines.length)return;
  const visitorWish=finalePhase==='idle';
  if(visitorWish){autoShow=false;messageShowUntil=performance.now()+7200;}
- rockets.length=0;particles.length=0;smoke.length=0;shellFlares.length=0;waterReflections.length=0;messageSparks.length=0;
+ if(options.softTransition){
+  // Let the two shell bursts and their smoke fade under the forming letters.
+  for(const particle of particles)particle.life=Math.min(particle.life,850);
+  for(const puff of smoke)puff.life=Math.min(puff.life,780);
+  for(const flare of shellFlares)flare.life=Math.min(flare.life,520);
+  for(const reflection of waterReflections)reflection.life=Math.min(reflection.life,520);
+ }else{
+  rockets.length=0;particles.length=0;smoke.length=0;shellFlares.length=0;waterReflections.length=0;
+ }
+ messageSparks.length=0;
  const scratch=document.createElement('canvas');
  scratch.width=Math.max(2,Math.round(w*2));scratch.height=Math.max(2,Math.round(h*2));
  const paint=scratch.getContext('2d');
  paint.textBaseline='middle';paint.textAlign='center';paint.fillStyle='#ffffff';
+ paint.lineJoin='round';paint.miterLimit=2;
  const maxWidth=scratch.width*.92;
  const fontSizes=lines.map((line,index)=>{
   const preferred=lines.length===1?Math.min(180,Math.max(58,w*.19)):
    index===0?Math.min(188,Math.max(60,w*.195)):
    index===1?Math.min(164,Math.max(54,w*.17)):
-   Math.min(90,Math.max(36,w*.086));
+   Math.min(104,Math.max(42,w*.098));
   let size=preferred*2;
-  paint.font='900 '+size+'px Georgia, "Times New Roman", serif';
+  paint.font='900 '+size+'px "DejaVu Sans", "Arial Black", Arial, sans-serif';
   while(size>30&&paint.measureText(line).width>maxWidth){
-   size-=2;paint.font='900 '+size+'px Georgia, "Times New Roman", serif';
+   size-=2;paint.font='900 '+size+'px "DejaVu Sans", "Arial Black", Arial, sans-serif';
   }
   return size;
  });
- const gaps=fontSizes.map((size,index)=>index===0?size*.18:size*.14);
- let totalHeight=fontSizes.reduce((sum,size)=>sum+size*1.12,0)+gaps.reduce((sum,gap)=>sum+gap,0);
- const heightLimit=scratch.height*.66;
+ const gaps=fontSizes.map((size,index)=>index===0?size*.16:size*.12);
+ let totalHeight=fontSizes.reduce((sum,size)=>sum+size*1.1,0)+gaps.reduce((sum,gap)=>sum+gap,0);
+ const heightLimit=scratch.height*.68;
  const verticalScale=Math.min(1,heightLimit/totalHeight);
  const adjustedSizes=fontSizes.map(size=>size*verticalScale);
  const adjustedGaps=gaps.map(gap=>gap*verticalScale);
- totalHeight=adjustedSizes.reduce((sum,size)=>sum+size*1.12,0)+adjustedGaps.reduce((sum,gap)=>sum+gap,0);
+ totalHeight=adjustedSizes.reduce((sum,size)=>sum+size*1.1,0)+adjustedGaps.reduce((sum,gap)=>sum+gap,0);
  let cursor=scratch.height*.47-totalHeight*.5;
  const lineCenters=[];
  lines.forEach((line,index)=>{
   const size=adjustedSizes[index];
-  cursor+=size*.56;
+  cursor+=size*.55;
   lineCenters.push(cursor);
-  paint.font='900 '+size+'px Georgia, "Times New Roman", serif';
+  paint.font='900 '+size+'px "DejaVu Sans", "Arial Black", Arial, sans-serif';
+  paint.lineWidth=Math.max(10,size*.065);
+  paint.strokeStyle='#ffffff';
+  paint.strokeText(line,scratch.width*.5,cursor);
   paint.fillText(line,scratch.width*.5,cursor);
-  cursor+=size*.56+(adjustedGaps[index]||0);
+  cursor+=size*.55+(adjustedGaps[index]||0);
  });
  const pixels=paint.getImageData(0,0,scratch.width,scratch.height).data;
- const sampleStep=4,points=[];
- for(let y=0;y<scratch.height;y+=sampleStep){
-  for(let x=0;x<scratch.width;x+=sampleStep){
-   if(pixels[(y*scratch.width+x)*4+3]>72)points.push({x,y});
+ const maxSparks=options.maxSparks||(w<600?4200:9800);
+ let chosen=[];
+ // One spark per occupied grid cell keeps the strokes evenly filled; no row-major
+ // thinning, which used to leave random gaps through the letters.
+ for(let sampleStep=8;sampleStep<=18;sampleStep+=2){
+  const points=[];
+  for(let y=0;y<scratch.height;y+=sampleStep){
+   for(let x=0;x<scratch.width;x+=sampleStep){
+    let bestAlpha=88,bestX=-1,bestY=-1;
+    const yEnd=Math.min(scratch.height,y+sampleStep),xEnd=Math.min(scratch.width,x+sampleStep);
+    for(let py=y;py<yEnd;py++){
+     for(let px=x;px<xEnd;px++){
+      const alpha=pixels[(py*scratch.width+px)*4+3];
+      if(alpha>bestAlpha){bestAlpha=alpha;bestX=px;bestY=py;}
+     }
+    }
+    if(bestX>=0)points.push({x:bestX,y:bestY});
+   }
   }
+  chosen=points;
+  if(points.length<=maxSparks)break;
  }
- const maxSparks=options.maxSparks||(lines.length>1?3400:2100);
- const stride=Math.max(1,Math.ceil(points.length/maxSparks));
- const chosen=points.filter((_,index)=>index%stride===0);
  document.documentElement.dataset.skyWriting=String(chosen.length);
  const origins=Array.isArray(options.origins)&&options.origins.length
   ?options.origins.filter(origin=>origin&&Number.isFinite(origin.x)&&Number.isFinite(origin.y))
   :[{x:w*.22,y:h*.68},{x:w*.5,y:h*.7},{x:w*.78,y:h*.68}];
- const hold=Number.isFinite(options.hold)?options.hold:(visitorWish?3000:9200);
+ const hold=Number.isFinite(options.hold)?options.hold:(visitorWish?3000:8800);
  chosen.forEach((point,index)=>{
   const targetX=point.x*.5,targetY=point.y*.5;
   const origin=origins.length===2
    ?(targetX<w*.5?origins[0]:origins[1])
    :origins[Math.min(origins.length-1,Math.floor(targetX/w*origins.length))];
-  const lineBand=lineCenters.reduce((best,center,i)=>Math.abs(point.y-center)<Math.abs(point.y-lineCenters[best])?i:best,0);
-  const colour=lineBand<2?(index%5===0?'#ffffff':activePalette[(lineBand*2+index%5)%activePalette.length]):pick(['#ffffff','#f6dcff','#dba8ff','#91dfff']);
-  const spark=new LetterSpark(origin.x+rand(-13,13),origin.y+rand(-13,13),targetX,targetY,colour,rand(0,240),rand(1050,1450),hold);
-  spark.radius=rand(lines.length>1?2.05:1.9,lines.length>1?3.05:2.75);
+  const lineBand=lineCenters.reduce((best,center,index)=>Math.abs(point.y-center)<Math.abs(point.y-lineCenters[best])?index:best,0);
+  const lineColours=[
+   ['#ffffff','#f8eaff','#e7a4ff','#bd79ff'],
+   ['#ffffff','#f6e7ff','#bd79ff','#8b62ff'],
+   ['#ffffff','#bdeeff','#64d9ff','#bd79ff'],
+   ['#ffffff','#ffe0f4','#ff79d2','#a98cff']
+  ];
+  const colour=pick(lineColours[Math.min(lineColours.length-1,lineBand)]);
+  const spark=new LetterSpark(origin.x+rand(-10,10),origin.y+rand(-10,10),targetX,targetY,colour,rand(0,180),rand(1550,1850),hold);
+  spark.radius=rand(lines.length>1?3.05:2.9,lines.length>1?3.7:3.5);
   spark.setOrigin(spark.x,spark.y);messageSparks.push(spark);
  });
 }
@@ -890,10 +922,10 @@ function frame(now){
  if(finalePhase==='pair'&&finalePairExploded>=2){finalePhase='reveal';finalePhaseAt=now;}
  if(finalePhase==='reveal'&&now-finalePhaseAt>=720){
   finalePhase='writing';finalePhaseAt=now;
-  launchSkyMessage(celebrationMessages,{origins:finaleExplosionOrigins,hold:9200,maxSparks:3400});
+  launchSkyMessage(celebrationMessages,{origins:finaleExplosionOrigins,hold:8800,maxSparks:w<600?4200:9800,softTransition:true});
  }
- if(finalePhase==='writing'&&now-finalePhaseAt>11_600){finalePhase='closing';finalePhaseAt=now;}
- if(finalePhase==='closing'&&now-finalePhaseAt>1_600){
+ if(finalePhase==='writing'&&now-finalePhaseAt>10_900){finalePhase='closing';finalePhaseAt=now;}
+ if(finalePhase==='closing'&&now-finalePhaseAt>1_700){
   finalePhase='complete';finaleCompleted=true;autoShow=true;nextAuto=now+900;
  }
  for(let i=rockets.length-1;i>=0;i--){const r=rockets[i];r.update(dt);r.draw();if(r.dead)rockets.splice(i,1)}
