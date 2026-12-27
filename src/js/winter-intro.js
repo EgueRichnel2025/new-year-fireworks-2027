@@ -2,7 +2,7 @@ import * as THREE from '../../assets/vendor/three/build/three.module.js';
 import { GLTFLoader } from '../../assets/vendor/three/examples/jsm/loaders/GLTFLoader.js';
 import { DRACOLoader } from '../../assets/vendor/three/examples/jsm/loaders/DRACOLoader.js';
 
-const MODEL_URL = '../../assets/3d/city-winter-garden.glb?v=20261227-fuse-camera-side-05';
+const MODEL_URL = '../../assets/3d/city-winter-garden.glb?v=20261227-fuse-camera-side-06';
 const TAU = Math.PI * 2;
 const clamp01 = (value) => Math.max(0, Math.min(1, value));
 const smooth = (value) => { const t = clamp01(value); return t * t * (3 - 2 * t); };
@@ -170,17 +170,13 @@ export async function startWinterIntro({ onComplete = () => {}, preview = false 
     return hit ? hit.point.y : 0.08;
   };
 
-  // The shared lead stays just behind the rocket row, on the camera-facing side,
-  // and remains inside the visible snow area before joining the four branches.
-  const fuseStart = new THREE.Vector3(-3.55, surfaceY(-3.55, 12.2) + 0.06, 12.2);
-  const junction = new THREE.Vector3(0, surfaceY(0, 3.48) + 0.062, 3.48);
+  // The common knot and all branches stay on the camera-facing side of the rocket row.
+  const fuseStart = new THREE.Vector3(-3.55, surfaceY(-3.55, 16.2) + 0.06, 16.2);
+  const junction = new THREE.Vector3(0, surfaceY(0, 14.2) + 0.062, 14.2);
   const mainFuse = new THREE.CatmullRomCurve3([
     fuseStart,
-    new THREE.Vector3(-3.62, surfaceY(-3.62, 10.9) + 0.06, 10.9),
-    new THREE.Vector3(-3.18, surfaceY(-3.18, 8.8) + 0.06, 8.8),
-    new THREE.Vector3(-2.48, surfaceY(-2.48, 6.2) + 0.06, 6.2),
-    new THREE.Vector3(-1.72, surfaceY(-1.72, 4.35) + 0.06, 4.35),
-    new THREE.Vector3(-1.12, surfaceY(-1.12, 3.12) + 0.065, 3.12),
+    new THREE.Vector3(-3.15, surfaceY(-3.15, 15.45) + 0.06, 15.45),
+    new THREE.Vector3(-1.85, surfaceY(-1.85, 14.7) + 0.06, 14.7),
     junction,
   ], false, 'centripetal', 0.32);
 
@@ -204,9 +200,9 @@ export async function startWinterIntro({ onComplete = () => {}, preview = false 
     );
     return new THREE.CatmullRomCurve3([
       junction,
-      new THREE.Vector3(x * 0.18, surfaceY(x * 0.18, 4.28) + 0.06, 4.28),
-      new THREE.Vector3(approachX, surfaceY(approachX, 5.28) + 0.06, 5.28),
-      new THREE.Vector3(x * 0.88, surfaceY(x * 0.88, 8.45) + 0.06, 8.45),
+      new THREE.Vector3(x * 0.18, surfaceY(x * 0.18, 13.25) + 0.06, 13.25),
+      new THREE.Vector3(approachX, surfaceY(approachX, 12.25) + 0.06, 12.25),
+      new THREE.Vector3(x * 0.88, surfaceY(x * 0.88, 11.35) + 0.06, 11.35),
       tailGround,
       rocketContact,
     ], false, 'centripetal', 0.28);
