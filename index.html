@@ -722,10 +722,10 @@ class LetterSpark{
   if(this.age<this.delay)return;
   const progress=Math.max(0,Math.min(1,(this.age-this.delay)/this.duration));
   const fade=this.age>this.delay+this.duration+this.hold-650?Math.max(0,(this.delay+this.duration+this.hold-this.age)/650):1;
-  const shimmer=.72+.28*Math.sin(this.age*.014+this.phase);
+  const shimmer=this.emphasis ? .92+.08*Math.sin(this.age*.014+this.phase) : .72+.28*Math.sin(this.age*.014+this.phase);
   const alpha=fade*shimmer;
   if(progress<.985){
-   ctx.globalAlpha=alpha*.38;ctx.strokeStyle=this.color;ctx.lineWidth=1.35;
+   ctx.globalAlpha=alpha*(this.emphasis ? .62 : .38);ctx.strokeStyle=this.color;ctx.lineWidth=this.emphasis?2:1.35;
    ctx.beginPath();ctx.moveTo(this.previousX,this.previousY);ctx.lineTo(this.x,this.y);ctx.stroke();
   }
   // A cached radial stamp keeps the lettering dense without three path fills per dot.
@@ -761,6 +761,7 @@ function launchSkyMessage(message,options={}){
   const preferred=lines.length===1?Math.min(180,Math.max(58,w*.19)):
    index===0?Math.min(188,Math.max(60,w*.195)):
    index===1?Math.min(164,Math.max(54,w*.17)):
+   index===lines.length-1&&line==='PAIX • AMOUR • PROSPÉRITÉ'?Math.min(128,Math.max(48,w*.12)):
    Math.min(104,Math.max(42,w*.098));
   let size=preferred*2;
   paint.font='900 '+size+'px "DejaVu Sans", "Arial Black", Arial, sans-serif';
@@ -785,6 +786,7 @@ function launchSkyMessage(message,options={}){
   paint.font='900 '+size+'px "DejaVu Sans", "Arial Black", Arial, sans-serif';
   paint.lineWidth=Math.max(w<600?2.2:3.5,size*(w<600?.035:.018));
   paint.strokeStyle='#ffffff';
+  if(line==='PAIX • AMOUR • PROSPÉRITÉ')paint.fillText(line,scratch.width*.5,cursor);
   paint.strokeText(line,scratch.width*.5,cursor);
   cursor+=size*.55+(adjustedGaps[index]||0);
  });
@@ -826,7 +828,7 @@ function launchSkyMessage(message,options={}){
   ['#ffffff','#f8eaff','#e7a4ff','#bd79ff'],
   ['#ffffff','#f6e7ff','#bd79ff','#8b62ff'],
   ['#ffffff','#bdeeff','#64d9ff','#bd79ff'],
-  ['#ffffff','#ffe0f4','#ff79d2','#a98cff']
+  ['#ffffff','#fff9df','#ffe6a3','#ffc45c']
  ];
  chosen.forEach((point,index)=>{
   const targetX=point.x*.5,targetY=point.y*.5;
@@ -836,7 +838,8 @@ function launchSkyMessage(message,options={}){
   const lineBand=lineCenters.reduce((best,center,index)=>Math.abs(point.y-center)<Math.abs(point.y-lineCenters[best])?index:best,0);
   const colour=pick(lineColours[Math.min(lineColours.length-1,lineBand)]);
   const spark=new LetterSpark(origin.x+rand(-10,10),origin.y+rand(-10,10),targetX,targetY,colour,rand(0,180),rand(1550,1850),hold);
-  spark.radius=w<600?rand(.95,1.25):rand(lines.length>1?1.45:1.55,lines.length>1?1.85:2);
+  spark.emphasis=lines.length>1&&lineBand===lines.length-1;
+  spark.radius=spark.emphasis?(w<600?rand(1.3,1.6):rand(2.2,2.6)):(w<600?rand(.95,1.25):rand(lines.length>1?1.45:1.55,lines.length>1?1.85:2));
   spark.setOrigin(spark.x,spark.y);messageSparks.push(spark);
  });
 }

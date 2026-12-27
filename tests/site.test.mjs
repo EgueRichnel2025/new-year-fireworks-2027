@@ -58,7 +58,12 @@ test('finale lettering uses bold typography and evenly packed luminous sparks', 
   assert.match(script, /new Uint8Array\(columns\*rows\),bestIndex=new Int32Array\(columns\*rows\)/);
   assert.match(script, /for\(let y=0;y<scratch\.height;y\+=4\)/);
   assert.match(script, /maxSparks=options\.maxSparks\|\|\(w<600\?1700:2900\)/);
-  assert.match(script, /spark\.radius=w<600\?rand\(\.95,1\.25\):rand\(lines\.length>1\?1\.45:1\.55,lines\.length>1\?1\.85:2\)/);
+  assert.match(script, /index===lines\.length-1&&line==='PAIX • AMOUR • PROSPÉRITÉ'\?Math\.min\(128,Math\.max\(48,w\*\.12\)\)/);
+  assert.match(script, /if\(line==='PAIX • AMOUR • PROSPÉRITÉ'\)paint\.fillText\(line/);
+  assert.match(script, /spark\.emphasis=lines\.length>1&&lineBand===lines\.length-1/);
+  assert.match(script, /spark\.radius=spark\.emphasis\?/);
+  assert.match(script, /\['#ffffff','#fff9df','#ffe6a3','#ffc45c'\]/);
+  assert.match(script, /this\.emphasis \? \.92\+\.08\*/);
   assert.match(script, /ctx\.drawImage\(this\.stamp/);
   assert.match(script, /hold:8800,maxSparks:w<600\?1700:2900,softTransition:true/);
   assert.match(script, /'PAIX • AMOUR • PROSPÉRITÉ'/);
