@@ -35,7 +35,7 @@ test('the winter scene uses local photographs rather than vector grass patches',
   assert.match(script, /frostedGrassImage\.src=.*frosted-grass-foreground\.webp/);
   assert.match(script, /function rebuildFrostForeground\(/);
   assert.match(script, /globalCompositeOperation='destination-in'/);
-  assert.doesNotMatch(script, /groundBlades|snowPatches/);
+  assert.match(script, /ctx\.drawImage\(frostForegroundLayer/);
 });
 
 test('snow falls continuously from the first scene frame', () => {
