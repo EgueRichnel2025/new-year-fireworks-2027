@@ -170,12 +170,16 @@ export async function startWinterIntro({ onComplete = () => {}, preview = false 
     return hit ? hit.point.y : 0.08;
   };
 
-  // One shared lead lies on the snow and fans out into four individual rocket tails.
-  const fuseStart = new THREE.Vector3(-2.58, surfaceY(-2.58, 2.12) + 0.055, 2.12);
+  // One shared lead starts in the camera's foreground, then follows the snow
+  // along the left edge of the promenade to the four-way rocket junction.
+  const fuseStart = new THREE.Vector3(-3.55, surfaceY(-3.55, 14.2) + 0.06, 14.2);
   const junction = new THREE.Vector3(0, surfaceY(0, 3.48) + 0.062, 3.48);
   const mainFuse = new THREE.CatmullRomCurve3([
     fuseStart,
-    new THREE.Vector3(-2.00, surfaceY(-2.00, 2.62) + 0.06, 2.62),
+    new THREE.Vector3(-3.62, surfaceY(-3.62, 11.4) + 0.06, 11.4),
+    new THREE.Vector3(-3.18, surfaceY(-3.18, 8.8) + 0.06, 8.8),
+    new THREE.Vector3(-2.48, surfaceY(-2.48, 6.2) + 0.06, 6.2),
+    new THREE.Vector3(-1.72, surfaceY(-1.72, 4.35) + 0.06, 4.35),
     new THREE.Vector3(-1.12, surfaceY(-1.12, 3.12) + 0.065, 3.12),
     junction,
   ], false, 'centripetal', 0.32);
@@ -338,7 +342,7 @@ export async function startWinterIntro({ onComplete = () => {}, preview = false 
   match.add(matchGlow);
   scene.add(match);
 
-  const matchHeadStart = new THREE.Vector3(-5.15, surfaceY(-5.15, 3.55) + 0.92, 3.55);
+  const matchHeadStart = new THREE.Vector3(-5.05, surfaceY(-5.05, 14.05) + 0.92, 14.05);
   const matchDirection = fuseStart.clone().sub(matchHeadStart).normalize();
   const matchQuaternion = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), matchDirection);
   function setMatchHeadPosition(headPosition) {
