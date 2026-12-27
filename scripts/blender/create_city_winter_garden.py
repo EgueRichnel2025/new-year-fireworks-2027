@@ -362,8 +362,27 @@ cobble_object = bpy.data.objects.new('Park_Promenade_Hand_Laid_Irregular_Stone_S
 bpy.context.collection.objects.link(cobble_object)
 
 # Furniture meshes are assembled by material to avoid hundreds of draw calls.
-wood=bpy.data.materials.new('Park benches | weathered dark oak');wood.diffuse_color=(.16,.105,.065,1);wood.use_nodes=True
-wood_bsdf=wood.node_tree.nodes.get('Principled BSDF');wood_bsdf.inputs['Base Color'].default_value=(.16,.105,.065,1);wood_bsdf.inputs['Roughness'].default_value=.82
+wood=bpy.data.materials.new('Park benches | weathered dark oak');wood.diffuse_color=(.19,.105,.055,1);wood.use_nodes=True
+wood_nodes=wood.node_tree.nodes;wood_links=wood.node_tree.links
+wood_bsdf=wood_nodes.get('Principled BSDF')
+wood_bsdf.inputs['Roughness'].default_value=.76
+wood_noise=wood_nodes.new('ShaderNodeTexNoise')
+wood_noise.inputs['Scale'].default_value=7.5
+wood_noise.inputs['Detail'].default_value=3.2
+wood_noise.inputs['Roughness'].default_value=.68
+wood_noise.inputs['Distortion'].default_value=.22
+wood_ramp=wood_nodes.new('ShaderNodeValToRGB')
+wood_ramp.color_ramp.elements[0].position=.22
+wood_ramp.color_ramp.elements[0].color=(.055,.022,.009,1)
+wood_ramp.color_ramp.elements[1].position=.78
+wood_ramp.color_ramp.elements[1].color=(.29,.145,.065,1)
+wood_links.new(wood_noise.outputs['Fac'],wood_ramp.inputs['Fac'])
+wood_links.new(wood_ramp.outputs['Color'],wood_bsdf.inputs['Base Color'])
+wood_bump=wood_nodes.new('ShaderNodeBump')
+wood_bump.inputs['Strength'].default_value=.12
+wood_bump.inputs['Distance'].default_value=.012
+wood_links.new(wood_noise.outputs['Fac'],wood_bump.inputs['Height'])
+wood_links.new(wood_bump.outputs['Normal'],wood_bsdf.inputs['Normal'])
 bench_metal=principled('Park furniture | black powder-coated steel',(.035,.047,.052),.52,.68)
 bench_snow=principled('Park furniture | fresh snow on timber',(.84,.9,.95),.72)
 metal_props=[];wood_props=[];snow_props=[]
@@ -381,7 +400,37 @@ def append_box_group(collection, name, location, dimensions, rotation_z=0.0, mat
             if m.type=='WEIGHTED_NORMAL':bpy.ops.object.modifier_apply(modifier=m.name)
     collection.append(obj);return obj
 
+
 bench_frame_vertices, bench_frame_faces = [], []
+
+def append_bench_plank(collection,name,location,dimensions,yaw=0.0,tilt_x=0.0,bevel=.012,material=None):
+    bpy.ops.mesh.primitive_cube_add(size=1,location=location)
+    obj=bpy.context.object
+    obj.name=name
+    obj.dimensions=dimensions
+    obj.rotation_euler=(tilt_x,yaw,0.0)
+    bpy.ops.object.transform_apply(location=False,rotation=True,scale=True)
+    if material: obj.data.materials.append(material)
+    if bevel>0:
+        mod=obj.modifiers.new('Rounded timber edges','BEVEL')
+        mod.width=bevel
+        mod.segments=3
+        bpy.ops.object.modifier_apply(modifier=mod.name)
+        normal=obj.modifiers.new('Timber weighted normals','WEIGHTED_NORMAL')
+        bpy.ops.object.modifier_apply(modifier=normal.name)
+    collection.append(obj)
+    return obj
+
+def add_bench_bolt(name,location):
+    bpy.ops.mesh.primitive_uv_sphere_add(segments=16,ring_count=8,radius=.014,location=location)
+    bolt=bpy.context.object
+    bolt.name=name
+    bolt.scale=(1.0,.82,.72)
+    bpy.ops.object.transform_apply(location=False,rotation=False,scale=True)
+    bolt.data.materials.append(bench_metal)
+    for face in bolt.data.polygons: face.use_smooth=True
+    metal_props.append(bolt)
+
 
 def make_bench(index,x,z,angle):
     y=terrain_height(x,z)
@@ -426,26 +475,56 @@ def make_bench(index,x,z,angle):
     for side in (-1,1):
         for depth in (-.35,.22):
             cx,cy,cz=point(side*.74,.025,depth)
-            append_box_group(
+            append_bench_plank(
                 metal_props,f'Bench_{index:02d}_cast_foot_{side}_{depth}',
-                (cx,cy,cz),(.16,.045,.095),angle,bench_metal,.018
+                (cx,cy,cz),(.16,.045,.095),yaw=angle,bevel=.018,material=bench_metal
             )
 
-    # Timber slats are rebuilt in the following bench-detail pass.
-    for slat in range(4):
-        offset=(slat-1.5)*.205
-        px=x+offset*math.sin(angle);pz=z+offset*math.cos(angle)
-        append_box_group(wood_props,f'Bench_{index:02d}_seat_{slat}',
-                         (px,y+.66,pz),(1.48,.085,.17),angle,wood,.025)
-        append_box_group(snow_props,f'Bench_{index:02d}_seat_snow_{slat}',
-                         (px,y+.709,pz),(1.38,.016,.12),angle,bench_snow,.045)
-    for slat in range(3):
-        offset=(slat-1)*.22
-        px=x+offset*math.sin(angle);pz=z-.36*math.cos(angle)
-        append_box_group(wood_props,f'Bench_{index:02d}_back_{slat}',
-                         (px,y+1.02+slat*.015,pz),(1.48,.12,.13),angle,wood,.022)
-        append_box_group(snow_props,f'Bench_{index:02d}_back_snow_{slat}',
-                         (px,y+1.085+slat*.015,pz),(1.38,.014,.09),angle,bench_snow,.035)
+    # Five substantial seat slats with small, even gaps and eased timber edges.
+    seat_depths=[-.172,-.086,0.0,.086,.172]
+    for slat,depth in enumerate(seat_depths,1):
+        append_bench_plank(
+            wood_props,f'Bench_{index:02d}_Seat_Slat_{slat:02d}',
+            point(0,.462,depth),(1.78,.045,.068),
+            yaw=angle,bevel=.012,material=wood
+        )
+        for side in (-1,1):
+            add_bench_bolt(
+                f'Bench_{index:02d}_Seat_Bolt_{slat:02d}_{side:+d}',
+                point(side*.79,.487,depth)
+            )
+
+    # Five horizontal back slats follow a real 12-degree rearward recline.
+    back_angle=math.radians(12)
+    for slat in range(5):
+        height=.59+slat*.092
+        depth=-.17-(height-.54)*math.tan(back_angle)
+        append_bench_plank(
+            wood_props,f'Bench_{index:02d}_Back_Slat_{slat+1:02d}',
+            point(0,height,depth),(1.78,.073,.036),
+            yaw=angle,tilt_x=-back_angle,bevel=.011,material=wood
+        )
+        for side in (-1,1):
+            add_bench_bolt(
+                f'Bench_{index:02d}_Back_Bolt_{slat+1:02d}_{side:+d}',
+                point(side*.79,height,depth+.021)
+            )
+
+    # Separate oak arm caps sit on the iron rails at a natural resting height.
+    for side in (-1,1):
+        append_bench_plank(
+            wood_props,f'Bench_{index:02d}_Oak_Armrest_{side:+d}',
+            point(side*.79,.69,-.045),(.115,.052,.35),
+            yaw=angle,bevel=.018,material=wood
+        )
+
+    # Only a little windblown snow remains on selected seat boards.
+    for patch_index,(depth,along,length) in enumerate(((-.086,-.48,.36),(.086,.43,.30)),1):
+        append_bench_plank(
+            snow_props,f'Bench_{index:02d}_Seat_Snow_Patch_{patch_index}',
+            point(along,.489,depth),(length,.008,.026),
+            yaw=angle,bevel=.012,material=bench_snow
+        )
 
 
 for i,(x,z,angle) in enumerate([(-4.9,3.7,.10),(4.9,3.0,-.13),(-5.1,-4.2,.18),(5.0,-5.0,-.16)],1):
