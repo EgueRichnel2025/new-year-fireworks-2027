@@ -1,17 +1,21 @@
 # Bonne Année 2027
 
-A single-screen, interactive New Year fireworks experience built with HTML, CSS, Canvas 2D and JavaScript.
+A full-screen New Year fireworks experience built with HTML, CSS, Canvas 2D and JavaScript.
 
-## Experience
+## What visitors see
 
-- One fixed Cosmos palette: violet, magenta, electric blue and white.
-- Automatic pyrotechnic show with fast launches and varied shell patterns: peony, chrysanthemum, palm, willow, brocade, ring, crossette, spider, strobe and pistil.
-- Firework particles assemble New Year greetings in the sky, including **BONNE ANNÉE 2027** and **MEILLEURS VŒUX 2027**.
-- Visitors can submit a personal wish that is also written with moving sparks.
-- The only on-screen controls are **Mon vœu**, **Plein écran**, **Partager** and **Activer le son**.
-- Responsive layout for desktop and mobile; no backend or build process required.
+- One fixed **Cosmos** palette: violet, magenta, electric blue and white.
+- Automatic fireworks with faster launches and varied shells: peony, chrysanthemum, palm, willow, brocade, ring, crossette, spider, strobe and pistil.
+- A **01:00** countdown to a one-time grand finale.
+- Finale greetings written by moving sparks, including **BONNE ANNÉE 2027**, **MEILLEURS VŒUX 2027**, **SANTÉ · BONHEUR · RÉUSSITE** and **PAIX · AMOUR · PROSPÉRITÉ**.
+- Personal wishes that are also assembled from firework particles.
+- Only three main actions: **Mon vœu**, **Plein écran** and **Partager**. Sound can be enabled separately.
+- Native share on supported browsers, clipboard copy as a fallback, and a selectable link / WhatsApp fallback when clipboard access is blocked.
+- Responsive layout for desktop and mobile.
 
 ## Run locally
+
+No build step or package installation is required.
 
 ```bash
 python3 -m http.server 4174 --bind 0.0.0.0
@@ -19,9 +23,18 @@ python3 -m http.server 4174 --bind 0.0.0.0
 
 Open <http://localhost:4174/>.
 
+## Verify
+
+The small dependency-free smoke-test suite checks the visible controls, one-minute finale timer, fixed Cosmos palette, firework patterns, New Year-only greetings and share fallbacks.
+
+```bash
+node --test tests/site.test.mjs
+```
+
 ## Files
 
-- `index.html` — complete experience and animation engine.
+- `index.html` — complete experience, styles, Canvas renderer and interactions.
 - `assets/images/city-night-background.webp` — night skyline.
-- `assets/audio/` — music and fireworks sound effects.
+- `assets/audio/` — music and firework sound effects.
 - `AUDIO-CREDITS.md` — audio credits.
+- `tests/site.test.mjs` — built-in Node smoke tests.
