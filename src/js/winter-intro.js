@@ -1,0 +1,752 @@
+import * as THREE from '../../assets/vendor/three/build/three.module.js';
+import { GLTFLoader } from '../../assets/vendor/three/examples/jsm/loaders/GLTFLoader.js';
+import { DRACOLoader } from '../../assets/vendor/three/examples/jsm/loaders/DRACOLoader.js';
+
+const MODEL_URL = '../../assets/3d/city-winter-garden.glb';
+const TAU = Math.PI * 2;
+const clamp01 = (value) => Math.max(0, Math.min(1, value));
+const smooth = (value) => { const t = clamp01(value); return t * t * (3 - 2 * t); };
+const rand = (min, max) => min + Math.random() * (max - min);
+
+/**
+ * Start the 3D winter opening. The model and renderer are deliberately isolated
+ * from the already-approved Cosmos canvas and controls. onComplete is called only
+ * after the camera has followed the first launch and the 3D canvas has faded away.
+ */
+export async function startWinterIntro({ onComplete = () => {}, preview = false } = {}) {
+  const canvas = document.getElementById('winterScene');
+  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (!canvas) throw new Error('Missing #winterScene canvas');
+  canvas.dataset.stage = 'loading';
+  const poster = document.getElementById('winterPoster');
+
+  let renderer;
+  try {
+    renderer = new THREE.WebGLRenderer({
+      canvas,
+      alpha: true,
+      antialias: true,
+      powerPreference: 'high-performance',
+      stencil: false,
+      depth: true,
+    });
+  } catch (error) {
+    console.error('WebGL is not available for the winter intro:', error);
+    finishFallback();
+    return null;
+  }
+
+  const pixelRatio = Math.min(window.devicePixelRatio || 1, 1.15);
+  renderer.setPixelRatio(pixelRatio);
+  renderer.setSize(window.innerWidth, window.innerHeight, false);
+  renderer.outputColorSpace = THREE.SRGBColorSpace;
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = 1.02;
+  renderer.shadowMap.enabled = false;
+  const scene = new THREE.Scene();
+  scene.background = null;
+  renderer.setClearColor(0x071522, 0);
+  scene.fog = new THREE.FogExp2(0x15243d, 0.014);
+
+  const camera = new THREE.PerspectiveCamera(49, window.innerWidth / window.innerHeight, 0.08, 90);
+  const initialCameraPosition = new THREE.Vector3(0, 5.25, 25.8);
+  const initialLookAt = new THREE.Vector3(0, 1.95, -4.9);
+  camera.position.copy(initialCameraPosition);
+  camera.lookAt(initialLookAt);
+
+  scene.add(new THREE.HemisphereLight(0xc9e1ff, 0x172521, 1.12));
+  const moon = new THREE.DirectionalLight(0xc6dcff, 2.65);
+  moon.position.set(-5.8, 10.5, 5.4);
+  moon.castShadow = false;
+  moon.shadow.mapSize.set(1024, 1024);
+  moon.shadow.camera.left = -15;
+  moon.shadow.camera.right = 15;
+  moon.shadow.camera.top = 14;
+  moon.shadow.camera.bottom = -14;
+  moon.shadow.bias = -0.00016;
+  moon.shadow.normalBias = 0.025;
+  scene.add(moon);
+  const blueFill = new THREE.DirectionalLight(0x80b4ee, 0.82);
+  blueFill.position.set(8, 5, -8);
+  scene.add(blueFill);
+  const warmGardenBounce = new THREE.PointLight(0xffb56f, 8.5, 12, 2);
+  warmGardenBounce.position.set(-1.1, 1.2, 5.1);
+  scene.add(warmGardenBounce);
+
+  const loader = new GLTFLoader();
+  const dracoLoader = new DRACOLoader();
+  dracoLoader.setDecoderPath(new URL('../../assets/vendor/three/examples/jsm/libs/draco/gltf/', import.meta.url).href);
+  dracoLoader.setWorkerLimit(Math.min(2, navigator.hardwareConcurrency || 2));
+  loader.setDRACOLoader(dracoLoader);
+  let gltf;
+  try {
+    gltf = await loader.loadAsync(MODEL_URL);
+  } catch (error) {
+    console.error('The Blender winter-garden model could not be loaded:', error);
+    renderer.dispose();
+    dracoLoader.dispose();
+    finishFallback();
+    return null;
+  }
+
+  const cityTexture = await new THREE.TextureLoader().loadAsync(
+    new URL('../../assets/images/city-night-background.webp', import.meta.url).href
+  );
+  cityTexture.colorSpace = THREE.SRGBColorSpace;
+  const cityBackdrop = new THREE.Mesh(
+    new THREE.PlaneGeometry(90, 50.625),
+    new THREE.MeshBasicMaterial({ map: cityTexture, toneMapped: false, fog: false })
+  );
+  cityBackdrop.name = 'Cosmos existing city-night backdrop';
+  cityBackdrop.position.set(0, 6.8, -13.55);
+  scene.add(cityBackdrop);
+
+  const garden = gltf.scene;
+  scene.add(garden);
+  const grassUniforms = [];
+  const lanternLights = [];
+  let ground = null;
+  garden.traverse((object) => {
+    if (!object.isMesh) return;
+    object.frustumCulled = true;
+    object.castShadow = false;
+    object.receiveShadow = false;
+    if (object.name === 'SnowField_RollingSnow') ground = object;
+    if (object.name.startsWith('Grass_')) {
+      const materials = Array.isArray(object.material) ? object.material : [object.material];
+      for (const material of materials) {
+        material.side = THREE.DoubleSide;
+        material.roughness = 0.96;
+        const uniform = { value: 0 };
+        const previousCompile = material.onBeforeCompile;
+        material.onBeforeCompile = (shader, rendererInstance) => {
+          if (previousCompile) previousCompile(shader, rendererInstance);
+          shader.uniforms.uWinterWindTime = uniform;
+          shader.vertexShader = shader.vertexShader.replace(
+            '#include <common>',
+            '#include <common>\nuniform float uWinterWindTime;'
+          );
+          shader.vertexShader = shader.vertexShader.replace(
+            '#include <begin_vertex>',
+            `#include <begin_vertex>
+              float winterBladeMask = clamp(position.y * 2.1, 0.0, 1.0);
+              float winterGust = sin(uWinterWindTime * 1.15 + position.x * 0.71 + position.z * 0.36);
+              transformed.x += winterGust * 0.045 * winterBladeMask;
+              transformed.z += cos(uWinterWindTime * 0.72 + position.x * 0.24) * 0.025 * winterBladeMask;`
+          );
+        };
+        material.customProgramCacheKey = () => 'cosmos-winter-grass-wind-v1';
+        grassUniforms.push(uniform);
+      }
+      object.castShadow = false;
+    }
+    if (object.name === 'Park_Furniture_and_Mortar_Static_Hardware') {
+      const materials = Array.isArray(object.material) ? object.material : [object.material];
+      for (const material of materials) material.roughness = Math.max(material.roughness ?? 0.8, 0.78);
+    }
+    if (object.name.startsWith('ParkLampGlow_')) {
+      const lanternLight = new THREE.PointLight(0xffbd78, 15.5, 8.5, 1.75);
+      lanternLight.position.set(0, 0, 0);
+      object.add(lanternLight);
+      lanternLights.push(lanternLight);
+      object.material.emissive = new THREE.Color(0xffa64a);
+      object.material.emissiveIntensity = 1.25;
+    }
+  });
+  if (!ground) console.warn('The exported garden has no SnowField_RollingSnow mesh; fuse height uses a fallback.');
+
+  const surfaceRay = new THREE.Raycaster();
+  const rayOrigin = new THREE.Vector3();
+  const rayDown = new THREE.Vector3(0, -1, 0);
+  const surfaceY = (x, z) => {
+    if (!ground) return 0.08;
+    rayOrigin.set(x, 5, z);
+    surfaceRay.set(rayOrigin, rayDown);
+    surfaceRay.far = 8;
+    const hit = surfaceRay.intersectObject(ground, false)[0];
+    return hit ? hit.point.y : 0.08;
+  };
+
+  // Main ignition path is laid directly on the irregular snow surface.
+  const fuseStart = new THREE.Vector3(-2.58, surfaceY(-2.58, 2.12) + 0.055, 2.12);
+  const junction = new THREE.Vector3(0, surfaceY(0, -2.34) + 0.062, -2.34);
+  const mainFuse = new THREE.CatmullRomCurve3([
+    fuseStart,
+    new THREE.Vector3(-2.13, surfaceY(-2.13, 1.02) + 0.06, 1.02),
+    new THREE.Vector3(-1.25, surfaceY(-1.25, 0.08) + 0.065, 0.08),
+    new THREE.Vector3(-0.43, surfaceY(-0.43, -1.15) + 0.065, -1.15),
+    junction,
+  ], false, 'centripetal', 0.35);
+
+  const tubeXs = [-3.15, -1.05, 1.05, 3.15];
+  const tubeZ = -4.55;
+  const branchCurves = tubeXs.map((x, index) => {
+    const end = new THREE.Vector3(x, surfaceY(x, tubeZ) + 0.055, tubeZ);
+    const direction = index < 2 ? -1 : 1;
+    return new THREE.CatmullRomCurve3([
+      junction,
+      new THREE.Vector3(direction * 0.65, surfaceY(direction * 0.65, -3.02) + 0.07, -3.02),
+      new THREE.Vector3(x * 0.72, surfaceY(x * 0.72, -3.78) + 0.065, -3.78),
+      end,
+    ], false, 'centripetal', 0.35);
+  });
+
+  const fuseBaseMaterial = new THREE.MeshStandardMaterial({
+    color: 0x354438,
+    roughness: 1,
+    metalness: 0,
+  });
+  const fuseFiberMaterials = [
+    new THREE.MeshStandardMaterial({ color: 0x66704f, roughness: 1 }),
+    new THREE.MeshStandardMaterial({ color: 0x242e28, roughness: 1 }),
+  ];
+  const ignitionMaterial = new THREE.MeshBasicMaterial({
+    color: 0xff8c32,
+    transparent: true,
+    opacity: 1,
+    blending: THREE.AdditiveBlending,
+    depthWrite: false,
+  });
+  const emberMaterial = new THREE.MeshBasicMaterial({
+    color: 0xffd47c,
+    transparent: true,
+    opacity: 0.9,
+    blending: THREE.AdditiveBlending,
+    depthWrite: false,
+  });
+
+  function addBraidedFuse(curve, name) {
+    const group = new THREE.Group();
+    group.name = name;
+    const core = new THREE.Mesh(new THREE.TubeGeometry(curve, 96, 0.031, 7, false), fuseBaseMaterial);
+    group.add(core);
+    // Three thin helices make the cord read as braided fibre in close-up.
+    const sampleCount = 190;
+    const tangent = new THREE.Vector3();
+    const axis = new THREE.Vector3(0, 1, 0);
+    const side = new THREE.Vector3();
+    const up = new THREE.Vector3();
+    for (let strand = 0; strand < 2; strand++) {
+      const points = [];
+      for (let i = 0; i <= sampleCount; i++) {
+        const t = i / sampleCount;
+        const point = curve.getPoint(t);
+        curve.getTangent(t, tangent).normalize();
+        side.crossVectors(tangent, axis);
+        if (side.lengthSq() < 0.0001) side.set(1, 0, 0);
+        side.normalize();
+        up.crossVectors(tangent, side).normalize();
+        const angle = t * Math.PI * 2 * 21 + strand * Math.PI;
+        point.addScaledVector(side, Math.cos(angle) * 0.019);
+        point.addScaledVector(up, Math.sin(angle) * 0.019);
+        points.push(point);
+      }
+      const fiberCurve = new THREE.CatmullRomCurve3(points, false, 'centripetal', 0.25);
+      group.add(new THREE.Mesh(
+        new THREE.TubeGeometry(fiberCurve, 220, 0.0062, 4, false),
+        fuseFiberMaterials[strand]
+      ));
+    }
+    scene.add(group);
+    const ignitionGeometry = new THREE.TubeGeometry(curve, 96, 0.023, 6, false);
+    ignitionGeometry.setDrawRange(0, 0);
+    const ignition = new THREE.Mesh(ignitionGeometry, ignitionMaterial);
+    ignition.renderOrder = 3;
+    scene.add(ignition);
+    const ember = createFlame(0xff8c32, 0xffe0a0, 0.22);
+    ember.visible = false;
+    scene.add(ember);
+    return {
+      curve,
+      group,
+      ignition,
+      ember,
+      indexCount: 96 * 6 * 6,
+      setProgress(progress) {
+        const value = clamp01(progress);
+        ignition.geometry.setDrawRange(0, Math.floor(value * this.indexCount));
+        if (value > 0.001) {
+          ember.visible = true;
+          const point = curve.getPoint(value);
+          const tangentAtPoint = curve.getTangent(value).normalize();
+          ember.position.copy(point);
+          ember.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), tangentAtPoint);
+          const flicker = 0.88 + Math.sin(performance.now() * 0.026 + value * 15) * 0.12;
+          ember.scale.setScalar(flicker);
+        } else {
+          ember.visible = false;
+        }
+      },
+    };
+  }
+
+  function createFlame(outerColor = 0xff8a2f, innerColor = 0xffe1a0, scale = 1) {
+    const group = new THREE.Group();
+    const outer = new THREE.Mesh(
+      new THREE.ConeGeometry(0.105 * scale, 0.36 * scale, 9, 1),
+      new THREE.MeshBasicMaterial({ color: outerColor, transparent: true, opacity: 0.92, depthWrite: false })
+    );
+    outer.position.y = 0.15 * scale;
+    const inner = new THREE.Mesh(
+      new THREE.ConeGeometry(0.052 * scale, 0.23 * scale, 8, 1),
+      new THREE.MeshBasicMaterial({ color: innerColor, transparent: true, opacity: 0.96, depthWrite: false })
+    );
+    inner.position.y = 0.11 * scale;
+    group.add(outer, inner);
+    group.userData.outer = outer;
+    group.userData.inner = inner;
+    return group;
+  }
+
+  const mainCord = addBraidedFuse(mainFuse, 'Main braided ignition fuse');
+  const branchCords = branchCurves.map((curve, index) => addBraidedFuse(curve, `Mortar branch fuse ${index + 1}`));
+
+  // The matchstick is a complete 3D prop. There is deliberately no hand or character.
+  const match = new THREE.Group();
+  match.name = 'Single wooden matchstick';
+  const woodMaterial = new THREE.MeshStandardMaterial({ color: 0xb9824a, roughness: 0.9 });
+  const matchShaft = new THREE.Mesh(new THREE.CylinderGeometry(0.022, 0.029, 0.77, 10), woodMaterial);
+  match.add(matchShaft);
+  const head = new THREE.Mesh(
+    new THREE.SphereGeometry(0.051, 14, 10),
+    new THREE.MeshStandardMaterial({ color: 0x9b3021, roughness: 0.72, emissive: 0x230600 })
+  );
+  head.position.y = 0.402;
+  match.add(head);
+  const matchFlame = createFlame(0xff6d22, 0xffe9ae, 0.75);
+  matchFlame.position.set(0, 0.49, 0);
+  match.add(matchFlame);
+  const matchGlow = new THREE.PointLight(0xff8c38, 2.2, 3.4, 2);
+  matchGlow.position.set(0, 0.49, 0);
+  match.add(matchGlow);
+  scene.add(match);
+
+  const matchHeadStart = new THREE.Vector3(-5.15, surfaceY(-5.15, 3.55) + 0.92, 3.55);
+  const matchDirection = fuseStart.clone().sub(matchHeadStart).normalize();
+  const matchQuaternion = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), matchDirection);
+  function setMatchHeadPosition(headPosition) {
+    match.position.copy(headPosition).addScaledVector(matchDirection, -0.402);
+    match.quaternion.copy(matchQuaternion);
+  }
+  setMatchHeadPosition(matchHeadStart);
+
+  // Four separate launch projectiles exported by Blender retain their individual pivots.
+  const rockets = tubeXs.map((x, index) => {
+    const projectile = garden.getObjectByName(`RocketProjectile_${String(index + 1).padStart(2, '0')}`);
+    if (!projectile) console.warn(`Missing RocketProjectile_${String(index + 1).padStart(2, '0')} in winter-garden.glb`);
+    const exhaust = createFlame(0xff6a22, 0xffe7a3, 1.55);
+    exhaust.rotation.x = Math.PI;
+    exhaust.position.y = -0.58;
+    exhaust.visible = false;
+    const light = new THREE.PointLight(0xff8c37, 0, 8, 2);
+    light.position.y = -0.48;
+    if (projectile) {
+      projectile.add(exhaust, light);
+      projectile.userData.exhaust = exhaust;
+      projectile.userData.exhaustLight = light;
+      projectile.userData.launch = null;
+    }
+    return projectile;
+  });
+
+  // Snowfall is a single dynamic point cloud, not hundreds of separate objects.
+  const snowCount = reducedMotion ? (window.innerWidth < 650 ? 72 : 110) : (window.innerWidth < 650 ? 210 : 360);
+  const snowPositions = new Float32Array(snowCount * 3);
+  const snowData = [];
+  for (let i = 0; i < snowCount; i++) {
+    const x = rand(-12, 12), y = rand(0.25, 7.4), z = rand(-11, 9);
+    snowPositions.set([x, y, z], i * 3);
+    snowData.push({ speed: rand(0.42, 1.35), drift: rand(-0.24, 0.2), phase: rand(0, TAU), size: rand(0.55, 1.45) });
+  }
+  const snowFlakeCanvas = document.createElement('canvas');
+  snowFlakeCanvas.width = snowFlakeCanvas.height = 32;
+  const snowFlakeContext = snowFlakeCanvas.getContext('2d');
+  const snowFlakeGradient = snowFlakeContext.createRadialGradient(16, 16, 0.8, 16, 16, 15.5);
+  snowFlakeGradient.addColorStop(0, 'rgba(255,255,255,1)');
+  snowFlakeGradient.addColorStop(0.42, 'rgba(244,250,255,.92)');
+  snowFlakeGradient.addColorStop(0.78, 'rgba(224,240,255,.36)');
+  snowFlakeGradient.addColorStop(1, 'rgba(220,238,255,0)');
+  snowFlakeContext.fillStyle = snowFlakeGradient;
+  snowFlakeContext.fillRect(0, 0, 32, 32);
+  const snowFlakeTexture = new THREE.CanvasTexture(snowFlakeCanvas);
+  snowFlakeTexture.colorSpace = THREE.SRGBColorSpace;
+  const snowGeometry = new THREE.BufferGeometry();
+  snowGeometry.setAttribute('position', new THREE.BufferAttribute(snowPositions, 3));
+  const snowfall = new THREE.Points(
+    snowGeometry,
+    new THREE.PointsMaterial({ map: snowFlakeTexture, color: 0xeaf5ff, size: 0.12, transparent: true, opacity: 0.82, alphaTest: 0.025, depthWrite: false, sizeAttenuation: true })
+  );
+  snowfall.frustumCulled = false;
+  scene.add(snowfall);
+
+  // A soft radial sprite is reused for all moving smoke puffs.
+  const smokeCanvas = document.createElement('canvas');
+  smokeCanvas.width = smokeCanvas.height = 64;
+  const smokeContext = smokeCanvas.getContext('2d');
+  const smokeGradient = smokeContext.createRadialGradient(32, 32, 2, 32, 32, 32);
+  smokeGradient.addColorStop(0, 'rgba(210,224,238,.52)');
+  smokeGradient.addColorStop(0.3, 'rgba(153,174,196,.30)');
+  smokeGradient.addColorStop(0.72, 'rgba(97,119,146,.09)');
+  smokeGradient.addColorStop(1, 'rgba(70,89,112,0)');
+  smokeContext.fillStyle = smokeGradient;
+  smokeContext.fillRect(0, 0, 64, 64);
+  const smokeTexture = new THREE.CanvasTexture(smokeCanvas);
+  smokeTexture.colorSpace = THREE.SRGBColorSpace;
+  const smokeMaterial = new THREE.SpriteMaterial({ map: smokeTexture, color: 0xb9c8d7, transparent: true, opacity: 0.3, depthWrite: false });
+  const smokePuffs = [];
+  function addSmoke(position, scale = 0.24) {
+    if (smokePuffs.length > 95) {
+      const old = smokePuffs.shift();
+      scene.remove(old.sprite);
+      old.sprite.material.dispose();
+    }
+    const spriteMaterial = smokeMaterial.clone();
+    const sprite = new THREE.Sprite(spriteMaterial);
+    sprite.position.copy(position);
+    sprite.scale.set(scale, scale * 0.85, 1);
+    scene.add(sprite);
+    smokePuffs.push({ sprite, age: 0, life: rand(1.0, 2.0), drift: new THREE.Vector3(rand(-0.16, 0.16), rand(0.18, 0.45), rand(-0.09, 0.09)), scale });
+  }
+
+  // Glowing sparks are also a single point cloud and are recycled in a small pool.
+  const sparkCapacity = 220;
+  const sparkPositions = new Float32Array(sparkCapacity * 3);
+  const sparkGeometry = new THREE.BufferGeometry();
+  sparkGeometry.setAttribute('position', new THREE.BufferAttribute(sparkPositions, 3));
+  sparkGeometry.setDrawRange(0, 0);
+  const sparks = new THREE.Points(
+    sparkGeometry,
+    new THREE.PointsMaterial({ color: 0xffbd6d, size: 0.067, transparent: true, opacity: 0.95, blending: THREE.AdditiveBlending, depthWrite: false })
+  );
+  sparks.frustumCulled = false;
+  scene.add(sparks);
+  const sparkData = [];
+  function emitSparks(position, amount = 4, force = 1) {
+    for (let i = 0; i < amount; i++) {
+      if (sparkData.length >= sparkCapacity) sparkData.shift();
+      sparkData.push({
+        x: position.x, y: position.y, z: position.z,
+        vx: rand(-0.55, 0.55) * force, vy: rand(-0.16, 0.68) * force, vz: rand(-0.5, 0.5) * force,
+        age: 0, life: rand(0.24, 0.62),
+      });
+    }
+  }
+
+  const emberLight = new THREE.PointLight(0xff842f, 0, 5, 2);
+  scene.add(emberLight);
+  const clock = new THREE.Clock();
+  const scratchVector = new THREE.Vector3();
+  const cameraTarget = new THREE.Vector3();
+  let lastSparkTime = 0;
+  let lastSmokeTime = 0;
+  let lastBranchSmokeTime = 0;
+  let timelineSeconds = 0;
+  let rocketLaunchCount = 0;
+  let firstLaunchAt = null;
+  let finalLaunchAt = null;
+  let fadeStart = null;
+  let finished = false;
+  let disposed = false;
+  const MAIN_START = 2.45;
+  const MAIN_DURATION = 3.35;
+  const BRANCH_INTERVAL = 0.88;
+  const BRANCH_DURATION = 0.76;
+  const LAST_BRANCH_END = MAIN_START + MAIN_DURATION + BRANCH_INTERVAL * 3 + BRANCH_DURATION;
+  const FOLLOW_DURATION = 3.15;
+  const FADE_DURATION = 1.55;
+
+  function beginBranchLaunch(index, seconds) {
+    const rocket = rockets[index];
+    if (!rocket || rocket.userData.launch) return;
+    rocket.userData.launch = { start: seconds, duration: 2.55 + index * 0.12, startPosition: rocket.position.clone() };
+    rocket.userData.lastTrailTime = seconds;
+    rocketLaunchCount += 1;
+    canvas.dataset.rocketsLaunched = String(rocketLaunchCount);
+    canvas.dataset.phase = `rocket-${index + 1}-launch`;
+    canvas.dataset.stage = 'rocket-launch';
+    rocket.userData.exhaust.visible = true;
+    rocket.userData.exhaustLight.intensity = 5;
+    if (firstLaunchAt === null) firstLaunchAt = seconds;
+    finalLaunchAt = seconds;
+    const launchPoint = rocket.getWorldPosition(new THREE.Vector3());
+    addSmoke(launchPoint.clone().add(new THREE.Vector3(0, -0.48, 0)), 0.65);
+    emitSparks(launchPoint, 20, 1.2);
+  }
+
+  function updateFuse(seconds) {
+    const mainProgress = clamp01((seconds - MAIN_START) / MAIN_DURATION);
+    mainCord.setProgress(mainProgress);
+    if (mainProgress > 0 && mainProgress < 1) {
+      canvas.dataset.phase = 'main-fuse';
+      const point = mainFuse.getPoint(mainProgress);
+      emberLight.position.copy(point);
+      emberLight.intensity = 2.8 + Math.sin(seconds * 29) * 0.8;
+      if (seconds - lastSparkTime > 0.055) {
+        emitSparks(point, 3, 0.78);
+        lastSparkTime = seconds;
+      }
+      if (seconds - lastSmokeTime > 0.11) {
+        addSmoke(point.clone().add(new THREE.Vector3(0, 0.08, 0)), 0.13);
+        lastSmokeTime = seconds;
+      }
+    }
+    for (let index = 0; index < branchCords.length; index++) {
+      const branchStart = MAIN_START + MAIN_DURATION + index * BRANCH_INTERVAL;
+      const progress = clamp01((seconds - branchStart) / BRANCH_DURATION);
+      branchCords[index].setProgress(progress);
+      if (progress > 0 && progress < 1) {
+        canvas.dataset.phase = `branch-${index + 1}-burn`;
+        const point = branchCurves[index].getPoint(progress);
+        emberLight.position.copy(point);
+        emberLight.intensity = 2.5 + Math.sin(seconds * 31 + index) * 0.9;
+        if (seconds - lastBranchSmokeTime > 0.075) {
+          emitSparks(point, 3, 0.92);
+          if (Math.random() < 0.62) addSmoke(point.clone().add(new THREE.Vector3(0, 0.06, 0)), 0.11);
+          lastBranchSmokeTime = seconds;
+        }
+      }
+      if (progress >= 1) beginBranchLaunch(index, seconds);
+    }
+    if (mainProgress >= 1 && seconds < MAIN_START + MAIN_DURATION + 0.25) emberLight.intensity *= 0.65;
+    if (mainProgress >= 1 && seconds >= MAIN_START + MAIN_DURATION && seconds < MAIN_START + MAIN_DURATION + 0.25) {
+      const point = junction;
+      emitSparks(point, 8, 1.05);
+      addSmoke(point, 0.2);
+    }
+  }
+
+  function updateMatch(seconds) {
+    const matchProgress = smooth(seconds / 2.45);
+    canvas.dataset.phase = matchProgress < 1 ? 'match-approach' : 'match-contact';
+    const point = matchHeadStart.clone().lerp(fuseStart, matchProgress);
+    setMatchHeadPosition(point);
+    const flicker = 0.9 + Math.sin(seconds * 21) * 0.08 + Math.sin(seconds * 37) * 0.035;
+    matchFlame.scale.set(flicker, flicker * (0.997 + Math.sin(seconds * 11) * 0.003), flicker);
+    matchGlow.intensity = 1.8 + flicker * 1.4;
+    if (seconds > 1.75 && seconds < MAIN_START && Math.random() < 0.36) {
+      emitSparks(point, 1, 0.42);
+    }
+    // Hold the spent match just above the ignition point; it never disappears into the snow.
+  }
+
+  function updateRockets(seconds, delta) {
+    for (const [index, rocket] of rockets.entries()) {
+      if (!rocket?.userData.launch) continue;
+      const launch = rocket.userData.launch;
+      const t = clamp01((seconds - launch.start) / launch.duration);
+      const eased = t * t * (3 - 2 * t);
+      rocket.position.copy(launch.startPosition);
+      rocket.position.y += eased * (14.5 + index * 0.8);
+      rocket.position.x += Math.sin(t * Math.PI * 0.72 + index * 0.24) * t * 0.42;
+      rocket.position.z -= t * (0.9 + index * 0.08);
+      const flame = rocket.userData.exhaust;
+      const pulse = 0.86 + Math.sin(seconds * 38 + index) * 0.14;
+      flame.scale.set(pulse, pulse * (1.05 + t * 0.38), pulse);
+      rocket.userData.exhaustLight.intensity = (5.5 + Math.sin(seconds * 43 + index) * 1.1) * (1 - t * 0.18);
+      const nozzlePoint = rocket.getWorldPosition(scratchVector).add(new THREE.Vector3(0, -0.62, 0));
+      if (seconds - rocket.userData.lastTrailTime > 0.035) {
+        emitSparks(nozzlePoint, 6, 0.9);
+        if (Math.random() < 0.78) addSmoke(nozzlePoint, rand(0.3, 0.58));
+        rocket.userData.lastTrailTime = seconds;
+      }
+      rocket.userData.lastProgress = t;
+    }
+  }
+
+  function updateParticles(delta, seconds) {
+    const positions = snowGeometry.attributes.position.array;
+    for (let i = 0; i < snowCount; i++) {
+      const offset = i * 3;
+      positions[offset] += Math.sin(seconds * 0.65 + snowData[i].phase) * 0.0018 + snowData[i].drift * delta * 0.09;
+      positions[offset + 1] -= snowData[i].speed * delta * 0.3;
+      positions[offset + 2] += Math.cos(seconds * 0.48 + snowData[i].phase) * 0.001;
+      if (positions[offset + 1] < -0.15) {
+        positions[offset] = rand(-12, 12);
+        positions[offset + 1] = rand(5.0, 8.0);
+        positions[offset + 2] = rand(-11, 9);
+      }
+    }
+    snowGeometry.attributes.position.needsUpdate = true;
+
+    for (let i = smokePuffs.length - 1; i >= 0; i--) {
+      const puff = smokePuffs[i];
+      puff.age += delta;
+      puff.sprite.position.addScaledVector(puff.drift, delta);
+      const fade = clamp01(1 - puff.age / puff.life);
+      puff.sprite.material.opacity = 0.32 * fade;
+      const scale = puff.scale * (1 + puff.age * 0.88);
+      puff.sprite.scale.set(scale, scale * 0.88, 1);
+      if (fade <= 0) {
+        scene.remove(puff.sprite);
+        puff.sprite.material.dispose();
+        smokePuffs.splice(i, 1);
+      }
+    }
+
+    for (let i = sparkData.length - 1; i >= 0; i--) {
+      const spark = sparkData[i];
+      spark.age += delta;
+      spark.vy -= 0.55 * delta;
+      spark.x += spark.vx * delta;
+      spark.y += spark.vy * delta;
+      spark.z += spark.vz * delta;
+      if (spark.age >= spark.life) sparkData.splice(i, 1);
+    }
+    for (let i = 0; i < sparkData.length; i++) {
+      const spark = sparkData[i];
+      sparkPositions[i * 3] = spark.x;
+      sparkPositions[i * 3 + 1] = spark.y;
+      sparkPositions[i * 3 + 2] = spark.z;
+    }
+    sparkGeometry.setDrawRange(0, sparkData.length);
+    sparkGeometry.attributes.position.needsUpdate = true;
+  }
+
+  let cameraBlend = 0;
+  function updateCamera(seconds) {
+    if (firstLaunchAt === null) {
+      const gentle = Math.min(1, seconds / 2.5);
+      camera.position.x = Math.sin(seconds * 0.17) * 0.05;
+      camera.position.y = 5.25 + Math.sin(seconds * 0.17) * 0.025;
+      camera.position.z = 25.8;
+      camera.lookAt(initialLookAt);
+      cameraBlend = gentle;
+      return;
+    }
+    const followSeconds = Math.max(0, seconds - firstLaunchAt);
+    const leader = rockets[0];
+    if (!leader) return;
+    const followProgress = clamp01(followSeconds / FOLLOW_DURATION);
+    const firstRocketPos = leader.getWorldPosition(new THREE.Vector3());
+    canvas.dataset.stage = 'camera-follow';
+    const desiredCamera = new THREE.Vector3(
+      firstRocketPos.x - 0.15,
+      firstRocketPos.y + 2.65,
+      firstRocketPos.z + 8.1 - followProgress * 1.6
+    );
+    camera.position.lerp(desiredCamera, 1 - Math.exp(-deltaForCamera * 1.25));
+    cameraTarget.copy(firstRocketPos).add(new THREE.Vector3(0, 0.85, -2.15));
+    camera.lookAt(cameraTarget);
+    camera.fov = 49 - followProgress * 5.5;
+    camera.updateProjectionMatrix();
+    cameraBlend = followProgress;
+  }
+
+  let deltaForCamera = 1 / 60;
+  let hasRenderedGarden = false;
+  let renderedFrames = 0;
+  canvas.dataset.frames = '0';
+  canvas.dataset.time = '0';
+  canvas.dataset.rocketsLaunched = '0';
+  canvas.dataset.phase = 'match-approach';
+  const resize = () => {
+    const width = Math.max(1, window.innerWidth);
+    const height = Math.max(1, window.innerHeight);
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.15));
+    renderer.setSize(width, height, false);
+    camera.aspect = width / height;
+    camera.fov = width < 620 ? 57 : 49;
+    camera.updateProjectionMatrix();
+  };
+  window.addEventListener('resize', resize, { passive: true });
+  resize();
+
+  function finishHandoff() {
+    if (finished || disposed) return;
+    finished = true;
+    window.removeEventListener('resize', resize);
+    renderer.setAnimationLoop(null);
+    renderer.dispose();
+    dracoLoader.dispose();
+    smokeTexture.dispose();
+    snowFlakeTexture.dispose();
+    cityTexture.dispose();
+    for (const puff of smokePuffs) puff.sprite.material.dispose();
+    canvas.style.opacity = '0';
+    canvas.style.visibility = 'hidden';
+    window.requestAnimationFrame(() => {
+      canvas.dataset.stage = 'complete';
+      canvas.remove();
+      if (poster) poster.remove();
+      document.body.classList.remove('winter-intro-active');
+      onComplete();
+    });
+  }
+
+  function animate() {
+    if (disposed || finished) return;
+    const delta = Math.max(0, Math.min(clock.getDelta(), 0.045));
+    const motionScale = reducedMotion ? 1.28 : 1;
+    // Accumulate a bounded animation clock so slow frames never skip the match, fuse or launch phases.
+    timelineSeconds += delta * motionScale;
+    const seconds = timelineSeconds;
+    renderedFrames += 1;
+    canvas.dataset.frames = String(renderedFrames);
+    canvas.dataset.time = seconds.toFixed(2);
+    deltaForCamera = delta;
+    for (const uniform of grassUniforms) uniform.value = seconds;
+    for (let index = 0; index < lanternLights.length; index++) {
+      lanternLights[index].intensity = 14.5 + Math.sin(seconds * 1.1 + index * 1.3) * 0.35;
+    }
+    updateParticles(delta, seconds);
+    updateMatch(seconds);
+    updateFuse(seconds);
+    updateRockets(seconds, delta);
+    updateCamera(seconds);
+
+    // The camera has followed the first launch, while the other three launches clear the garden.
+    if (!preview && finalLaunchAt !== null && seconds - finalLaunchAt >= FOLLOW_DURATION) {
+      if (fadeStart === null) { fadeStart = performance.now(); canvas.dataset.stage = 'city-handoff'; }
+      const fade = clamp01((performance.now() - fadeStart) / (FADE_DURATION * 1000));
+      canvas.style.opacity = String(1 - smooth(fade));
+      if (fade >= 1) {
+        finishHandoff();
+        return;
+      }
+    }
+    if (!hasRenderedGarden) {
+      scene.background = new THREE.Color(0x071522);
+      renderer.setClearColor(0x071522, 1);
+    }
+    renderer.render(scene, camera);
+    if (!hasRenderedGarden) {
+      hasRenderedGarden = true;
+      canvas.dataset.stage = 'garden';
+      if (poster) poster.classList.add('is-ready');
+      if (preview) {
+        window.__winterGardenReady = true;
+        renderer.setAnimationLoop(null);
+      }
+    }
+  }
+  canvas.dataset.stage = 'garden';
+  renderer.setAnimationLoop(animate);
+
+  const api = {
+    scene,
+    camera,
+    renderer,
+    ignite() { timelineSeconds = 0; },
+    dispose() {
+      disposed = true;
+      window.removeEventListener('resize', resize);
+      renderer.setAnimationLoop(null);
+      renderer.dispose();
+      cityTexture.dispose();
+      dracoLoader.dispose();
+      canvas.remove();
+    },
+  };
+
+  // Reduced-motion users receive a lower snow density and a shorter camera timeline.
+  return api;
+}
+
+function finishFallback() {
+  const canvas = document.getElementById('winterScene');
+  const poster = document.getElementById('winterPoster');
+  if (canvas) canvas.remove();
+  if (poster) poster.remove();
+  document.body.classList.remove('winter-intro-active');
+  if (typeof window.startCosmosShow === 'function') window.startCosmosShow();
+}

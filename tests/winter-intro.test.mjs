@@ -1,0 +1,153 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync, existsSync, statSync } from 'node:fs';
+import { resolve } from 'node:path';
+
+const root = process.cwd();
+const html = readFileSync(resolve(root, 'index.html'), 'utf8');
+const moduleSource = readFileSync(resolve(root, 'src/js/winter-intro.js'), 'utf8');
+const blenderSource = readFileSync(resolve(root, 'scripts/blender/create_city_winter_garden.py'), 'utf8');
+const inlineScript = html.match(/<script>([\s\S]*?)<\/script>/)?.[1] ?? '';
+
+const asset = (relative) => resolve(root, relative);
+
+test('the winter intro uses a locally vendored Three.js runtime and GLTFLoader', () => {
+  assert.match(html, /"three":"\.\/assets\/vendor\/three\/build\/three\.module\.js"/);
+  assert.match(moduleSource, /from '\.\.\/\.\.\/assets\/vendor\/three\/build\/three\.module\.js'/);
+  assert.match(moduleSource, /from '\.\.\/\.\.\/assets\/vendor\/three\/examples\/jsm\/loaders\/GLTFLoader\.js'/);
+  assert.match(moduleSource, /from '\.\.\/\.\.\/assets\/vendor\/three\/examples\/jsm\/loaders\/DRACOLoader\.js'/);
+  assert.match(moduleSource, /setDRACOLoader\(dracoLoader\)/);
+  assert.match(moduleSource, /setDecoderPath/);
+  for (const file of [
+    'assets/vendor/three/build/three.module.js',
+    'assets/vendor/three/build/three.core.js',
+    'assets/vendor/three/examples/jsm/loaders/GLTFLoader.js',
+    'assets/vendor/three/LICENSE.txt',
+  ]) assert.ok(existsSync(asset(file)), `missing local Three.js dependency ${file}`);
+});
+
+test('the Blender source and exported GLB are committed assets', () => {
+  for (const [file, minimumBytes] of [
+    ['assets/3d/city-winter-garden.blend', 250_000],
+    ['assets/3d/city-winter-garden.glb', 500_000],
+    ['assets/3d/models/snowy-winter-oak-tree.glb', 100_000],
+    ['assets/3d/textures/snow-albedo.jpg', 10_000],
+    ['assets/3d/textures/snow-normal.png', 100_000],
+  ]) {
+    assert.ok(existsSync(asset(file)), `missing 3D asset ${file}`);
+    assert.ok(statSync(asset(file)).size > minimumBytes, `3D asset is unexpectedly small: ${file}`);
+  }
+  assert.match(blenderSource, /Park_Snowy_Oak_/);
+  assert.match(blenderSource, /MortarTube_\{index:02d\}/);
+  assert.match(blenderSource, /RocketProjectile_\{index:02d\}/);
+  assert.match(moduleSource, /city-winter-garden\.glb/);
+  assert.match(blenderSource, /export_draco_mesh_compression_enable=True/);
+});
+
+test('the exported GLB uses Draco mesh compression and remains phone-friendly', () => {
+  const file = readFileSync(asset('assets/3d/city-winter-garden.glb'));
+  assert.equal(file.toString('ascii', 0, 4), 'glTF');
+  const version = file.readUInt32LE(4);
+  assert.equal(version, 2);
+  const jsonLength = file.readUInt32LE(12);
+  const jsonType = file.toString('ascii', 16, 20);
+  assert.equal(jsonType, 'JSON');
+  const document = JSON.parse(file.toString('utf8', 20, 20 + jsonLength).trim());
+  assert.ok(document.extensionsUsed.includes('KHR_draco_mesh_compression'));
+  assert.ok(document.meshes.some(mesh => mesh.primitives.some(primitive => primitive.extensions?.KHR_draco_mesh_compression)));
+  assert.ok(file.length < 8_000_000, 'the compressed garden should stay below 8 MB');
+});
+
+test('the park contains mature snowy oaks, a snow field, four launch tubes and four projectiles', () => {
+  assert.match(moduleSource, /SnowField_RollingSnow/);
+  assert.match(moduleSource, /getObjectByName\(`RocketProjectile_/);
+  assert.match(blenderSource, /Park_Snowy_Oak_/);
+  assert.match(blenderSource, /snowy-winter-oak-tree\.glb/);
+  assert.match(blenderSource, /tube_xs = \[-3\.15, -1\.05, 1\.05, 3\.15\]/);
+  assert.match(blenderSource, /MortarTube_\{index:02d\}/);
+  assert.match(blenderSource, /RocketProjectile_\{index:02d\}/);
+  assert.match(blenderSource, /ParkLampGlow_/);
+});
+
+
+test('the production intro loads the winter park GLB and the existing city-night backdrop', () => {
+  assert.match(moduleSource, /city-winter-garden\.glb/);
+  assert.match(moduleSource, /city-night-background\.webp/);
+  assert.match(moduleSource, /cityBackdrop\.position\.set\(0, 6\.8, -13\.55\)/);
+  assert.match(moduleSource, /new THREE\.Vector3\(0, 5\.25, 25\.8\)/);
+  assert.match(moduleSource, /new THREE\.Vector3\(0, 1\.95, -4\.9\)/);
+});
+
+test('the match is a physical 3D object with no hand or character asset', () => {
+  assert.match(moduleSource, /const match = new THREE\.Group\(\)/);
+  assert.match(moduleSource, /CylinderGeometry\(0\.022, 0\.029, 0\.77/);
+  assert.match(moduleSource, /SphereGeometry\(0\.051/);
+  assert.match(moduleSource, /const matchFlame = createFlame/);
+  assert.doesNotMatch(html, /hand-lit-match|handMatchImage|drawMatchHand|hand\.svg/i);
+  assert.doesNotMatch(moduleSource, /handMatchImage|drawMatchHand|hand-lit-match|hand\.svg/i);
+});
+
+test('the main fuse ignites before the four branches and launches the four projectiles', () => {
+  assert.match(moduleSource, /Main braided ignition fuse/);
+  assert.match(moduleSource, /Mortar branch fuse/);
+  assert.match(moduleSource, /MAIN_START = 2\.45/);
+  assert.match(moduleSource, /MAIN_DURATION = 3\.35/);
+  assert.match(moduleSource, /BRANCH_INTERVAL = 0\.88/);
+  assert.match(moduleSource, /branchCords\[index\]\.setProgress\(progress\)/);
+  assert.match(moduleSource, /beginBranchLaunch\(index, seconds\)/);
+  assert.match(moduleSource, /RocketProjectile_/);
+});
+
+test('snowfall, braided fuses, sparks and smoke are animated in WebGL', () => {
+  for (const token of [
+    'function addBraidedFuse',
+    'TubeGeometry',
+    'function updateFuse',
+    'function updateParticles',
+    'new THREE.Points',
+    'function addSmoke',
+    'uWinterWindTime',
+  ]) assert.ok(moduleSource.includes(token), `missing 3D animation feature: ${token}`);
+});
+
+test('the camera follows the first projectile before the 3D canvas hands off to Cosmos', () => {
+  assert.match(moduleSource, /function updateCamera/);
+  assert.match(moduleSource, /firstRocketPos/);
+  assert.match(moduleSource, /FOLLOW_DURATION = 3\.15/);
+  assert.match(moduleSource, /FADE_DURATION = 1\.55/);
+  assert.match(moduleSource, /onComplete\(\)/);
+  assert.match(inlineScript, /window\.startCosmosShow=\(\)=>/);
+});
+
+test('the approved Cosmos interface remains in place but is hidden during the 3D intro', () => {
+  assert.match(html, /<body class="winter-intro-active">/);
+  assert.match(html, /<img id="winterPoster"/);
+  assert.match(html, /id="winterPoster" src="\.\/assets\/3d\/city-winter-garden-loading\.webp"[\s\S]*?<canvas id="winterScene"/);
+  assert.match(html, /body\.winter-intro-active #sky/);
+  assert.match(html, /<div class="control-dock" role="toolbar"/);
+  assert.match(html, /id="wishButton"/);
+  assert.match(html, /id="fullscreenButton"/);
+  assert.match(html, /id="shareButton"/);
+  assert.match(html, /id="finaleTimer">00:15</);
+  assert.match(html, /id="soundToggle"/);
+  assert.doesNotMatch(html, /class="topbar"|class="app-bar"|class="navbar"/);
+});
+
+test('the fifteen-second finale timer starts only after the camera handoff', () => {
+  assert.match(inlineScript, /const finaleDuration=15_000/);
+  assert.match(inlineScript, /let finaleStartedAt=0/);
+  assert.match(inlineScript, /let nextGrandFinale=Infinity/);
+  assert.match(inlineScript, /finaleStartedAt=now;nextGrandFinale=now\+finaleDuration/);
+  assert.match(html, /onComplete:\(\)=>window\.startCosmosShow\(\)/);
+  assert.match(inlineScript, /document\.body\.classList\.add\('is-live'\)/);
+});
+
+
+test('the park uses full-size flagstones, has no artificial green shrub clumps and keeps trees off the central path', () => {
+  assert.ok(blenderSource.includes('for row in range(30):'));
+  assert.ok(blenderSource.includes('for col in range(6):'));
+  assert.ok(blenderSource.includes('broad, irregular rectangular granite slabs'));
+  assert.doesNotMatch(blenderSource, /WinterShrub_Foliage_|Park_Winter_Shrubs_Evergreen/);
+  assert.ok(blenderSource.includes('(-12.0, 7.6, 3.45)'));
+  assert.ok(blenderSource.includes('(12.3, -0.2, 3.55)'));
+});
