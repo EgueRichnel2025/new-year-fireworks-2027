@@ -1076,17 +1076,15 @@ def add_static_braided_fuse(control_points, label, rises_to_rocket=False):
         ))
     return pieces
 
-# The accessible lead stays just behind the rocket row, on the camera-facing
-# side of the garden, and runs into the shared four-way junction.
-fuse_start = fuse_ground_point(-3.55, 12.2)
-fuse_junction = fuse_ground_point(0.0, 3.48)
+# The shared lead enters from the camera-facing edge of the visible snow.
+# Its four-way junction and all four branches stay on the camera side of the
+# rocket row; the branches then run back from that junction to each rocket.
+fuse_start = fuse_ground_point(-3.55, 16.2)
+fuse_junction = fuse_ground_point(0.0, 14.2)
 main_fuse_controls = [
     fuse_start,
-    fuse_ground_point(-3.62, 10.9),
-    fuse_ground_point(-3.18, 8.8),
-    fuse_ground_point(-2.48, 6.2),
-    fuse_ground_point(-1.72, 4.35),
-    fuse_ground_point(-1.12, 3.12),
+    fuse_ground_point(-3.15, 15.45),
+    fuse_ground_point(-1.85, 14.7),
     fuse_junction,
 ]
 static_fuse_parts = add_static_braided_fuse(
@@ -1100,9 +1098,9 @@ for index, x in enumerate(rocket_xs, 1):
     contact_x = x + side * 0.095
     branch_controls = [
         fuse_junction,
-        fuse_ground_point(x * 0.18, 4.28),
-        fuse_ground_point(x * 0.64, 5.28),
-        fuse_ground_point(x * 0.88, 8.45),
+        fuse_ground_point(x * 0.18, 13.25),
+        fuse_ground_point(x * 0.64, 12.25),
+        fuse_ground_point(x * 0.88, 11.35),
         fuse_ground_point(tail_x, rocket_depth - 0.24),
         Vector((
             contact_x,
