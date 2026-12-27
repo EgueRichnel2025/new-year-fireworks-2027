@@ -151,3 +151,16 @@ test('the park uses full-size flagstones, has no artificial green shrub clumps a
   assert.ok(blenderSource.includes('(-12.0, 7.6, 3.45)'));
   assert.ok(blenderSource.includes('(12.3, -0.2, 3.55)'));
 });
+
+
+test('park benches use cast-iron end frames, structural braces and armrest supports', () => {
+  for (const token of [
+    'bench_frame_vertices',
+    'Two substantial cast-iron end frames',
+    'front leg',
+    'inclined back upright',
+    'decorative return brace',
+    'Proper armrest posts',
+    'Park_Benches_Cast_Iron_Frames',
+  ]) assert.ok(blenderSource.includes(token), 'missing realistic bench structure: ' + token);
+});
