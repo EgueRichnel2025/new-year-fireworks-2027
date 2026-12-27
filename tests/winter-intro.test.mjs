@@ -164,3 +164,20 @@ test('park benches use cast-iron end frames, structural braces and armrest suppo
     'Park_Benches_Cast_Iron_Frames',
   ]) assert.ok(blenderSource.includes(token), 'missing realistic bench structure: ' + token);
 });
+
+
+test('park benches have five timber seat slats, five reclined back slats, oak armrests and visible bolts', () => {
+  for (const token of [
+    'seat_depths=[-.172,-.086,0.0,.086,.172]',
+    'Bench_{index:02d}_Seat_Slat_{slat:02d}',
+    'for slat in range(5):',
+    'Bench_{index:02d}_Back_Slat_{slat+1:02d}',
+    'back_angle=math.radians(12)',
+    'Bench_{index:02d}_Oak_Armrest_{side:+d}',
+    'Bench_{index:02d}_Seat_Bolt_',
+    'Bench_{index:02d}_Back_Bolt_',
+    'wood_noise',
+    'Bench_{index:02d}_Seat_Snow_Patch_',
+  ]) assert.ok(blenderSource.includes(token), 'missing bench timber detail: ' + token);
+  assert.doesNotMatch(blenderSource, /Bench_\{index:02d\}_seat_|Bench_\{index:02d\}_back_/);
+});
