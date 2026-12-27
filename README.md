@@ -55,7 +55,7 @@ The dependency-free Node tests cover the original Cosmos UI, the locally bundled
 ## Main files
 
 - `index.html` — approved Cosmos UI, Canvas renderer and handoff.
-- `src/js/winter-intro.js` — Three.js garden, match, fuses, ignition, smoke, sparks and camera choreography. The shared lead ignites all four rocket branches together with independent embers and lights; all four rockets then launch in the same frame while a wide group camera tracks them above the city.
+- `src/js/winter-intro.js` — Three.js garden, match, fuses, ignition, smoke, sparks and camera choreography. The shared lead ignites all four rocket branches together with independent embers and lights; all four rockets then launch in the same frame, burst as coloured 3D chrysanthemums above a waterfront panorama, and reflect their light across the ocean before a seamless handoff to Cosmos.
 - `assets/3d/city-winter-garden.blend` — editable Blender source.
 - `assets/3d/city-winter-garden.glb` — Draco-compressed WebGL park, tree instances and four launch projectiles.
 - The winter intro shows a live percentage and progress bar for the garden model, backdrop texture and scene preparation; it reaches 100% only after the first rendered garden frame.
