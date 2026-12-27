@@ -736,6 +736,7 @@ let shareToastTimer=0;
 function showShareToast(message,link=''){
  let node=byId('shareToast');
  if(!node){node=document.createElement('div');node.id='shareToast';node.className='share-toast';node.setAttribute('role','status');node.setAttribute('aria-live','polite');document.body.appendChild(node)}
+ node.style.pointerEvents='none';
  node.replaceChildren(document.createTextNode(message));
  if(link){const anchor=document.createElement('a');anchor.href=link;anchor.textContent=' OUVRIR LE LIEN';anchor.target='_blank';anchor.rel='noopener';node.appendChild(anchor)}
  node.classList.add('visible');clearTimeout(shareToastTimer);shareToastTimer=setTimeout(()=>node.classList.remove('visible'),4800);
@@ -785,11 +786,18 @@ async function shareExperience(){
  // Last-resort fallback: show the real, selectable address instead of failing silently.
  let node=byId('shareToast');
  if(!node){node=document.createElement('div');node.id='shareToast';node.className='share-toast';document.body.appendChild(node)}
- node.replaceChildren(document.createTextNode('COPIE CE LIEN : '));
+ node.style.pointerEvents='auto';
+ node.replaceChildren(document.createTextNode('COPIE CE LIEN POUR LE PARTAGER : '));
  const field=document.createElement('input');field.value=payload.url;field.readOnly=true;field.setAttribute('aria-label','Lien du spectacle');
- field.style.cssText='width:min(58vw,390px);margin-left:8px;padding:7px;background:#170f2b;border:1px solid #b98be2;color:#fff;border-radius:3px';
- field.addEventListener('click',()=>field.select());node.appendChild(field);node.classList.add('visible');field.focus();field.select();
- clearTimeout(shareToastTimer);shareToastTimer=setTimeout(()=>node.classList.remove('visible'),12000);
+ field.style.cssText='width:min(58vw,390px);margin:8px 0;padding:8px;background:#170f2b;border:1px solid #b98be2;color:#fff;border-radius:3px;display:block';
+ field.addEventListener('click',()=>field.select());node.appendChild(field);
+ const copyButton=document.createElement('button');copyButton.type='button';copyButton.textContent='COPIER';
+ copyButton.style.cssText='margin-right:12px;padding:8px 12px;border:1px solid #b98be2;border-radius:3px;background:#38204f;color:#fff;cursor:pointer';
+ copyButton.addEventListener('click',async()=>{if(await copyTextFallback(payload.url))showShareToast('LIEN COPIÉ — TU PEUX LE PARTAGER 🎉');else{field.focus();field.select()}});
+ node.appendChild(copyButton);
+ const whatsapp=document.createElement('a');whatsapp.href='https://wa.me/?text='+encodeURIComponent(payload.text+' '+payload.url);whatsapp.textContent='PARTAGER SUR WHATSAPP';whatsapp.target='_blank';whatsapp.rel='noopener';node.appendChild(whatsapp);
+ node.classList.add('visible');field.focus();field.select();
+ clearTimeout(shareToastTimer);shareToastTimer=setTimeout(()=>{node.classList.remove('visible');node.style.pointerEvents='none'},12000);
 }
 byId('shareButton').addEventListener('click',shareExperience);
 
