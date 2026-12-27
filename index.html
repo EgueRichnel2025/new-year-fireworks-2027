@@ -882,6 +882,7 @@ function frame(now){
  }
  if(finalePhase==='idle'&&now>=nextGrandFinale){
   finalePhase='pair';finalePhaseAt=now;autoShow=false;
+  rockets.length=0;particles.length=0;smoke.length=0;shellFlares.length=0;waterReflections.length=0;messageSparks.length=0;
   byId('finaleCountdown').classList.add('hidden');
   byId('finaleCountdown').setAttribute('aria-label','La grande finale commence');
   launchFinalePair();
