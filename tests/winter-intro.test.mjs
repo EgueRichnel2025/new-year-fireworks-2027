@@ -181,3 +181,10 @@ test('park benches have five timber seat slats, five reclined back slats, oak ar
   ]) assert.ok(blenderSource.includes(token), 'missing bench timber detail: ' + token);
   assert.doesNotMatch(blenderSource, /Bench_\{index:02d\}_seat_|Bench_\{index:02d\}_back_/);
 });
+
+
+test('the exported bench timber has a non-white oak fallback color for glTF', () => {
+  assert.ok(blenderSource.includes("wood_bsdf.inputs['Base Color'].default_value=(.19,.105,.055,1)"));
+  assert.ok(blenderSource.includes('glTF has no exportable Noise node fallback'));
+  assert.ok(blenderSource.includes('wood_bsdf.inputs[\'Roughness\'].default_value=.76'));
+});
