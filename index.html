@@ -223,7 +223,7 @@ const rand=(a,b)=>a+Math.random()*(b-a),pick=a=>a[Math.random()*a.length|0];
 const TAU=Math.PI*2;
 const activePalette=['#fff5ff','#e7a4ff','#bd79ff','#8b62ff','#64d9ff','#ff79d2','#ffffff'];
 let intensity=1,autoShow=true;
-let finalePhase='idle',finalePhaseAt=0,finaleVolleyNext=0,finaleMessageIndex=0,finaleMessageNext=0;
+let finalePhase='idle',finalePhaseAt=0,finaleVolleyNext=0,finaleMessageIndex=0,finaleMessageNext=0,messageShowUntil=0;
 let nextGrandFinale=performance.now()+46000;
 const celebrationMessages=['BONNE ANNÉE 2027','MEILLEURS VŒUX 2027','SANTÉ • BONHEUR • RÉUSSITE','PAIX • AMOUR • PROSPÉRITÉ','QUE VOS SOUHAITS SE RÉALISENT'];
 const messageSparks=[];
@@ -659,6 +659,9 @@ class LetterSpark{
 function launchSkyMessage(message){
  const text=String(message||'').trim().toLocaleUpperCase('fr-FR').slice(0,52);
  if(!text)return;
+ const visitorWish=finalePhase==='idle';
+ if(visitorWish){autoShow=false;messageShowUntil=performance.now()+7200;}
+ rockets.length=0;particles.length=0;smoke.length=0;shellFlares.length=0;waterReflections.length=0;messageSparks.length=0;
  const scratch=document.createElement('canvas');scratch.width=2200;scratch.height=420;
  const paint=scratch.getContext('2d');
  let fontSize=Math.min(104,Math.max(34,w*.083));
@@ -682,13 +685,13 @@ function launchSkyMessage(message){
  const middle=scratch.height*.5,firstY=middle-(wrapped.length-1)*lineHeight*.5;
  wrapped.forEach((line,index)=>paint.fillText(line,scratch.width*.5,firstY+index*lineHeight));
  const pixels=paint.getImageData(0,0,scratch.width,scratch.height).data;
- const step=w<600?3:5,points=[];
+ const step=w<600?2.8:4.2,points=[];
  for(let y=0;y<scratch.height;y+=step){
   for(let x=0;x<scratch.width;x+=step){
-   if(pixels[(y*scratch.width+x)*4+3]>105)points.push({x,y});
+   if(pixels[(y*scratch.width+x)*4+3]>65)points.push({x,y});
   }
  }
- const stride=Math.max(1,Math.ceil(points.length/560));
+ const stride=Math.max(1,Math.ceil(points.length/720));
  const chosen=points.filter((_,index)=>index%stride===0);
  const baseY=h*.31-totalHeight*scale*.5;
  const origins=[w*.22,w*.5,w*.78];
@@ -696,11 +699,11 @@ function launchSkyMessage(message){
   const targetX=w*.5+(point.x-scratch.width*.5)*scale;
   const targetY=baseY+(point.y-firstY)*scale;
   const origin=origins[Math.min(2,Math.floor(targetX/w*3))];
-  const spark=new LetterSpark(origin+rand(-38,38),h*rand(.63,.88),targetX,targetY,pick(activePalette),rand(0,520),rand(1350,1850),rand(1750,2400));
+  const colour=activePalette[Math.min(activePalette.length-1,Math.floor((targetX/w)*activePalette.length))];
+  const spark=new LetterSpark(origin+rand(-38,38),h*rand(.64,.9),targetX,targetY,colour,rand(0,300),rand(1150,1550),rand(2700,3400));
   spark.setOrigin(spark.x,spark.y);messageSparks.push(spark);
  });
- // Three launch points illuminate the rising particles that form the letters.
- for(const origin of origins)launch(origin,rand(h*.34,h*.48),rand(.86,1.08));
+ // The letters themselves are the fireworks; keep the sky clear while they assemble.
 }
 function launch(x=rand(w*.08,w*.92),y=rand(h*.08,h*.5),power=1){rockets.push(new Rocket(x,y,power,activePalette))}
 function triggerUserFire(x,y){
@@ -752,6 +755,7 @@ addEventListener('keydown',event=>{
 
 function frame(now){
  const dt=Math.min(38,now-(last||now));last=now;
+ if(finalePhase==='idle'&&messageShowUntil&&now>=messageShowUntil){messageShowUntil=0;autoShow=true;nextAuto=now+250;}
  drawNightCity(now);
  drawWaterReflections(dt,now);
  for(let i=smoke.length-1;i>=0;i--){
