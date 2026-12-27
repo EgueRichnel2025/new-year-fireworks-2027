@@ -31,6 +31,7 @@ test('the grand finale launches exactly two distinct writing fireworks', () => {
   assert.match(script, /style:'chrysanthemum',power:1\.72/);
   assert.match(script, /style:'brocade',power:1\.82/);
   assert.match(script, /finalePairExploded>=2/);
+  assert.match(script, /rockets\.length=0;particles\.length=0;smoke\.length=0;shellFlares\.length=0;waterReflections\.length=0;messageSparks\.length=0;/);
   assert.match(script, /origins:finaleExplosionOrigins/);
   assert.doesNotMatch(script, /finalePhase==='volley'/);
 });
