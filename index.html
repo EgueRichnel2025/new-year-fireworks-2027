@@ -620,7 +620,7 @@ class LetterSpark{
   this.x=sx;this.y=sy;this.previousX=sx;this.previousY=sy;
   this.tx=tx;this.ty=ty;this.color=color;this.delay=delay;
   this.duration=duration;this.hold=hold;this.age=0;this.dead=false;this.scattered=false;
-  this.phase=rand(0,TAU);this.radius=rand(.8,1.65);
+  this.phase=rand(0,TAU);this.radius=rand(1.25,2.05);
  }
  update(dt){
   this.age+=dt;
@@ -649,9 +649,9 @@ class LetterSpark{
    ctx.globalAlpha=alpha*.34;ctx.strokeStyle=this.color;ctx.lineWidth=.8;
    ctx.beginPath();ctx.moveTo(this.previousX,this.previousY);ctx.lineTo(this.x,this.y);ctx.stroke();
   }
-  ctx.globalAlpha=alpha;ctx.fillStyle=this.color;
-  ctx.beginPath();ctx.arc(this.x,this.y,this.radius,0,TAU);ctx.fill();
-  ctx.globalAlpha=alpha*.75;ctx.fillStyle='#ffffff';
+  ctx.globalAlpha=alpha;ctx.fillStyle=this.color;ctx.shadowColor=this.color;ctx.shadowBlur=7;
+  ctx.beginPath();ctx.arc(this.x,this.y,this.radius,0,TAU);ctx.fill();ctx.shadowBlur=0;
+  ctx.globalAlpha=alpha*.82;ctx.fillStyle='#ffffff';
   ctx.beginPath();ctx.arc(this.x,this.y,this.radius*.38,0,TAU);ctx.fill();
  }
  setOrigin(x,y){this.startX=x;this.startY=y}
@@ -664,7 +664,7 @@ function launchSkyMessage(message){
  rockets.length=0;particles.length=0;smoke.length=0;shellFlares.length=0;waterReflections.length=0;messageSparks.length=0;
  const scratch=document.createElement('canvas');scratch.width=2200;scratch.height=420;
  const paint=scratch.getContext('2d');
- let fontSize=Math.min(104,Math.max(34,w*.083));
+ let fontSize=Math.min(124,Math.max(36,w*.092));
  const maxWidth=w*.88;
  let lines=text.split(/\s+/),wrapped=[];
  paint.textBaseline='middle';paint.textAlign='center';
@@ -685,21 +685,22 @@ function launchSkyMessage(message){
  const middle=scratch.height*.5,firstY=middle-(wrapped.length-1)*lineHeight*.5;
  wrapped.forEach((line,index)=>paint.fillText(line,scratch.width*.5,firstY+index*lineHeight));
  const pixels=paint.getImageData(0,0,scratch.width,scratch.height).data;
- const step=w<600?2.8:4.2,points=[];
+ const step=w<600?2.5:3.8,points=[];
  for(let y=0;y<scratch.height;y+=step){
   for(let x=0;x<scratch.width;x+=step){
-   if(pixels[(y*scratch.width+x)*4+3]>65)points.push({x,y});
+   if(pixels[(y*scratch.width+x)*4+3]>45)points.push({x,y});
   }
  }
- const stride=Math.max(1,Math.ceil(points.length/720));
+ const stride=Math.max(1,Math.ceil(points.length/900));
  const chosen=points.filter((_,index)=>index%stride===0);
+ document.documentElement.dataset.skyWriting=String(chosen.length);
  const baseY=h*.31-totalHeight*scale*.5;
  const origins=[w*.22,w*.5,w*.78];
  chosen.forEach((point,index)=>{
   const targetX=w*.5+(point.x-scratch.width*.5)*scale;
   const targetY=baseY+(point.y-firstY)*scale;
   const origin=origins[Math.min(2,Math.floor(targetX/w*3))];
-  const colour=activePalette[Math.min(activePalette.length-1,Math.floor((targetX/w)*activePalette.length))];
+  const colour=index%4===0?'#ffffff':activePalette[Math.min(activePalette.length-1,Math.floor((targetX/w)*activePalette.length))];
   const spark=new LetterSpark(origin+rand(-38,38),h*rand(.64,.9),targetX,targetY,colour,rand(0,300),rand(1150,1550),rand(2700,3400));
   spark.setOrigin(spark.x,spark.y);messageSparks.push(spark);
  });
