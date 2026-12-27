@@ -62,8 +62,13 @@ test('finale lettering uses bold typography and evenly packed luminous sparks', 
   assert.match(script, /if\(line==='PAIX • AMOUR • PROSPÉRITÉ'\)paint\.fillText\(line/);
   assert.match(script, /spark\.emphasis=lines\.length>1&&lineBand===lines\.length-1/);
   assert.match(script, /spark\.radius=spark\.emphasis\?/);
-  assert.match(script, /\['#ffffff','#fff9df','#ffe6a3','#ffc45c'\]/);
+  assert.match(script, /\['#ffffff','#e5ffff','#00f5ff','#00b8d4'\]/);
   assert.match(script, /this\.emphasis \? \.92\+\.08\*/);
+  assert.match(script, /finaleReadabilityOverlay=\{text:'PAIX • AMOUR • PROSPÉRITÉ',y:h\*\.68/);
+  assert.match(script, /function drawFinaleReadabilityOverlay\(now\)/);
+  assert.match(script, /const panelWidth=Math\.min\(w\*\.94,1280\),panelHeight=compact\?86:78/);
+  assert.match(script, /const lines=compact\?\['PAIX • AMOUR','PROSPÉRITÉ'\]:\[overlay\.text\]/);
+  assert.match(script, /drawFinaleReadabilityOverlay\(now\)/);
   assert.match(script, /ctx\.drawImage\(this\.stamp/);
   assert.match(script, /hold:8800,maxSparks:w<600\?1700:2900,softTransition:true/);
   assert.match(script, /'PAIX • AMOUR • PROSPÉRITÉ'/);

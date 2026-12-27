@@ -316,6 +316,7 @@ let finaleCompleted=false;
 let countdownPaintAt=0;
 const celebrationMessages=['BONNE ANNÉE 2027','MEILLEURS VŒUX 2027','SANTÉ • BONHEUR • RÉUSSITE','PAIX • AMOUR • PROSPÉRITÉ'];
 const messageSparks=[];
+let finaleReadabilityOverlay=null;
 function makeCity(){
  buildings.length=0;
  let x=-12;
@@ -828,7 +829,7 @@ function launchSkyMessage(message,options={}){
   ['#ffffff','#f8eaff','#e7a4ff','#bd79ff'],
   ['#ffffff','#f6e7ff','#bd79ff','#8b62ff'],
   ['#ffffff','#bdeeff','#64d9ff','#bd79ff'],
-  ['#ffffff','#fff9df','#ffe6a3','#ffc45c']
+  ['#ffffff','#e5ffff','#00f5ff','#00b8d4']
  ];
  chosen.forEach((point,index)=>{
   const targetX=point.x*.5,targetY=point.y*.5;
@@ -837,11 +838,56 @@ function launchSkyMessage(message,options={}){
    :origins[Math.min(origins.length-1,Math.floor(targetX/w*origins.length))];
   const lineBand=lineCenters.reduce((best,center,index)=>Math.abs(point.y-center)<Math.abs(point.y-lineCenters[best])?index:best,0);
   const colour=pick(lineColours[Math.min(lineColours.length-1,lineBand)]);
-  const spark=new LetterSpark(origin.x+rand(-10,10),origin.y+rand(-10,10),targetX,targetY,colour,rand(0,180),rand(1550,1850),hold);
+  const finalLine=lineBand===lines.length-1&&lines[lineBand]==='PAIX • AMOUR • PROSPÉRITÉ';
+  const sparkTargetY=finalLine?targetY+(h*.68-lineCenters[lineBand]*.5):targetY;
+  const spark=new LetterSpark(origin.x+rand(-10,10),origin.y+rand(-10,10),targetX,sparkTargetY,colour,rand(0,180),rand(1550,1850),hold);
   spark.emphasis=lines.length>1&&lineBand===lines.length-1;
-  spark.radius=spark.emphasis?(w<600?rand(1.3,1.6):rand(2.2,2.6)):(w<600?rand(.95,1.25):rand(lines.length>1?1.45:1.55,lines.length>1?1.85:2));
+  spark.radius=spark.emphasis?(w<600?rand(1.35,1.65):rand(2.35,2.8)):(w<600?rand(.95,1.25):rand(lines.length>1?1.45:1.55,lines.length>1?1.85:2));
   spark.setOrigin(spark.x,spark.y);messageSparks.push(spark);
  });
+ if(options.softTransition&&lines.includes('PAIX • AMOUR • PROSPÉRITÉ')){
+  finaleReadabilityOverlay={text:'PAIX • AMOUR • PROSPÉRITÉ',y:h*.68,startedAt:performance.now(),hold};
+ }
+}
+function drawFinaleReadabilityOverlay(now){
+ const overlay=finaleReadabilityOverlay;
+ if(!overlay||(finalePhase!=='writing'&&finalePhase!=='closing'))return;
+ const elapsed=now-overlay.startedAt;
+ const fadeIn=Math.max(0,Math.min(1,(elapsed-1250)/650));
+ const fadeOut=Math.max(0,Math.min(1,(overlay.hold+2450-elapsed)/800));
+ const alpha=fadeIn*fadeOut;
+ if(alpha<=0){if(elapsed>overlay.hold+2450)finaleReadabilityOverlay=null;return;}
+ const compact=w<600;
+ const panelWidth=Math.min(w*.94,1280),panelHeight=compact?86:78;
+ const x=(w-panelWidth)*.5;
+ const centerY=Math.min(h*.76,Math.max(h*.46,overlay.y));
+ const y=centerY-panelHeight*.5;
+ ctx.save();
+ ctx.globalCompositeOperation='source-over';ctx.globalAlpha=alpha;
+ ctx.shadowColor='rgba(0,245,255,.72)';ctx.shadowBlur=compact?18:28;
+ ctx.beginPath();
+ const radius=compact?13:18;
+ ctx.moveTo(x+radius,y);ctx.lineTo(x+panelWidth-radius,y);ctx.quadraticCurveTo(x+panelWidth,y,x+panelWidth,y+radius);
+ ctx.lineTo(x+panelWidth,y+panelHeight-radius);ctx.quadraticCurveTo(x+panelWidth,y+panelHeight,x+panelWidth-radius,y+panelHeight);
+ ctx.lineTo(x+radius,y+panelHeight);ctx.quadraticCurveTo(x,y+panelHeight,x,y+panelHeight-radius);
+ ctx.lineTo(x,y+radius);ctx.quadraticCurveTo(x,y,x+radius,y);ctx.closePath();
+ const panel=ctx.createLinearGradient(0,y,0,y+panelHeight);
+ panel.addColorStop(0,'rgba(2,13,30,.94)');panel.addColorStop(.5,'rgba(1,8,22,.97)');panel.addColorStop(1,'rgba(3,20,38,.94)');
+ ctx.fillStyle=panel;ctx.fill();
+ ctx.shadowBlur=0;ctx.strokeStyle='rgba(0,245,255,.92)';ctx.lineWidth=compact?1.3:1.7;ctx.stroke();
+ ctx.textAlign='center';ctx.textBaseline='middle';ctx.lineJoin='round';
+ const lines=compact?['PAIX • AMOUR','PROSPÉRITÉ']:[overlay.text];
+ const fontSize=compact?Math.max(19,Math.min(25,w*.064)):Math.max(34,Math.min(58,w*.043));
+ ctx.font='900 '+fontSize+'px "DejaVu Sans", "Arial Black", Arial, sans-serif';
+ lines.forEach((line,index)=>{
+  const textY=compact?y+panelHeight*(index===0?.34:.70):centerY;
+  ctx.shadowColor='#00f5ff';ctx.shadowBlur=compact?13:22;
+  ctx.lineWidth=compact?5:8;ctx.strokeStyle='#00101e';ctx.strokeText(line,w*.5,textY);
+  const textGradient=ctx.createLinearGradient(0,textY-fontSize*.58,0,textY+fontSize*.58);
+  textGradient.addColorStop(0,'#ffffff');textGradient.addColorStop(.48,'#baffff');textGradient.addColorStop(1,'#00eaff');
+  ctx.fillStyle=textGradient;ctx.fillText(line,w*.5,textY);
+ });
+ ctx.restore();
 }
 function launchFinalePair(){
  finalePairExploded=0;finaleExplosionOrigins=[];
@@ -1006,6 +1052,7 @@ function frame(now){
   if(spark.dead)messageSparks.splice(i,1);
  }
  for(let i=particles.length-1;i>=0;i--){const p=particles[i];p.update(dt);p.draw();if(p.life<=0||p.y>h+30)particles.splice(i,1)}
+ drawFinaleReadabilityOverlay(now);
  ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over';
  requestAnimationFrame(frame);
 }
