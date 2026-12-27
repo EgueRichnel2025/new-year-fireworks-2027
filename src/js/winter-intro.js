@@ -102,6 +102,9 @@ export async function startWinterIntro({ onComplete = () => {}, preview = false 
   scene.add(cityBackdrop);
 
   const garden = gltf.scene;
+  // The GLB copy is visible in the static garden preview; the intro draws animated equivalents.
+  const staticFusePreview = garden.getObjectByName('Park_Firework_Fuses');
+  if (staticFusePreview) staticFusePreview.visible = false;
   scene.add(garden);
   const grassUniforms = [];
   const lanternLights = [];
