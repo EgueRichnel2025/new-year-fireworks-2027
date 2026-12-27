@@ -132,7 +132,7 @@ test('the visible fuse revision bypasses stale cached garden assets and scripts'
   const revision = '20261227-fuse-centered-10';
   assert.ok(moduleSource.includes(`city-winter-garden.glb?v=${revision}`));
   assert.ok(previewModuleSource.includes(`city-winter-garden.glb?v=${revision}`));
-  assert.ok(html.includes('winter-intro.js?v=20261227-waterfront-fireworks-20'));
+  assert.ok(html.includes('winter-intro.js?v=20261227-continuous-waterfront-salvos-21'));
   assert.ok(previewHtml.includes(`city-garden-preview.js?v=${revision}`));
 });
 
@@ -212,7 +212,7 @@ test('the four rockets launch together before the camera reveals the waterfront 
   assert.match(moduleSource, /camera.position.lerp\(desiredCamera, 1 - Math.exp\(-deltaForCamera \* 1\.35\)\)/);
   assert.doesNotMatch(moduleSource, /const leader = rockets\[0\]/);
   assert.match(moduleSource, /FOLLOW_DURATION = 3\.15/);
-  assert.ok(moduleSource.includes('PANORAMA_HOLD = 4.8'));
+  assert.ok(moduleSource.includes('PANORAMA_HOLD = 1.15'));
   assert.ok(moduleSource.includes('FADE_DURATION = 2.25'));
   assert.ok(moduleSource.includes('lastExplosionAt !== null'));
   assert.ok(moduleSource.includes("canvas.dataset.stage = 'waterfront-panorama-handoff'"));
@@ -227,16 +227,18 @@ test('all four rockets create coloured 3D bursts with particles, flashes and oce
   assert.ok(moduleSource.includes('size: 0.31'));
   assert.ok(moduleSource.includes('const fireworkStreaks = new THREE.LineSegments(fireworkStreakGeometry, fireworkStreakMaterial)'));
   assert.ok(moduleSource.includes('fireworkStreakGeometry.setDrawRange(0, fireworkParticles.length * 2)'));
-  assert.ok(moduleSource.includes('life: rand(2.75, 3.65)'));
+  assert.ok(moduleSource.includes('particleLife = [2.75, 3.65]'));
   assert.ok(moduleSource.includes('vertexColors: true'));
-  assert.ok(moduleSource.includes('function launchFireworkBurst(index, position, seconds)'));
-  assert.ok(moduleSource.includes('rocket.userData.exploded = true'));
+  assert.ok(moduleSource.includes('function launchFireworkBurst('));
+  assert.ok(moduleSource.includes('projectile.userData.exploded = true'));
   assert.ok(moduleSource.includes('canvas.dataset.fireworkExplosions = String(explosionCount)'));
   assert.ok(moduleSource.includes('new THREE.PointLight(colorHex, 28, 25, 2)'));
   assert.ok(moduleSource.includes('function addOceanReflection(index, origin, colorHex)'));
   assert.ok(moduleSource.includes('Ocean_Firework_Reflection_'));
   assert.ok(moduleSource.includes('cityBackdrop.position.z + 0.065'));
   assert.ok(moduleSource.includes('entry.material.opacity = 0.24 * fade * shimmer'));
+  assert.ok(moduleSource.includes('geometry.setIndex(indices)'));
+  assert.ok(moduleSource.includes('Ocean_Reflection_Strips_'));
   assert.ok(moduleSource.includes('launchFireworkBurst(index, explosionPosition, seconds)'));
 });
 
@@ -249,7 +251,7 @@ test('the explosion camera frames the city and water photograph before a delayed
   assert.ok(moduleSource.includes('camera.position.lerpVectors(panoramaStartPosition, panoramaPosition, transition)'));
   assert.ok(moduleSource.includes('cameraTarget.lerpVectors(panoramaStartTarget, panoramaTarget, transition)'));
   assert.ok(moduleSource.includes("'ocean-city-panorama'"));
-  assert.ok(moduleSource.includes('PANORAMA_HOLD = 4.8'));
+  assert.ok(moduleSource.includes('PANORAMA_HOLD = 1.15'));
   assert.ok(moduleSource.includes('firstExplosionAt = seconds'));
   assert.ok(moduleSource.includes('gardenFadeMaterials'));
   assert.ok(moduleSource.includes('gardenFadeProgress'));
@@ -259,6 +261,39 @@ test('the explosion camera frames the city and water photograph before a delayed
   assert.ok(moduleSource.includes('cityBackdrop.rotation.x = -Math.asin(cameraElevationRatio) * transition'));
   assert.ok(moduleSource.includes('(seconds - panoramaStartAt) / 1.35'));
   assert.ok(moduleSource.includes('lastExplosionAt = seconds'));
+});
+
+test('the waterfront finale keeps launching new 3D salvos while earlier bursts are still fading', () => {
+  assert.ok(moduleSource.includes('const AERIAL_SALVO_INTERVAL = 0.68'));
+  assert.ok(moduleSource.includes('const AERIAL_SALVO_DURATION = 8.0'));
+  assert.ok(moduleSource.includes('const AERIAL_SALVO_START_DELAY = 0.36'));
+  assert.ok(moduleSource.includes('duration: 0.94 + (sequence % 3) * 0.08'));
+  assert.ok(moduleSource.includes('function launchAerialSalvo(seconds)'));
+  assert.ok(moduleSource.includes('function updateAerialSalvos(seconds)'));
+  assert.ok(moduleSource.includes('screenPointOnWaterfrontPlane(x, 0.91)'));
+  assert.ok(moduleSource.includes('particleCount: 112'));
+  assert.ok(moduleSource.includes('particleLife: [2.4, 3.05]'));
+  assert.ok(moduleSource.includes('updateAerialSalvos(seconds)'));
+  assert.ok(moduleSource.includes('canvas.dataset.aerialSalvosLaunched = String(aerialSalvoCount)'));
+  assert.ok(moduleSource.includes('canvas.dataset.aerialSalvosActive = String(aerialShells.length)'));
+  assert.ok(moduleSource.includes('const aerialShowFinished = panoramaStartAt !== null'));
+  assert.ok(moduleSource.includes('seconds - panoramaStartAt >= AERIAL_SALVO_DURATION'));
+  assert.ok(moduleSource.includes('aerialShells.length === 0'));
+  assert.ok(moduleSource.includes('if (!preview && aerialShowFinished && lastExplosionAt !== null'));
+  assert.ok(inlineScript.includes("setTimeout(()=>burst(w*.69,h*.29,activePalette,1.05,'chrysanthemum'),90)"));
+});
+
+test('the firework particle renderer uses dynamic GPU buffers and constant-time particle removal', () => {
+  assert.ok(moduleSource.includes('fireworkGeometry.attributes.position.setUsage(THREE.DynamicDrawUsage)'));
+  assert.ok(moduleSource.includes('fireworkStreakGeometry.attributes.position.setUsage(THREE.DynamicDrawUsage)'));
+  assert.ok(moduleSource.includes('const damping = Math.max(0, 1 - particle.drag * delta)'));
+  assert.ok(moduleSource.includes('fireworkParticles[i] = fireworkParticles[fireworkParticles.length - 1]'));
+  assert.ok(moduleSource.includes('sparkData[i] = sparkData[sparkData.length - 1]'));
+  assert.ok(moduleSource.includes('window.innerWidth < 620 ? 0.95 : 1.0'));
+  assert.ok(moduleSource.includes('const fireworkCapacity = 4 * 192 + 10 * 112'));
+  assert.ok(moduleSource.includes('function pushFireworkParticle(particle)'));
+  assert.ok(moduleSource.includes('fireworkParticles[fireworkCapacity - 1] = particle'));
+  assert.ok(moduleSource.includes('canvas.dataset.fireworkParticleCapacity = String(fireworkCapacity)'));
 });
 
 test('the live loading percentage and progress bar reach 100 only after the garden renders', () => {
