@@ -136,7 +136,7 @@ class SmokePuff{
  }
 }
 function emitSmoke(x,y,count,scale=1,tint='#aab5c4'){
- const limit=reduced?65:185;
+ const limit=reduced?45:95;
  for(let i=0;i<count&&smoke.length<limit;i++)
   smoke.push(new SmokePuff(x+rand(-9,9)*scale,y+rand(-9,9)*scale,scale*rand(.72,1.28),tint));
 }
@@ -310,7 +310,7 @@ function drawNightCity(t){
  ctx.fillStyle=vignette;ctx.fillRect(0,0,w,h);
 }
 function resize(){
- dpr=Math.min(devicePixelRatio||1,1.1);w=innerWidth;h=innerHeight;
+ dpr=Math.min(devicePixelRatio||1,1.0);w=innerWidth;h=innerHeight;
  canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr);
  canvas.style.width=w+'px';canvas.style.height=h+'px';
  ctx.setTransform(dpr,0,0,dpr,0,0);
@@ -328,7 +328,7 @@ class Spark{
  update(dt){
   const s=Math.min(dt/16.667,1.7);
   this.trail.unshift({x:this.x,y:this.y});
-  if(this.trail.length>8)this.trail.length=8;
+  if(this.trail.length>5)this.trail.length=5;
   this.vx*=Math.pow(this.drag,s);
   this.vy=this.vy*Math.pow(this.drag,s)+this.gravity*s;
   this.x+=this.vx*s;this.y+=this.vy*s;
@@ -352,20 +352,19 @@ class Spark{
   }
   ctx.globalAlpha=alpha;ctx.fillStyle=this.color;
   const r=Math.max(.55,this.size*(.58+.62*life));
-  if(this.glitter&&life>.12){ctx.shadowColor=this.color;ctx.shadowBlur=6+this.size*2}
-  ctx.beginPath();ctx.arc(this.x,this.y,r,0,Math.PI*2);ctx.fill();ctx.shadowBlur=0;
+  ctx.beginPath();ctx.arc(this.x,this.y,r,0,Math.PI*2);ctx.fill();
   ctx.globalAlpha=alpha*.88;ctx.fillStyle='#fff9e8';
   ctx.beginPath();ctx.arc(this.x,this.y,Math.max(.35,r*.42),0,Math.PI*2);ctx.fill();
  }
 }
 function addSpark(x,y,a,s,color,life,size,g=.045,drag=.987,gl=false){
- if(particles.length<1500)particles.push(new Spark(x,y,Math.cos(a)*s,Math.sin(a)*s,color,life,size,g,drag,gl));
+ if(particles.length<1100)particles.push(new Spark(x,y,Math.cos(a)*s,Math.sin(a)*s,color,life,size,g,drag,gl));
 }
 function burst(x,y,colors,power=1,style='peony'){
  playFireworkSound('burst',performance.now());
  const base=pick(colors),angleOffset=rand(0,Math.PI*2);
  if(y<h*.79&&waterReflections.length<7)waterReflections.push(new WaterReflection(x,base,power));
- emitSmoke(x,y,Math.round(13*power),rand(.9,1.35),base);
+ emitSmoke(x,y,Math.round(10*power),rand(.9,1.35),base);
  shellFlares.push({x,y,radius:rand(34,58)*power,life:520,maxLife:520,color:base,intensity:.34});
  shellFlares.push({x,y,radius:rand(10,18)*power,life:150,maxLife:150,color:'#fff8e6',intensity:.82});
  const n=Math.min(280,Math.round(rand(style==='chrysanthemum'?185:118,style==='chrysanthemum'?245:188)*power));
