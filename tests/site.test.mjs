@@ -47,3 +47,10 @@ test('sharing supports native share, clipboard, copy fallback and WhatsApp', () 
   assert.match(script, /https:\/\/wa\.me\/\?text=/);
   assert.match(script, /LIEN COPIÉ/);
 });
+
+test('sharing still gives a usable link when automatic copying is blocked', () => {
+  assert.match(script, /COPIE CE LIEN POUR LE PARTAGER/);
+  assert.match(script, /copyButton\.textContent='COPIER'/);
+  assert.match(script, /PARTAGER SUR WHATSAPP/);
+  assert.match(script, /field\.select\(\)/);
+});
