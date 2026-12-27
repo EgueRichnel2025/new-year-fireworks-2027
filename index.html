@@ -685,7 +685,7 @@ function launchSkyMessage(message){
  const middle=scratch.height*.5,firstY=middle-(wrapped.length-1)*lineHeight*.5;
  wrapped.forEach((line,index)=>paint.fillText(line,scratch.width*.5,firstY+index*lineHeight));
  const pixels=paint.getImageData(0,0,scratch.width,scratch.height).data;
- const step=w<600?2.5:3.8,points=[];
+ const step=w<600?3:4,points=[];
  for(let y=0;y<scratch.height;y+=step){
   for(let x=0;x<scratch.width;x+=step){
    if(pixels[(y*scratch.width+x)*4+3]>45)points.push({x,y});
