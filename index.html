@@ -145,7 +145,7 @@ class WaterReflection{
   this.surface=h*.855;this.strips=[];
   const count=Math.round(17*power);
   for(let i=0;i<count;i++)this.strips.push({
-   offset:rand(-42,42)*power,length:rand(12,82)*power,
+   offset:rand(-42,42)*power,start:rand(0,7),length:rand(12,82)*power,
    width:rand(.45,2.2),alpha:rand(.08,.28),phase:rand(0,Math.PI*2),wave:rand(.7,2.8)
   });
  }
@@ -159,7 +159,7 @@ class WaterReflection{
    const x=this.x+strip.offset+Math.sin(now*.002+strip.phase)*strip.wave*3;
    const length=strip.length*(.48+.52*fade);
    ctx.globalAlpha=strip.alpha*fade;ctx.strokeStyle=this.color;ctx.lineWidth=strip.width;
-   ctx.beginPath();ctx.moveTo(x,this.surface+rand(0,7));
+   ctx.beginPath();ctx.moveTo(x,this.surface+strip.start);
    ctx.lineTo(x+Math.sin(now*.003+strip.phase)*3,this.surface+length);ctx.stroke();
   }
   ctx.restore();ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over';
@@ -456,12 +456,16 @@ function frame(now){
   if(cloud.life<=0)smoke.splice(i,1);
  }
  if(now>nextAuto){
-  nextAuto=now+(reduced?2600:rand(600,980));
-  const launchX=rand(w*.10,w*.90),launchY=rand(h*.14,h*.48),power=rand(.88,1.18);
-  launch(launchX,launchY,power);
-  if(!reduced&&Math.random()<.32){
-   const extraX=rand(w*.12,w*.88),extraY=rand(h*.15,h*.45),extraPower=rand(.68,.92);
-   setTimeout(()=>launch(extraX,extraY,extraPower),rand(180,330));
+  nextAuto=now+(reduced?2700:rand(540,820));
+  const salvoSize=reduced?1:Math.random()<.14?3:Math.random()<.58?2:1;
+  const centre=rand(w*.18,w*.82);
+  for(let shot=0;shot<salvoSize;shot++){
+   const offset=(shot-(salvoSize-1)/2)*rand(48,92);
+   const launchX=Math.max(w*.07,Math.min(w*.93,centre+offset+rand(-12,12)));
+   const launchY=rand(h*.13,h*.49),power=rand(.82,1.28)*(shot?rand(.82,1.02):1);
+   const delay=shot===0?0:shot*rand(105,185);
+   if(delay)setTimeout(()=>launch(launchX,launchY,power),delay);
+   else launch(launchX,launchY,power);
   }
  }
  for(let i=rockets.length-1;i>=0;i--){const r=rockets[i];r.update(dt);r.draw();if(r.dead)rockets.splice(i,1)}
