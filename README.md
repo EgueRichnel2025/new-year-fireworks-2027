@@ -58,7 +58,7 @@ The dependency-free Node tests cover the original Cosmos UI, the locally bundled
 - `src/js/winter-intro.js` — Three.js garden, match, fuses, ignition, smoke, sparks and camera choreography.
 - `assets/3d/city-winter-garden.blend` — editable Blender source.
 - `assets/3d/city-winter-garden.glb` — Draco-compressed WebGL park, tree instances and four launch projectiles.
-- The winter intro shows an animated loading status while the 3D garden model and textures are prepared; it fades away after the first rendered garden frame.
+- The winter intro shows a live percentage and progress bar for the garden model, backdrop texture and scene preparation; it reaches 100% only after the first rendered garden frame.
 - `scripts/blender/` — reproducible Blender and texture-generation scripts.
 - `assets/vendor/three/` — pinned, local Three.js 0.188.0 and Draco decoder modules (MIT).
 - `tests/` — smoke and integration-structure tests.
