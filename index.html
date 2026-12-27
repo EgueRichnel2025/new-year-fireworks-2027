@@ -812,10 +812,10 @@ addEventListener('keydown',event=>{
 
 function frame(now){
  const dt=Math.min(38,now-(last||now));last=now;
- if(!finaleCompleted&&finalePhase==='idle'&&now<countdownPaintAt+100){/* keep the timer text stable between paints */}
- else if(!finaleCompleted&&finalePhase==='idle'){
+ if(!finaleCompleted&&finalePhase==='idle'&&now-countdownPaintAt>=100){
   countdownPaintAt=now;
-  const remaining=Math.max(0,nextGrandFinale-now);
+  const elapsed=Math.max(0,now-finaleStartedAt);
+  const remaining=Math.max(0,finaleDuration-elapsed);
   const wholeSeconds=Math.ceil(remaining/1000);
   const minutes=String(Math.floor(wholeSeconds/60)).padStart(2,'0');
   const seconds=String(wholeSeconds%60).padStart(2,'0');
