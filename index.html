@@ -990,7 +990,7 @@ window.startCosmosShow=()=>{
  byId('finaleTimer').textContent='00:15';
  byId('finaleCountdown').classList.remove('hidden','urgent');
  // The validated Cosmos interface and opening volley begin only after the 3D camera handoff.
- setTimeout(()=>burst(w*.69,h*.29,activePalette,1.05,'chrysanthemum'),720);
+ setTimeout(()=>burst(w*.69,h*.29,activePalette,1.05,'chrysanthemum'),90);
  setTimeout(()=>launch(w*.22,h*.34,.94),1050);
  setTimeout(()=>burst(w*.39,h*.24,activePalette,1.12,'willow'),1880);
  setTimeout(()=>launch(w*.7,h*.29,1.08),2200);
@@ -1000,7 +1000,7 @@ window.startCosmosShow=()=>{
 })();
 </script>
 <script type="module">
-import { startWinterIntro } from './src/js/winter-intro.js?v=20261227-waterfront-fireworks-20';
+import { startWinterIntro } from './src/js/winter-intro.js?v=20261227-continuous-waterfront-salvos-21';
 startWinterIntro({onComplete:()=>window.startCosmosShow()}).catch(error=>{
  console.error('Winter 3D intro failed; restoring the approved Cosmos show.',error);
  document.body.classList.remove('winter-intro-active');

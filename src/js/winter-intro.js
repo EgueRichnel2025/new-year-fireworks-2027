@@ -53,7 +53,7 @@ export async function startWinterIntro({ onComplete = () => {}, preview = false 
     return null;
   }
 
-  const pixelRatio = Math.min(window.devicePixelRatio || 1, 1.15);
+  const pixelRatio = Math.min(window.devicePixelRatio || 1, window.innerWidth < 620 ? 0.95 : 1.0);
   renderer.setPixelRatio(pixelRatio);
   renderer.setSize(window.innerWidth, window.innerHeight, false);
   renderer.outputColorSpace = THREE.SRGBColorSpace;
@@ -705,12 +705,14 @@ export async function startWinterIntro({ onComplete = () => {}, preview = false 
   // Four volumetric 3D firework bursts. Each point has its own velocity,
   // gravity, lifetime and colour; the shared GPU point cloud keeps the effect light.
   const fireworkPalette = [0xff3d5b, 0x58aaff, 0x49e6a3, 0xc47bff];
-  const fireworkCapacity = 4 * 192;
+  const fireworkCapacity = 4 * 192 + 10 * 112;
   const fireworkPositions = new Float32Array(fireworkCapacity * 3);
   const fireworkColorValues = new Float32Array(fireworkCapacity * 3);
   const fireworkGeometry = new THREE.BufferGeometry();
   fireworkGeometry.setAttribute('position', new THREE.BufferAttribute(fireworkPositions, 3));
   fireworkGeometry.setAttribute('color', new THREE.BufferAttribute(fireworkColorValues, 3));
+  fireworkGeometry.attributes.position.setUsage(THREE.DynamicDrawUsage);
+  fireworkGeometry.attributes.color.setUsage(THREE.DynamicDrawUsage);
   fireworkGeometry.setDrawRange(0, 0);
 
   const fireworkTextureCanvas = document.createElement('canvas');
@@ -748,6 +750,8 @@ export async function startWinterIntro({ onComplete = () => {}, preview = false 
   const fireworkStreakGeometry = new THREE.BufferGeometry();
   fireworkStreakGeometry.setAttribute('position', new THREE.BufferAttribute(fireworkStreakPositions, 3));
   fireworkStreakGeometry.setAttribute('color', new THREE.BufferAttribute(fireworkStreakColors, 3));
+  fireworkStreakGeometry.attributes.position.setUsage(THREE.DynamicDrawUsage);
+  fireworkStreakGeometry.attributes.color.setUsage(THREE.DynamicDrawUsage);
   fireworkStreakGeometry.setDrawRange(0, 0);
   const fireworkStreakMaterial = new THREE.LineBasicMaterial({
     vertexColors: true,
@@ -763,6 +767,14 @@ export async function startWinterIntro({ onComplete = () => {}, preview = false 
   scene.add(fireworkStreaks);
 
   const fireworkParticles = [];
+  function pushFireworkParticle(particle) {
+    if (fireworkParticles.length >= fireworkCapacity) {
+      fireworkParticles[fireworkCapacity - 1] = particle;
+      return;
+    }
+    fireworkParticles.push(particle);
+  }
+  canvas.dataset.fireworkParticleCapacity = String(fireworkCapacity);
   const fireworkLights = [];
   const fireworkFlashes = [];
   const oceanReflectionGroups = [];
@@ -784,20 +796,40 @@ export async function startWinterIntro({ onComplete = () => {}, preview = false 
       toneMapped: false,
     });
     const reflectionX = origin.x * 0.38;
+    const vertices = [];
+    const indices = [];
     for (let strip = 0; strip < 24; strip++) {
       const width = rand(0.035, 0.145);
       const height = rand(0.55, 2.75);
-      const ribbon = new THREE.Mesh(new THREE.PlaneGeometry(width, height), material);
-      ribbon.position.set(
-        reflectionX + rand(-1.05, 1.05),
-        -7.65 - rand(0.15, 10.0),
-        rand(-0.012, 0.012)
-      );
-      ribbon.rotation.z = rand(-0.09, 0.09);
-      group.add(ribbon);
+      const centreX = reflectionX + rand(-1.05, 1.05);
+      const centreY = -7.65 - rand(0.15, 10.0);
+      const angle = rand(-0.09, 0.09);
+      const cosine = Math.cos(angle), sine = Math.sin(angle);
+      const halfWidth = width * 0.5, halfHeight = height * 0.5;
+      const corners = [
+        [-halfWidth, -halfHeight],
+        [halfWidth, -halfHeight],
+        [halfWidth, halfHeight],
+        [-halfWidth, halfHeight],
+      ];
+      const base = vertices.length / 3;
+      for (const [x, y] of corners) {
+        vertices.push(
+          centreX + x * cosine - y * sine,
+          centreY + x * sine + y * cosine,
+          rand(-0.012, 0.012)
+        );
+      }
+      indices.push(base, base + 1, base + 2, base, base + 2, base + 3);
     }
+    const geometry = new THREE.BufferGeometry();
+    geometry.setAttribute('position', new THREE.Float32BufferAttribute(vertices, 3));
+    geometry.setIndex(indices);
+    const reflectionMesh = new THREE.Mesh(geometry, material);
+    reflectionMesh.name = `Ocean_Reflection_Strips_${index + 1}`;
+    group.add(reflectionMesh);
     scene.add(group);
-    oceanReflectionGroups.push({ group, material, age: 0, life: 7.2, phase: rand(0, TAU) });
+    oceanReflectionGroups.push({ group, material, age: 0, life: 5.2, phase: rand(0, TAU) });
   }
 
   let firstExplosionAt = null;
@@ -807,20 +839,25 @@ export async function startWinterIntro({ onComplete = () => {}, preview = false 
   let panoramaStartTarget = null;
   let panoramaStartFov = camera.fov;
 
-  function launchFireworkBurst(index, position, seconds) {
-    const rocket = rockets[index];
-    if (!rocket || rocket.userData.exploded) return;
-    rocket.userData.exploded = true;
-    rocket.visible = false;
-    rocket.userData.exhaust.visible = false;
-    rocket.userData.exhaustLight.intensity = 0;
+  function launchFireworkBurst(
+    index,
+    position,
+    seconds,
+    { projectile = rockets[index], particleCount = 192, particleLife = [2.75, 3.65], sparkCount = 44 } = {}
+  ) {
+    if (projectile?.userData.exploded) return;
+    if (projectile) {
+      projectile.userData.exploded = true;
+      projectile.visible = false;
+      projectile.userData.exhaust.visible = false;
+      projectile.userData.exhaustLight.intensity = 0;
+    }
 
     const colorHex = fireworkPalette[index % fireworkPalette.length];
     const burstColor = new THREE.Color(colorHex);
     const goldColor = new THREE.Color(0xffd58c);
     const whiteColor = new THREE.Color(0xfff4df);
     const mobileScale = window.innerWidth < 620 ? 0.62 : 1;
-    const particleCount = 192;
 
     for (let particleIndex = 0; particleIndex < particleCount; particleIndex++) {
       const vertical = rand(-0.94, 0.96);
@@ -841,11 +878,11 @@ export async function startWinterIntro({ onComplete = () => {}, preview = false 
           : burstColor;
       const particleColor = selectedColor.clone().multiplyScalar(rand(0.82, 1.24));
       const velocity = direction.multiplyScalar(speed);
-      fireworkParticles.push({
+      pushFireworkParticle({
         position: position.clone(),
         velocity,
         age: 0,
-        life: rand(2.75, 3.65),
+        life: rand(particleLife[0], particleLife[1]),
         gravity: rand(1.75, 2.35),
         drag: rand(0.16, 0.32),
         twinkle: rand(8, 17),
@@ -877,7 +914,7 @@ export async function startWinterIntro({ onComplete = () => {}, preview = false 
     scene.add(burstLight);
     fireworkLights.push({ light: burstLight, age: 0, life: 0.95, power: 28 });
 
-    emitSparks(position, 44, 1.95);
+    emitSparks(position, sparkCount, 1.95);
     addSmoke(position.clone().add(new THREE.Vector3(0, 0.16, 0)), 0.62);
     addSmoke(position.clone().add(new THREE.Vector3(-0.32, 0.05, 0.18)), 0.42);
     addSmoke(position.clone().add(new THREE.Vector3(0.28, -0.08, -0.16)), 0.38);
@@ -896,6 +933,137 @@ export async function startWinterIntro({ onComplete = () => {}, preview = false 
     canvas.dataset.explosionTimes = (canvas.dataset.explosionTimes ? canvas.dataset.explosionTimes + ',' : '') + seconds.toFixed(4);
     canvas.dataset.phase = 'firework-explosion';
     canvas.dataset.stage = 'firework-panorama-transition';
+  }
+
+  const aerialShells = [];
+  let aerialSalvoCount = 0;
+  let nextAerialSalvoAt = null;
+  const AERIAL_SALVO_INTERVAL = 0.68;
+  const AERIAL_SALVO_DURATION = 8.0;
+  const AERIAL_SALVO_START_DELAY = 0.36;
+
+  function screenPointOnWaterfrontPlane(screenX, screenY) {
+    camera.updateMatrixWorld(true);
+    const ndc = new THREE.Vector3(screenX * 2 - 1, 1 - screenY * 2, 0.5).unproject(camera);
+    const direction = ndc.sub(camera.position).normalize();
+    const normal = new THREE.Vector3(0, 0, 1).applyQuaternion(cityBackdrop.quaternion).normalize();
+    const planePoint = cityBackdrop.position.clone().addScaledVector(normal, 1.15);
+    const plane = new THREE.Plane().setFromNormalAndCoplanarPoint(normal, planePoint);
+    const ray = new THREE.Ray(camera.position.clone(), direction);
+    return ray.intersectPlane(plane, new THREE.Vector3()) || planePoint.clone();
+  }
+
+  function launchAerialSalvo(seconds) {
+    const sequence = aerialSalvoCount++;
+    const paletteIndex = sequence % fireworkPalette.length;
+    const launchSlots = [0.13, 0.34, 0.55, 0.76, 0.89, 0.24, 0.66];
+    const targetSlots = [0.22, 0.42, 0.29, 0.38, 0.2, 0.34, 0.25];
+    const x = launchSlots[sequence % launchSlots.length];
+    const targetX = Math.max(0.09, Math.min(0.91, x + [0.075, -0.065, 0.09, -0.08, 0.04][sequence % 5]));
+    const start = screenPointOnWaterfrontPlane(x, 0.91);
+    const target = screenPointOnWaterfrontPlane(targetX, targetSlots[sequence % targetSlots.length]);
+    const colorHex = fireworkPalette[paletteIndex];
+    const material = new THREE.SpriteMaterial({
+      map: fireworkTexture,
+      color: colorHex,
+      transparent: true,
+      opacity: 0.98,
+      blending: THREE.AdditiveBlending,
+      depthWrite: false,
+      toneMapped: false,
+    });
+    const shell = new THREE.Sprite(material);
+    shell.position.copy(start);
+    shell.scale.setScalar(0.52);
+    shell.renderOrder = 14;
+    scene.add(shell);
+    const light = new THREE.PointLight(colorHex, 5.5, 7.5, 2);
+    light.position.copy(start);
+    scene.add(light);
+    aerialShells.push({
+      sequence,
+      paletteIndex,
+      position: start.clone(),
+      start,
+      target,
+      shell,
+      material,
+      light,
+      startAt: seconds,
+      duration: 0.94 + (sequence % 3) * 0.08,
+      lastTrailAt: seconds,
+    });
+    canvas.dataset.aerialSalvosLaunched = String(aerialSalvoCount);
+  }
+
+  function updateAerialSalvos(seconds) {
+    if (panoramaStartAt === null || seconds - panoramaStartAt < AERIAL_SALVO_START_DELAY) return;
+    const panoramaElapsed = seconds - panoramaStartAt;
+    if (panoramaElapsed <= AERIAL_SALVO_DURATION) {
+      if (nextAerialSalvoAt === null) nextAerialSalvoAt = seconds;
+      if (seconds >= nextAerialSalvoAt) {
+        launchAerialSalvo(seconds);
+        nextAerialSalvoAt = seconds + AERIAL_SALVO_INTERVAL;
+      }
+    }
+
+    for (let i = aerialShells.length - 1; i >= 0; i--) {
+      const aerial = aerialShells[i];
+      const progress = clamp01((seconds - aerial.startAt) / aerial.duration);
+      const eased = 1 - (1 - progress) * (1 - progress);
+      aerial.position.lerpVectors(aerial.start, aerial.target, eased);
+      aerial.position.y += Math.sin(progress * Math.PI) * 0.34;
+      aerial.shell.position.copy(aerial.position);
+      const pulse = 0.86 + Math.sin(seconds * 34 + aerial.sequence) * 0.14;
+      aerial.shell.scale.setScalar(0.52 * pulse);
+      aerial.light.position.copy(aerial.position);
+      aerial.light.intensity = 4.6 + Math.sin(seconds * 27 + aerial.sequence) * 0.7;
+
+      if (seconds - aerial.lastTrailAt >= 0.055) {
+        const trailColor = new THREE.Color(fireworkPalette[aerial.paletteIndex]);
+        for (let trail = 0; trail < 2; trail++) {
+          const trailParticle = {
+            position: aerial.position.clone(),
+            velocity: new THREE.Vector3(rand(-0.2, 0.2), rand(-0.52, -0.18), rand(-0.16, 0.16)),
+            age: 0,
+            life: rand(0.22, 0.38),
+            gravity: 1.6,
+            drag: 1.9,
+            twinkle: rand(9, 15),
+            phase: rand(0, TAU),
+            red: trailColor.r,
+            green: trailColor.g,
+            blue: trailColor.b,
+          };
+          pushFireworkParticle(trailParticle);
+        }
+        aerial.lastTrailAt = seconds;
+      }
+
+      if (progress >= 1) {
+        scene.remove(aerial.shell);
+        aerial.material.dispose();
+        scene.remove(aerial.light);
+        launchFireworkBurst(aerial.paletteIndex, aerial.position, seconds, {
+          projectile: null,
+          particleCount: 112,
+          particleLife: [2.4, 3.05],
+          sparkCount: 22,
+        });
+        aerialShells[i] = aerialShells[aerialShells.length - 1];
+        aerialShells.pop();
+      }
+    }
+    canvas.dataset.aerialSalvosActive = String(aerialShells.length);
+  }
+
+  function disposeAerialSalvos() {
+    for (const aerial of aerialShells) {
+      scene.remove(aerial.shell);
+      aerial.material.dispose();
+      scene.remove(aerial.light);
+    }
+    aerialShells.length = 0;
   }
 
   function disposeGardenFadeMaterials() {
@@ -951,7 +1119,7 @@ export async function startWinterIntro({ onComplete = () => {}, preview = false 
   const BRANCH_DURATION = 0.92;
   const ROCKET_LAUNCH_INTERVAL = 0;
   const FOLLOW_DURATION = 3.15;
-  const PANORAMA_HOLD = 4.8;
+  const PANORAMA_HOLD = 1.15;
   const FADE_DURATION = 2.25;
 
   function beginBranchLaunch(index, seconds) {
@@ -1123,7 +1291,10 @@ export async function startWinterIntro({ onComplete = () => {}, preview = false 
       spark.x += spark.vx * delta;
       spark.y += spark.vy * delta;
       spark.z += spark.vz * delta;
-      if (spark.age >= spark.life) sparkData.splice(i, 1);
+      if (spark.age >= spark.life) {
+        sparkData[i] = sparkData[sparkData.length - 1];
+        sparkData.pop();
+      }
     }
     for (let i = 0; i < sparkData.length; i++) {
       const spark = sparkData[i];
@@ -1138,10 +1309,12 @@ export async function startWinterIntro({ onComplete = () => {}, preview = false 
       const particle = fireworkParticles[i];
       particle.age += delta;
       if (particle.age >= particle.life) {
-        fireworkParticles.splice(i, 1);
+        fireworkParticles[i] = fireworkParticles[fireworkParticles.length - 1];
+        fireworkParticles.pop();
         continue;
       }
-      particle.velocity.multiplyScalar(Math.exp(-particle.drag * delta));
+      const damping = Math.max(0, 1 - particle.drag * delta);
+      particle.velocity.multiplyScalar(damping);
       particle.velocity.y -= particle.gravity * delta;
       particle.position.addScaledVector(particle.velocity, delta);
     }
@@ -1352,7 +1525,7 @@ export async function startWinterIntro({ onComplete = () => {}, preview = false 
   const resize = () => {
     const width = Math.max(1, window.innerWidth);
     const height = Math.max(1, window.innerHeight);
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.15));
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, window.innerWidth < 620 ? 0.95 : 1.0));
     renderer.setSize(width, height, false);
     camera.aspect = width / height;
     camera.fov = width < 620 ? 57 : 49;
@@ -1376,6 +1549,7 @@ export async function startWinterIntro({ onComplete = () => {}, preview = false 
     renderer.setAnimationLoop(null);
     renderer.dispose();
     dracoLoader.dispose();
+    disposeAerialSalvos();
     disposeFireworkEffects();
     disposeGardenFadeMaterials();
     smokeTexture.dispose();
@@ -1412,10 +1586,15 @@ export async function startWinterIntro({ onComplete = () => {}, preview = false 
     updateFuse(seconds);
     updateRockets(seconds, delta);
     updateCamera(seconds);
+    updateAerialSalvos(seconds);
 
     // Hold the complete waterfront panorama until the coloured bursts and
     // their reflections have had time to bloom and fade, then crossfade to Cosmos.
-    if (!preview && lastExplosionAt !== null && seconds - lastExplosionAt >= PANORAMA_HOLD) {
+    const aerialShowFinished = panoramaStartAt !== null
+      && seconds - panoramaStartAt >= AERIAL_SALVO_DURATION
+      && aerialShells.length === 0;
+    canvas.dataset.aerialShowFinished = String(aerialShowFinished);
+    if (!preview && aerialShowFinished && lastExplosionAt !== null && seconds - lastExplosionAt >= PANORAMA_HOLD) {
       if (fadeStart === null) {
         fadeStart = performance.now();
         canvas.dataset.stage = 'waterfront-panorama-handoff';
@@ -1469,6 +1648,7 @@ export async function startWinterIntro({ onComplete = () => {}, preview = false 
       setInteractionHint('', true);
       renderer.setAnimationLoop(null);
       renderer.dispose();
+      disposeAerialSalvos();
       disposeFireworkEffects();
       disposeGardenFadeMaterials();
       cityTexture.dispose();
