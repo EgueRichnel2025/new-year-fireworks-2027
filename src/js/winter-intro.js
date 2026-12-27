@@ -2,7 +2,7 @@ import * as THREE from '../../assets/vendor/three/build/three.module.js';
 import { GLTFLoader } from '../../assets/vendor/three/examples/jsm/loaders/GLTFLoader.js';
 import { DRACOLoader } from '../../assets/vendor/three/examples/jsm/loaders/DRACOLoader.js';
 
-const MODEL_URL = '../../assets/3d/city-winter-garden.glb?v=20261227-fuse-visible-03';
+const MODEL_URL = '../../assets/3d/city-winter-garden.glb?v=20261227-fuse-camera-side-05';
 const TAU = Math.PI * 2;
 const clamp01 = (value) => Math.max(0, Math.min(1, value));
 const smooth = (value) => { const t = clamp01(value); return t * t * (3 - 2 * t); };
@@ -170,14 +170,14 @@ export async function startWinterIntro({ onComplete = () => {}, preview = false 
     return hit ? hit.point.y : 0.08;
   };
 
-  // One shared lead starts at the very front edge of the visible snow and
-  // follows the left side of the promenade into the four-way rocket junction.
-  const fuseStart = new THREE.Vector3(-3.55, surfaceY(-3.55, 16.2) + 0.06, 16.2);
+  // The shared lead stays just behind the rocket row, on the camera-facing side,
+  // and remains inside the visible snow area before joining the four branches.
+  const fuseStart = new THREE.Vector3(-3.55, surfaceY(-3.55, 12.2) + 0.06, 12.2);
   const junction = new THREE.Vector3(0, surfaceY(0, 3.48) + 0.062, 3.48);
   const mainFuse = new THREE.CatmullRomCurve3([
     fuseStart,
-    new THREE.Vector3(-3.62, surfaceY(-3.62, 13.0) + 0.06, 13.0),
-    new THREE.Vector3(-3.18, surfaceY(-3.18, 10.0) + 0.06, 10.0),
+    new THREE.Vector3(-3.62, surfaceY(-3.62, 10.9) + 0.06, 10.9),
+    new THREE.Vector3(-3.18, surfaceY(-3.18, 8.8) + 0.06, 8.8),
     new THREE.Vector3(-2.48, surfaceY(-2.48, 6.2) + 0.06, 6.2),
     new THREE.Vector3(-1.72, surfaceY(-1.72, 4.35) + 0.06, 4.35),
     new THREE.Vector3(-1.12, surfaceY(-1.12, 3.12) + 0.065, 3.12),
@@ -213,13 +213,13 @@ export async function startWinterIntro({ onComplete = () => {}, preview = false 
   });
 
   const fuseBaseMaterial = new THREE.MeshStandardMaterial({
-    color: 0x49301c,
+    color: 0x354438,
     roughness: 1,
     metalness: 0,
   });
   const fuseFiberMaterials = [
-    new THREE.MeshStandardMaterial({ color: 0xc18a45, roughness: 1 }),
-    new THREE.MeshStandardMaterial({ color: 0x24170c, roughness: 1 }),
+    new THREE.MeshStandardMaterial({ color: 0x66704f, roughness: 1 }),
+    new THREE.MeshStandardMaterial({ color: 0x242e28, roughness: 1 }),
   ];
   const ignitionMaterial = new THREE.MeshBasicMaterial({
     color: 0xff8c32,
@@ -239,7 +239,7 @@ export async function startWinterIntro({ onComplete = () => {}, preview = false 
   function addBraidedFuse(curve, name) {
     const group = new THREE.Group();
     group.name = name;
-    const core = new THREE.Mesh(new THREE.TubeGeometry(curve, 144, 0.045, 9, false), fuseBaseMaterial);
+    const core = new THREE.Mesh(new THREE.TubeGeometry(curve, 96, 0.031, 7, false), fuseBaseMaterial);
     group.add(core);
     // Three thin helices make the cord read as braided fibre in close-up.
     const sampleCount = 190;
@@ -258,13 +258,13 @@ export async function startWinterIntro({ onComplete = () => {}, preview = false 
         side.normalize();
         up.crossVectors(tangent, side).normalize();
         const angle = t * Math.PI * 2 * 21 + strand * Math.PI;
-        point.addScaledVector(side, Math.cos(angle) * 0.031);
-        point.addScaledVector(up, Math.sin(angle) * 0.031);
+        point.addScaledVector(side, Math.cos(angle) * 0.019);
+        point.addScaledVector(up, Math.sin(angle) * 0.019);
         points.push(point);
       }
       const fiberCurve = new THREE.CatmullRomCurve3(points, false, 'centripetal', 0.25);
       group.add(new THREE.Mesh(
-        new THREE.TubeGeometry(fiberCurve, 288, 0.008, 5, false),
+        new THREE.TubeGeometry(fiberCurve, 220, 0.0062, 4, false),
         fuseFiberMaterials[strand]
       ));
     }
@@ -342,7 +342,7 @@ export async function startWinterIntro({ onComplete = () => {}, preview = false 
   match.add(matchGlow);
   scene.add(match);
 
-  const matchHeadStart = new THREE.Vector3(-5.05, surfaceY(-5.05, 16.05) + 0.92, 16.05);
+  const matchHeadStart = new THREE.Vector3(-5.05, surfaceY(-5.05, 12.05) + 0.92, 12.05);
   const matchDirection = fuseStart.clone().sub(matchHeadStart).normalize();
   const matchQuaternion = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), matchDirection);
   function setMatchHeadPosition(headPosition) {
