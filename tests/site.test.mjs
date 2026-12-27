@@ -1,132 +1,90 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync, existsSync, statSync } from 'node:fs';
-import { resolve } from 'node:path';
+import { readFile } from 'node:fs/promises';
 
-const root = process.cwd();
-const html = readFileSync(resolve(root, 'index.html'), 'utf8');
-const scriptMatch = html.match(/<script(?:\s[^>]*)?>([\s\S]*?)<\/script>/i);
-assert.ok(scriptMatch, 'the standalone page must contain its browser script');
-const script = scriptMatch[1];
+const html = await readFile(new URL('../index.html', import.meta.url), 'utf8');
+const script = html.match(/<script>([\s\S]*?)<\/script>/)?.[1] ?? '';
+const dock = html.match(/<div class="control-dock"[^>]*>([\s\S]*?)<\/div>/)?.[1] ?? '';
 
-const asset = (name) => resolve(root, 'assets/images/realistic', name);
-
-test('the standalone browser script parses without a build step', () => {
+test('the standalone browser script parses without dependencies', () => {
+  assert.ok(script.length > 1000, 'the main animation script should be present');
   assert.doesNotThrow(() => new Function(script));
 });
 
-test('the three primary dock actions remain available', () => {
-  for (const label of ['MON VŒU', 'PLEIN ÉCRAN', 'PARTAGER']) {
-    assert.ok(html.includes(label), `missing primary action: ${label}`);
+test('the visible dock contains only the three requested actions', () => {
+  const ids = [...dock.matchAll(/id="([^"]+)"/g)].map((match) => match[1]);
+  assert.deepEqual(ids, ['wishButton', 'fullscreenButton', 'shareButton']);
+  assert.match(dock, />MON VŒU</);
+  assert.match(dock, />PLEIN ÉCRAN</);
+  assert.match(dock, />PARTAGER</);
+  assert.doesNotMatch(dock, /AUTO|LANCER UN FEU|FINALE|INTENSITÉ/);
+});
+
+test('the previously validated full-screen Cosmos interface is the default page', () => {
+  assert.match(html, /<body>\s*<canvas id="sky"/);
+  assert.doesNotMatch(html, /is-intro|ignitionHint|matchState|class="topbar"|class="app-bar"|class="navbar"/);
+  assert.match(html, /<section class="control-room" id="controlRoom"/);
+  assert.match(html, /<div class="control-dock" role="toolbar"/);
+  assert.match(html, /<div class="finale-countdown" id="finaleCountdown"/);
+  assert.match(html, /<div class="sound-control"/);
+  assert.match(html, /\.control-room\{position:fixed;z-index:6;inset:0;opacity:1;visibility:visible/);
+  assert.match(html, /\.finale-countdown\{[^}]*display:flex/);
+});
+
+test('the grand finale countdown is exactly fifteen seconds', () => {
+  assert.match(html, /id="finaleTimer">00:15<\/strong>/);
+  assert.match(script, /const finaleDuration\s*=\s*15_000/);
+  assert.match(script, /finaleCountdown'\)\.classList\.add\('hidden'\)/);
+});
+
+test('the grand finale launches exactly two distinct writing fireworks', () => {
+  assert.match(script, /const shells=\[/);
+  assert.match(script, /style:'chrysanthemum',power:1\.72/);
+  assert.match(script, /style:'brocade',power:1\.82/);
+  assert.match(script, /finalePairExploded>=2/);
+  assert.match(script, /rockets\.length=0;particles\.length=0;smoke\.length=0;shellFlares\.length=0;waterReflections\.length=0;messageSparks\.length=0;/);
+  assert.match(script, /origins:finaleExplosionOrigins/);
+  assert.doesNotMatch(script, /finalePhase==='volley'/);
+});
+
+test('finale lettering uses bold typography and evenly packed luminous sparks', () => {
+  assert.match(script, /paint\.font='900 '\+size\+'px "DejaVu Sans", "Arial Black"/);
+  assert.match(script, /paint\.strokeText\(line/);
+  assert.match(script, /for\(let sampleStep=\(w<600\?4:8\);sampleStep<=18;sampleStep\+=2\)/);
+  assert.match(script, /w<600\?4200:5600/);
+  assert.match(script, /spark\.radius=w<600\?rand\(\.95,1\.25\):rand\(lines\.length>1\?1\.45:1\.55,lines\.length>1\?1\.85:2\)/);
+  assert.match(script, /ctx\.arc\(this\.x,this\.y,this\.radius\*1\.8/);
+  assert.match(script, /hold:8800,maxSparks:w<600\?4200:5600,softTransition:true/);
+  assert.match(script, /'PAIX • AMOUR • PROSPÉRITÉ'/);
+  assert.match(script, /particle\.life=Math\.min\(particle\.life,850\)/);
+  assert.match(script, /puff\.life=Math\.min\(puff\.life,780\)/);
+});
+
+test('the fireworks use one fixed Cosmos palette and varied shells', () => {
+  assert.match(script, /const activePalette=\['#fff5ff','#e7a4ff','#bd79ff','#8b62ff','#64d9ff','#ff79d2','#ffffff'\]/);
+  for (const pattern of ['peony', 'chrysanthemum', 'palm', 'willow', 'brocade', 'ring', 'crossette', 'spider', 'strobe', 'pistil']) {
+    assert.ok(script.includes(pattern), `missing ${pattern} shell pattern`);
   }
 });
 
-test('the winter scene uses local photographs rather than vector grass patches', () => {
-  for (const name of [
-    'snowy-grass-field.webp',
-    'frosted-grass-foreground.webp',
-    'hand-match.webp',
-    'firework-tube-cutout.png',
-  ]) {
-    assert.ok(existsSync(asset(name)), `missing local visual asset: ${name}`);
-    assert.ok(statSync(asset(name)).size > 4_000, `unexpectedly small visual asset: ${name}`);
-  }
-  assert.match(script, /snowyGrassImage\.src=.*snowy-grass-field\.webp/);
-  assert.match(script, /frostedGrassImage\.src=.*frosted-grass-foreground\.webp/);
-  assert.match(script, /function rebuildFrostForeground\(/);
-  assert.match(script, /globalCompositeOperation='destination-in'/);
-  assert.match(script, /ctx\.drawImage\(frostForegroundLayer/);
+test('the finale messages celebrate the New Year and never mention Christmas', () => {
+  assert.match(script, /BONNE ANNÉE 2027/);
+  assert.match(script, /MEILLEURS VŒUX 2027/);
+  assert.match(script, /SANTÉ • BONHEUR • RÉUSSITE/);
+  assert.doesNotMatch(script, /NOËL|CHRISTMAS|JOYEUX NOËL/i);
 });
 
-test('snow falls continuously from the first scene frame', () => {
-  assert.match(script, /const groundTubes=\[\],snowflakes=\[\]/);
-  assert.match(script, /function drawSnowfall\(dt,now\)/);
-  assert.match(script, /flake\.y\+=flake\.speed\*step/);
-  assert.match(script, /flake\.x\+=\(flake\.drift/);
-  assert.match(script, /drawSnowfall\(dt,now\);/);
-});
-
-test('the photographed hand and lit match remain draggable', () => {
-  assert.match(script, /handMatchImage\.src=.*hand-match\.webp/);
-  assert.match(script, /ctx\.drawImage\(handMatchImage/);
-  assert.match(script, /globalCompositeOperation='screen'/);
-  assert.match(script, /pointerdown/);
-  assert.match(script, /pointermove/);
-  assert.match(script, /w<600\?w\*\.56:w\*\.76/);
-});
-
-test('four photographed cylindrical launch tubes are placed in the snow', () => {
-  assert.match(script, /fireworkTubeImage\.src=.*firework-tube-cutout\.png/);
-  assert.match(script, /\[\.13,\.36,\.64,\.87\]/);
-  assert.match(script, /ctx\.drawImage\(fireworkTubeImage/);
-  assert.match(script, /groundTubes/);
-});
-
-test('the shared fuse is textured and follows an irregular ground path', () => {
-  assert.match(script, /function drawFuseCurve\(/);
-  assert.match(script, /#304936/);
-  assert.match(script, /for\(let i=0;i<=25;i\+\+\)/);
-  assert.match(script, /drawFuseCurve\(junction/);
-  assert.match(script, /Math\.max\(junction\.y,end\.y\)/);
-});
-
-test('the four ground launches remain staggered and the camera rises smoothly', () => {
-  for (const delay of [720, 1280, 1840, 2400]) assert.ok(script.includes(String(delay)));
-  assert.match(script, /cameraProgress/);
-  assert.match(script, /requestAnimationFrame\(frame\)/);
-});
-
-test('the countdown starts in the sky and lasts exactly fifteen seconds', () => {
-  assert.match(script, /finaleDuration\s*=\s*15_000/);
-  assert.match(script, /introPhase==='sky'/);
-  assert.match(html, /finale-countdown/);
-});
-
-test('the finale keeps its two distinct photographic-style shell patterns', () => {
-  assert.match(script, /chrysanthemum/);
-  assert.match(script, /brocade/);
-  assert.match(script, /230/);
-});
-
-test('the finale keeps its cached rendering path', () => {
-  for (const token of ['letterSpriteCache', 'letterLayer', 'smokeSpriteCache', 'cityLayer']) {
-    assert.ok(script.includes(token), `missing cached rendering primitive: ${token}`);
-  }
-  assert.match(script, /messageSparks\.length=0/);
-});
-
-test('the four New Year messages and elevated final line are preserved', () => {
-  for (const message of [
-    'BONNE ANNÉE 2027',
-    'MEILLEURS VŒUX 2027',
-    'SANTÉ • BONHEUR • RÉUSSITE',
-    'PAIX • AMOUR • PROSPÉRITÉ',
-  ]) assert.ok(html.includes(message) || script.includes(message), `missing finale message: ${message}`);
-  assert.doesNotMatch(html, /Joyeux Noël|Merry Christmas/i);
-});
-
-test('the visual theme remains the Cosmos night palette', () => {
-  assert.match(html, /Cosmos/);
-  assert.match(script, /palette/);
-  assert.ok((script.match(/#[0-9a-f]{3,8}\b/gi) || []).length >= 8, 'the night palette should keep multiple explicit color values');
-});
-
-test('native sharing, clipboard and WhatsApp fallbacks remain available', () => {
+test('sharing supports native share, clipboard, copy fallback and WhatsApp', () => {
   assert.match(script, /navigator\.share/);
-  assert.match(script, /navigator\.clipboard/);
-  assert.match(script, /wa\.me/);
+  assert.match(script, /navigator\.clipboard\.writeText/);
+  assert.match(script, /document\.execCommand\('copy'\)/);
+  assert.match(script, /https:\/\/wa\.me\/\?text=/);
+  assert.match(script, /LIEN COPIÉ/);
 });
 
-test('the copy fallback remains selectable when clipboard APIs are unavailable', () => {
-  assert.match(script, /execCommand\(['"]copy['"]\)/);
-  assert.match(script, /select\(\)/);
-});
-
-
-test('the photographic assets have explicit author and license credits', () => {
-  const credits = readFileSync(resolve(root, 'IMAGE-CREDITS.md'), 'utf8');
-  assert.match(credits, /Pexels License/);
-  assert.match(credits, /Anna Shvets/);
-  assert.match(credits, /Victoria Piskareva/);
-  assert.match(credits, /firework-tube-cutout\.png/);
+test('sharing still gives a usable link when automatic copying is blocked', () => {
+  assert.match(script, /COPIE CE LIEN POUR LE PARTAGER/);
+  assert.match(script, /copyButton\.textContent='COPIER'/);
+  assert.match(script, /PARTAGER SUR WHATSAPP/);
+  assert.match(script, /field\.select\(\)/);
 });
