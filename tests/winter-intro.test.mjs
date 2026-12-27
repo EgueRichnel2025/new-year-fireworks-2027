@@ -132,7 +132,7 @@ test('the visible fuse revision bypasses stale cached garden assets and scripts'
   const revision = '20261227-fuse-centered-10';
   assert.ok(moduleSource.includes(`city-winter-garden.glb?v=${revision}`));
   assert.ok(previewModuleSource.includes(`city-winter-garden.glb?v=${revision}`));
-  assert.ok(html.includes('winter-intro.js?v=20261227-animated-loader-13'));
+  assert.ok(html.includes('winter-intro.js?v=20261227-progress-percentage-14'));
   assert.ok(previewHtml.includes(`city-garden-preview.js?v=${revision}`));
 });
 
@@ -195,15 +195,22 @@ test('the camera follows the first projectile before the 3D canvas hands off to 
   assert.match(inlineScript, /window\.startCosmosShow=\(\)=>/);
 });
 
-test('an animated loading status is visible immediately and disappears after the first garden frame', () => {
+test('the live loading percentage and progress bar reach 100 only after the garden renders', () => {
   assert.match(html, /<div id="winterLoading" role="status" aria-live="polite"/);
   assert.match(html, /Préparation du jardin d’hiver/);
-  assert.match(html, /Chargement de la scène 3D/);
+  assert.match(html, /Chargement du jardin 3D/);
+  assert.match(html, /id="winterLoadingPercent">0%/);
+  assert.match(html, /id="winterLoadingProgress" role="progressbar"/);
+  assert.match(html, /id="winterLoadingBar"/);
   assert.match(html, /winter-loading-spinner/);
   assert.match(html, /winter-loading-track/);
+  assert.match(html, /winter-loading-bar/);
   assert.match(html, /@keyframes winterLoaderSpin/);
-  assert.match(html, /@keyframes winterLoaderSweep/);
-  assert.match(moduleSource, /const loadingScreen = document\.getElementById\('winterLoading'\)/);
+  assert.doesNotMatch(html, /winterLoaderSweep/);
+  assert.match(moduleSource, /function updateLoadingProgress\(value, caption\)/);
+  assert.match(moduleSource, /event\.loaded \/ event\.total/);
+  assert.match(moduleSource, /loader\.load\(/);
+  assert.match(moduleSource, /updateLoadingProgress\(100, 'Jardin prêt !'\)/);
   assert.match(moduleSource, /loadingScreen\.classList\.add\('is-ready'\)/);
   assert.match(moduleSource, /if \(loadingScreen\) loadingScreen\.remove\(\)/);
 });
