@@ -959,6 +959,180 @@ for index, x in enumerate(rocket_xs, 1):
     bpy.ops.object.transform_apply(location=False, rotation=False, scale=True)
     projectile_count += 1
 
+
+# ---------- visible ground-laid braided fuses: one lead and four rocket branches ----------
+fuse_jacket = principled('Firework fuse | dark olive-brown braided casing', (0.105, 0.092, 0.055), 0.97)
+fuse_fiber_light = principled('Firework fuse | dry flax fibres', (0.29, 0.235, 0.135), 0.98)
+fuse_fiber_dark = principled('Firework fuse | charcoal fibres', (0.055, 0.052, 0.035), 1.0)
+
+def fuse_ground_point(x, depth, lift=0.035):
+    return Vector((x, -depth, terrain_height(x, depth) + lift))
+
+def catmull_rom_points(control_points, steps_per_span=22, follow_snow=True):
+    sampled = []
+    count = len(control_points)
+    for span in range(count - 1):
+        p0 = control_points[max(0, span - 1)]
+        p1 = control_points[span]
+        p2 = control_points[span + 1]
+        p3 = control_points[min(count - 1, span + 2)]
+        for step in range(steps_per_span):
+            t = step / steps_per_span
+            t2 = t * t
+            t3 = t2 * t
+            point = 0.5 * (
+                2 * p1
+                + (-p0 + p2) * t
+                + (2 * p0 - 5 * p1 + 4 * p2 - p3) * t2
+                + (-p0 + 3 * p1 - 3 * p2 + p3) * t3
+            )
+            # Keep the long cord runs resting just above the uneven snow.
+            # Only the final short segment climbs from the snow into the rocket tail.
+            if follow_snow and span < count - 2:
+                point.z = terrain_height(point.x, -point.y) + 0.035
+            sampled.append(point)
+    sampled.append(control_points[-1].copy())
+    return sampled
+
+def fuse_tube_mesh(name, points, radius, material, sides=8):
+    vertices = []
+    faces = []
+    for index, point in enumerate(points):
+        if index == 0:
+            tangent = (points[1] - point).normalized()
+        elif index == len(points) - 1:
+            tangent = (point - points[index - 1]).normalized()
+        else:
+            tangent = (points[index + 1] - points[index - 1]).normalized()
+        side = tangent.cross(Vector((0, 0, 1)))
+        if side.length_squared < 0.0001:
+            side = tangent.cross(Vector((1, 0, 0)))
+        side.normalize()
+        up = side.cross(tangent).normalized()
+        for ring in range(sides):
+            angle = math.tau * ring / sides
+            radial = side * math.cos(angle) + up * math.sin(angle)
+            vertices.append(point + radial * radius)
+    for index in range(len(points) - 1):
+        current = index * sides
+        following = (index + 1) * sides
+        for ring in range(sides):
+            nxt = (ring + 1) % sides
+            # Winding is outward-facing along the curve.
+            faces.append((
+                current + ring,
+                following + ring,
+                following + nxt,
+                current + nxt,
+            ))
+    mesh = bpy.data.meshes.new(name + "Mesh")
+    mesh.from_pydata(vertices, [], faces)
+    mesh.materials.append(material)
+    mesh.update()
+    obj = bpy.data.objects.new(name, mesh)
+    bpy.context.collection.objects.link(obj)
+    for polygon in mesh.polygons:
+        polygon.use_smooth = True
+    return obj
+
+def add_static_braided_fuse(control_points, label, rises_to_rocket=False):
+    path = catmull_rom_points(
+        control_points,
+        steps_per_span=26,
+        follow_snow=True
+    )
+    pieces = [fuse_tube_mesh(label + "_Core", path, 0.022, fuse_jacket, 9)]
+
+    # Two narrow helical fibres follow the cord and make its braided texture readable.
+    travelled = 0.0
+    previous = path[0]
+    for strand in range(2):
+        strand_points = []
+        travelled = 0.0
+        for index, point in enumerate(path):
+            if index:
+                travelled += (point - previous).length
+            previous = point
+            if index == 0:
+                tangent = (path[1] - point).normalized()
+            elif index == len(path) - 1:
+                tangent = (point - path[index - 1]).normalized()
+            else:
+                tangent = (path[index + 1] - path[index - 1]).normalized()
+            side = tangent.cross(Vector((0, 0, 1)))
+            if side.length_squared < 0.0001:
+                side = tangent.cross(Vector((1, 0, 0)))
+            side.normalize()
+            up = side.cross(tangent).normalized()
+            angle = travelled * math.tau / 0.16 + strand * math.pi
+            offset = side * math.cos(angle) + up * math.sin(angle)
+            strand_points.append(point + offset * 0.015)
+        pieces.append(fuse_tube_mesh(
+            label + ("_FlaxBraid" if strand == 0 else "_DarkBraid"),
+            strand_points,
+            0.0048,
+            fuse_fiber_light if strand == 0 else fuse_fiber_dark,
+            5
+        ))
+    return pieces
+
+# The accessible free end leads into the central junction.
+fuse_start = fuse_ground_point(-2.58, 2.12)
+fuse_junction = fuse_ground_point(0.0, 3.48)
+main_fuse_controls = [
+    fuse_start,
+    fuse_ground_point(-2.00, 2.62),
+    fuse_ground_point(-1.12, 3.12),
+    fuse_junction,
+]
+static_fuse_parts = add_static_braided_fuse(
+    main_fuse_controls, 'Shared_Main_Ignition_Fuse'
+)
+
+# Each rocket has its own short tail; all four tails meet the same shared lead.
+for index, x in enumerate(rocket_xs, 1):
+    side = -1 if x < 0 else 1
+    tail_x = x + side * 0.11
+    contact_x = x + side * 0.095
+    branch_controls = [
+        fuse_junction,
+        fuse_ground_point(x * 0.18, 4.28),
+        fuse_ground_point(x * 0.64, 5.28),
+        fuse_ground_point(x * 0.88, 8.45),
+        fuse_ground_point(tail_x, rocket_depth - 0.24),
+        Vector((
+            contact_x,
+            -rocket_depth,
+            terrain_height(contact_x, rocket_depth) + 0.82
+        )),
+    ]
+    static_fuse_parts.extend(add_static_braided_fuse(
+        branch_controls,
+        f'Rocket_{index:02d}_Individual_Fuse'
+    ))
+
+# A small wrapped knot makes the four-way physical junction explicit.
+bpy.ops.mesh.primitive_uv_sphere_add(
+    segments=16, ring_count=8,
+    radius=0.047,
+    location=fuse_junction
+)
+fuse_knot = bpy.context.object
+fuse_knot.name = 'Shared_Fuse_Four_Way_Knot'
+fuse_knot.data.materials.append(fuse_jacket)
+for polygon in fuse_knot.data.polygons:
+    polygon.use_smooth = True
+static_fuse_parts.append(fuse_knot)
+
+# Keep the complete ground-fuse network as one named GLB object for the preview.
+bpy.ops.object.select_all(action='DESELECT')
+for obj in static_fuse_parts:
+    obj.select_set(True)
+bpy.context.view_layer.objects.active = static_fuse_parts[0]
+bpy.ops.object.join()
+static_fuse_parts[0].name = 'Park_Firework_Fuses'
+static_fuse_parts[0]['role'] = 'one_shared_ignition_lead_with_four_grounded_rocket_branches'
+
 # Park furniture and its iron details remain a single efficient static draw group.
 join_group(metal_props, 'Park_Furniture_and_Rocket_Details')
 
