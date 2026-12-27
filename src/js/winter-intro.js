@@ -688,6 +688,9 @@ export async function startWinterIntro({ onComplete = () => {}, preview = false 
   const clock = new THREE.Clock();
   const scratchVector = new THREE.Vector3();
   const cameraTarget = new THREE.Vector3();
+  const rocketFormationBounds = new THREE.Box3();
+  const rocketFormationCenter = new THREE.Vector3();
+  const rocketFormationSize = new THREE.Vector3();
   let lastSparkTime = 0;
   let lastSmokeTime = 0;
   let timelineSeconds = 0;
@@ -700,7 +703,7 @@ export async function startWinterIntro({ onComplete = () => {}, preview = false 
   const MAIN_DELAY = 0.18;
   const MAIN_DURATION = 3.35;
   const BRANCH_DURATION = 0.92;
-  const ROCKET_LAUNCH_INTERVAL = 0.34;
+  const ROCKET_LAUNCH_INTERVAL = 0;
   const FOLLOW_DURATION = 3.15;
   const FADE_DURATION = 1.55;
 
@@ -708,6 +711,7 @@ export async function startWinterIntro({ onComplete = () => {}, preview = false 
     const rocket = rockets[index];
     if (!rocket || rocket.userData.launch) return;
     rocket.userData.launch = { start: seconds, duration: 2.55 + index * 0.12, startPosition: rocket.position.clone() };
+    canvas.dataset.rocketLaunchTimes = rockets.map((candidate) => candidate?.userData.launch?.start ?? '').join(',');
     rocket.userData.lastTrailTime = seconds;
     rocketLaunchCount += 1;
     canvas.dataset.rocketsLaunched = String(rocketLaunchCount);
@@ -891,22 +895,41 @@ export async function startWinterIntro({ onComplete = () => {}, preview = false 
       cameraBlend = gentle;
       return;
     }
+
+    // Frame the complete four-rocket formation, never just the red leader.
+    // Keep enough distance for the outer rockets and preserve the city skyline
+    // behind them while the camera rises with their shared trajectory.
+    rocketFormationBounds.makeEmpty();
+    let framedRocketCount = 0;
+    for (const rocket of rockets) {
+      if (!rocket?.userData.launch) continue;
+      rocket.getWorldPosition(scratchVector);
+      rocketFormationBounds.expandByPoint(scratchVector);
+      framedRocketCount += 1;
+    }
+    if (!framedRocketCount) return;
+
     const followSeconds = Math.max(0, seconds - firstLaunchAt);
-    const leader = rockets[0];
-    if (!leader) return;
     const followProgress = clamp01(followSeconds / FOLLOW_DURATION);
-    const firstRocketPos = leader.getWorldPosition(new THREE.Vector3());
+    rocketFormationBounds.getCenter(rocketFormationCenter);
+    rocketFormationBounds.getSize(rocketFormationSize);
+    const verticalHalfFov = THREE.MathUtils.degToRad(camera.fov * 0.5);
+    const horizontalHalfFov = Math.atan(Math.tan(verticalHalfFov) * camera.aspect);
+    const distanceForWidth = (rocketFormationSize.x + 5.5) / (2 * Math.tan(horizontalHalfFov)) * 1.08;
+    const distanceForHeight = (rocketFormationSize.y + 7.5) / (2 * Math.tan(verticalHalfFov)) * 1.08;
+    const cameraDistance = Math.max(21.5, distanceForWidth, distanceForHeight);
+
     canvas.dataset.stage = 'camera-follow';
+    canvas.dataset.rocketCameraCount = String(framedRocketCount);
     const desiredCamera = new THREE.Vector3(
-      firstRocketPos.x - 0.15,
-      firstRocketPos.y + 2.65,
-      firstRocketPos.z + 8.1 - followProgress * 1.6
+      rocketFormationCenter.x,
+      rocketFormationCenter.y + 4.7,
+      rocketFormationCenter.z + cameraDistance
     );
-    camera.position.lerp(desiredCamera, 1 - Math.exp(-deltaForCamera * 1.25));
-    cameraTarget.copy(firstRocketPos).add(new THREE.Vector3(0, 0.85, -2.15));
+    camera.position.lerp(desiredCamera, 1 - Math.exp(-deltaForCamera * 1.35));
+    cameraTarget.copy(rocketFormationCenter).add(new THREE.Vector3(0, -1.1, -2.2));
     camera.lookAt(cameraTarget);
-    camera.fov = 49 - followProgress * 5.5;
-    camera.updateProjectionMatrix();
+    // Do not zoom in: all four projectiles must stay inside the frame.
     cameraBlend = followProgress;
   }
 
@@ -979,7 +1002,7 @@ export async function startWinterIntro({ onComplete = () => {}, preview = false 
     updateRockets(seconds, delta);
     updateCamera(seconds);
 
-    // The camera has followed the first launch, while the other three launches clear the garden.
+    // The wide camera follows the center of the four-rocket formation above the city.
     if (!preview && finalLaunchAt !== null && seconds - finalLaunchAt >= FOLLOW_DURATION) {
       if (fadeStart === null) { fadeStart = performance.now(); canvas.dataset.stage = 'city-handoff'; }
       const fade = clamp01((performance.now() - fadeStart) / (FADE_DURATION * 1000));
