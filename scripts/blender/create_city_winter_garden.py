@@ -59,16 +59,17 @@ grass_mats = [
 bark = principled('Conifer | dark bark', (0.075, 0.064, 0.053), 0.96)
 needles = principled('Conifer | deep blue spruce', (0.025, 0.135, 0.073), 0.92)
 needle_snow = principled('Conifer | snow on branches', (0.74, 0.84, 0.91), 0.88)
-cardboard = [
-    principled('Mortar tube | charcoal composite', (0.055, 0.072, 0.078), 0.72),
-    principled('Mortar tube | olive paper wrap', (0.12, 0.16, 0.12), 0.84),
-    principled('Mortar tube | graphite wrap', (0.085, 0.10, 0.12), 0.78),
-    principled('Mortar tube | warm paper wrap', (0.22, 0.16, 0.10), 0.88),
+rocket_wraps = [
+    principled('Rocket wrap | festive oxblood red', (0.39, 0.035, 0.045), 0.56, 0.08),
+    principled('Rocket wrap | midnight cobalt blue', (0.025, 0.105, 0.30), 0.52, 0.10),
+    principled('Rocket wrap | deep emerald green', (0.025, 0.22, 0.105), 0.58, 0.06),
+    principled('Rocket wrap | royal violet', (0.19, 0.045, 0.27), 0.54, 0.08),
 ]
-metal = principled('Mortar fittings | dark brushed steel', (0.13, 0.17, 0.20), 0.38, 0.78)
-projectile_mat = principled('Firework shell | lacquered casing', (0.24, 0.085, 0.055), 0.42, 0.16)
-projectile_cap = principled('Firework shell | brass-toned nose', (0.56, 0.31, 0.12), 0.34, 0.62)
-projectile_fin = principled('Firework shell | graphite fins', (0.10, 0.13, 0.15), 0.55, 0.35)
+rocket_foil = principled('Rocket details | warm stamped gold foil', (0.72, 0.39, 0.10), 0.32, 0.68)
+rocket_label = principled('Rocket details | dark printed label panel', (0.025, 0.035, 0.052), 0.72, 0.12)
+rocket_stick = principled('Rocket stabilizer | natural birch wood', (0.36, 0.205, 0.105), 0.91)
+rocket_fin = principled('Rocket stabilizer | charcoal paper fins', (0.055, 0.065, 0.073), 0.76)
+metal = principled('Park ironwork | dark brushed steel', (0.13, 0.17, 0.20), 0.48, 0.68)
 
 # ---------- terrain ----------
 def terrain_height(x, z):
@@ -706,7 +707,7 @@ for yy in (.43,.93):
 create_joined_mesh('Park_Riverside_Iron_Railing',rail_vertices,rail_faces,railing)
 
 # Consolidate repeated furniture objects by material.
-metal_props = [join_group(metal_props,'Park_Furniture_and_Mortar_Static_Hardware')]
+metal_props = [join_group(metal_props,'Park_Furniture_and_Rocket_Details')]
 join_group(wood_props,'Park_Bench_Weathered_Oak')
 join_group(snow_props,'Park_Bench_Snow_Caps')
 
@@ -802,11 +803,12 @@ for index, (x, depth, scale) in enumerate(oak_sites, 1):
     oak_instances.append(obj)
 join_group(oak_instances, 'Park_Snowy_Oaks_Cluster')
 
-# ---------- four launch tubes and individually animated firework projectiles ----------
-# The launch coordinates match the existing match/fuse choreography in winter-intro.js.
-tube_xs = [-3.15, -1.05, 1.05, 3.15]
-tube_depth = -4.55
-native_tube_y = -tube_depth
+# ---------- four grounded stick rockets, each linked to the shared ignition line ----------
+# These are long-stick display rockets, not mortar shells or launch tubes.
+rocket_xs = [-5.8, -3.7, 3.7, 5.8]
+rocket_depth = 10.8
+native_rocket_y = -rocket_depth
+projectile_count = 0
 
 def make_vertical_cylinder(name, radius, depth, location, material, vertices=32, radius_top=None):
     if radius_top is None:
@@ -820,101 +822,145 @@ def make_vertical_cylinder(name, radius, depth, location, material, vertices=32,
     obj.data.materials.append(material)
     return obj
 
-rack_vertices, rack_faces = [], []
-projectile_count = 0
-for index, x in enumerate(tube_xs, 1):
-    base_z = terrain_height(x, tube_depth)
-    wrap = cardboard[(index - 1) % len(cardboard)]
-    tube = make_vertical_cylinder(
-        f'MortarTube_{index:02d}', .205, 1.28,
-        (x, native_tube_y, base_z + .64), wrap, 40, .205
-    )
-    tube['role'] = 'firework_mortar_tube'
-    tube['index'] = index
-    metal_props.append(tube)
-    bevel = tube.modifiers.new('Soft manufactured tube rim', 'BEVEL')
-    bevel.width = .014
-    bevel.segments = 2
-    bpy.context.view_layer.objects.active = tube
-    bpy.ops.object.modifier_apply(modifier=bevel.name)
-    tube.modifiers.new('Tube weighted normals', 'WEIGHTED_NORMAL')
+for index, x in enumerate(rocket_xs, 1):
+    ground_z = terrain_height(x, rocket_depth)
+    body_center_z = ground_z + 1.31
+    wrap = rocket_wraps[(index - 1) % len(rocket_wraps)]
 
-    bore = make_vertical_cylinder(
-        f'TubeBore_{index:02d}', .155, .012,
-        (x, native_tube_y, base_z + 1.282), cardboard[0], 40, .155
+    # Tall tapered paper casing with a distinct pointed nose.
+    shell = make_vertical_cylinder(
+        f'RocketProjectile_{index:02d}', .128, .94,
+        (x, native_rocket_y, body_center_z), wrap, 48, .116
     )
-    metal_props.append(bore)
-    for band_index, z_offset in enumerate((.19, 1.02), 1):
+    shell['role'] = 'grounded_stick_firework_rocket'
+    shell['rocketIndex'] = index
+    parts = [shell]
+    for poly in shell.data.polygons:
+        poly.use_smooth = True
+
+    nose = make_vertical_cylinder(
+        f'RocketNose_{index:02d}', .116, .34,
+        (x, native_rocket_y, ground_z + 1.95), wrap, 40, .004
+    )
+    for poly in nose.data.polygons:
+        poly.use_smooth = True
+    parts.append(nose)
+
+    # Tail nozzle, foil collars and narrow manufactured paper bands.
+    parts.append(make_vertical_cylinder(
+        f'RocketTailNozzle_{index:02d}', .105, .12,
+        (x, native_rocket_y, ground_z + .84), rocket_label, 32, .098
+    ))
+    for band_index, band_z in enumerate((ground_z + .91, ground_z + 1.70), 1):
         bpy.ops.mesh.primitive_torus_add(
-            major_radius=.207, minor_radius=.023, major_segments=32,
-            minor_segments=7, location=(x, native_tube_y, base_z + z_offset)
+            major_radius=.122 if band_index == 1 else .113,
+            minor_radius=.012, major_segments=40, minor_segments=8,
+            location=(x, native_rocket_y, band_z)
         )
         band = bpy.context.object
-        band.name = f'TubeBand_{index:02d}_{band_index}'
-        band.data.materials.append(metal)
-        metal_props.append(band)
-    for side in (-1, 1):
-        foot = make_vertical_cylinder(
-            f'TubeFoot_{index:02d}_{side:+d}', .045, .22,
-            (x + side * .19, native_tube_y, base_z + .10), metal, 12, .035
-        )
-        metal_props.append(foot)
+        band.name = f'RocketFoilBand_{index:02d}_{band_index}'
+        band.data.materials.append(rocket_foil)
+        parts.append(band)
 
-    # One export node per projectile keeps its pivot at the shell centre for the animation.
-    rocket_z = base_z + 1.45
-    shell = make_vertical_cylinder(
-        f'RocketProjectile_{index:02d}', .112, .78,
-        (x, native_tube_y, rocket_z), projectile_mat, 32, .105
+    # A dark printed front label with raised gold year lettering and a starburst.
+    bpy.ops.mesh.primitive_cube_add(
+        size=1, location=(x, native_rocket_y - .133, body_center_z - .015)
     )
-    shell['role'] = 'animated_firework_projectile'
-    shell['tubeIndex'] = index
-    projectile_parts = [shell]
-    projectile_parts.append(make_vertical_cylinder(
-        f'RocketNose_{index:02d}', .108, .23,
-        (x, native_tube_y, rocket_z + .45), projectile_cap, 24, .006
-    ))
-    projectile_parts.append(make_vertical_cylinder(
-        f'RocketNozzle_{index:02d}', .10, .13,
-        (x, native_tube_y, rocket_z - .42), metal, 24, .075
-    ))
+    plaque = bpy.context.object
+    plaque.name = f'RocketLabelPanel_{index:02d}'
+    plaque.dimensions = (.214, .009, .36)
+    bpy.ops.object.transform_apply(location=False, rotation=False, scale=True)
+    plaque.data.materials.append(rocket_label)
+    plaque_bevel = plaque.modifiers.new('Rounded printed paper label edges', 'BEVEL')
+    plaque_bevel.width = .009
+    plaque_bevel.segments = 3
+    bpy.context.view_layer.objects.active = plaque
+    bpy.ops.object.modifier_apply(modifier=plaque_bevel.name)
+    parts.append(plaque)
+
+    bpy.ops.object.text_add(
+        location=(x, native_rocket_y - .141, body_center_z - .115),
+        rotation=(math.pi / 2, 0, 0)
+    )
+    year = bpy.context.object
+    year.name = f'RocketYearMark_{index:02d}'
+    year.data.body = '2027'
+    year.data.size = .066
+    year.data.align_x = 'CENTER'
+    year.data.align_y = 'CENTER'
+    year.data.extrude = .0018
+    year.data.bevel_depth = .0008
+    year.data.materials.append(rocket_foil)
+    bpy.ops.object.convert(target='MESH')
+    parts.append(bpy.context.object)
+
+    star_vertices = []
+    for point_index in range(10):
+        angle = math.pi / 2 + point_index * math.pi / 5
+        radius = .052 if point_index % 2 == 0 else .023
+        star_vertices.append((
+            x + math.cos(angle) * radius,
+            native_rocket_y - .143,
+            body_center_z + .105 + math.sin(angle) * radius
+        ))
+    star_mesh = bpy.data.meshes.new(f'RocketStarburstMesh_{index:02d}')
+    star_mesh.from_pydata(star_vertices, [], [tuple(range(10))])
+    star_mesh.materials.append(rocket_foil)
+    star_mesh.update()
+    star = bpy.data.objects.new(f'RocketStarburst_{index:02d}', star_mesh)
+    bpy.context.collection.objects.link(star)
+    parts.append(star)
+
+    # Three restrained paper stabilizer fins around the tail.
     for fin_index in range(3):
-        angle = fin_index * math.tau / 3
+        angle = fin_index * math.tau / 3 + math.pi / 6
         bpy.ops.mesh.primitive_cube_add(
             size=1,
-            location=(x + math.cos(angle) * .105,
-                      native_tube_y + math.sin(angle) * .105,
-                      rocket_z - .25)
+            location=(
+                x + math.cos(angle) * .135,
+                native_rocket_y + math.sin(angle) * .135,
+                ground_z + 1.015
+            )
         )
         fin = bpy.context.object
-        fin.name = f'RocketFin_{index:02d}_{fin_index}'
-        fin.dimensions = (.026, .16, .25)
+        fin.name = f'RocketTailFin_{index:02d}_{fin_index:02d}'
+        fin.dimensions = (.026, .105, .23)
         fin.rotation_euler[2] = angle
-        fin.data.materials.append(projectile_fin)
         bpy.ops.object.transform_apply(location=False, rotation=False, scale=True)
-        projectile_parts.append(fin)
+        fin.data.materials.append(rocket_fin)
+        parts.append(fin)
 
+    # Long birch stabilizer stick continues below the casing and is visibly planted.
+    stick = make_vertical_cylinder(
+        f'RocketWoodenStick_{index:02d}', .011, 2.16,
+        (x, native_rocket_y, ground_z - .24), rocket_stick, 16, .020
+    )
+    for poly in stick.data.polygons:
+        poly.use_smooth = True
+    parts.append(stick)
+
+    # Small collar binds the wooden stick to the lower edge of the paper casing.
+    parts.append(make_vertical_cylinder(
+        f'RocketStickCollar_{index:02d}', .029, .075,
+        (x, native_rocket_y, ground_z + .77), rocket_foil, 24, .029
+    ))
+
+    # Keep the animation pivot at the casing centre; all visual parts move together.
     bpy.ops.object.select_all(action='DESELECT')
-    for part in projectile_parts:
+    for part in parts:
         part.select_set(True)
     bpy.context.view_layer.objects.active = shell
     bpy.ops.object.join()
     shell.name = f'RocketProjectile_{index:02d}'
-    shell['role'] = 'animated_firework_projectile'
-    shell['tubeIndex'] = index
+    shell['role'] = 'grounded_stick_firework_rocket'
+    shell['rocketIndex'] = index
+    shell.scale = (1.12, 1.12, 1.12)
+    bpy.context.view_layer.objects.active = shell
+    bpy.ops.object.transform_apply(location=False, rotation=False, scale=True)
     projectile_count += 1
 
-# Two iron rails visibly support the four tubes, but stay low against the snow.
-for depth_offset in (-.29, .29):
-    append_tapered_segment(
-        rack_vertices, rack_faces,
-        (-3.55, native_tube_y + depth_offset, terrain_height(0, tube_depth) + .16),
-        (3.55, native_tube_y + depth_offset, terrain_height(0, tube_depth) + .16),
-        .045, .045, 8
-    )
-rack = create_joined_mesh('MortarRack_Rails', rack_vertices, rack_faces, metal)
-metal_props.append(rack)
-# The furniture batch was created earlier; include the newly authored static tubes and rack too.
-join_group(metal_props, 'Park_Furniture_and_Mortar_Static_Hardware')
+# Park furniture and its iron details remain a single efficient static draw group.
+join_group(metal_props, 'Park_Furniture_and_Rocket_Details')
 
 # The authored review camera needs an explicit native Blender transform after the axis conversion.
 # Keep it outside the park and looking down the promenade; this camera is for repeatable QA renders.
@@ -929,6 +975,6 @@ bpy.ops.wm.save_as_mainfile(filepath=str(blend_path))
 glb_path=OUT/'city-winter-garden.glb'
 bpy.ops.export_scene.gltf(filepath=str(glb_path),export_format='GLB',export_apply=True,export_texcoords=True,export_normals=True,export_materials='EXPORT',export_cameras=False,export_lights=False,export_yup=True,export_draco_mesh_compression_enable=True,export_draco_mesh_compression_level=7,export_draco_position_quantization=14,export_draco_normal_quantization=10,export_draco_texcoord_quantization=12)
 print('Exported:',glb_path,glb_path.stat().st_size,'bytes')
-print('Objects:',len(bpy.data.objects),'Grass blades:',blade_count,'Park benches: 4, lamps: 6, snowy oak instances: 8 (one joined mesh, 0.48 LOD), launch tubes: 4, projectiles:',projectile_count)
+print('Objects:',len(bpy.data.objects),'Grass blades:',blade_count,'Park benches: 4, lamps: 6, snowy oak instances: 8 (one joined mesh, 0.48 LOD), grounded stick rockets: 4, projectiles:',projectile_count)
 # The live Three.js preview is the visual QA surface; do not run an expensive background render here.
 print('Blender source and GLB export completed; use winter-garden-preview.html for the real-time render.')
