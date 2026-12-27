@@ -132,7 +132,7 @@ test('the visible fuse revision bypasses stale cached garden assets and scripts'
   const revision = '20261227-fuse-centered-10';
   assert.ok(moduleSource.includes(`city-winter-garden.glb?v=${revision}`));
   assert.ok(previewModuleSource.includes(`city-winter-garden.glb?v=${revision}`));
-  assert.ok(html.includes('winter-intro.js?v=20261227-four-branch-embers-visible-17'));
+  assert.ok(html.includes('winter-intro.js?v=20261227-four-rocket-group-camera-19'));
   assert.ok(previewHtml.includes(`city-garden-preview.js?v=${revision}`));
 });
 
@@ -169,7 +169,7 @@ test('one shared ground fuse feeds four rocket branches and launches the rockets
   assert.ok(moduleSource.includes('MAIN_DELAY = 0.18'));
   assert.ok(moduleSource.includes('MAIN_DURATION = 3.35'));
   assert.ok(moduleSource.includes('BRANCH_DURATION = 0.92'));
-  assert.ok(moduleSource.includes('ROCKET_LAUNCH_INTERVAL = 0.34'));
+  assert.ok(moduleSource.includes('ROCKET_LAUNCH_INTERVAL = 0'));
   assert.match(moduleSource, /const branchStart = mainStart \+ MAIN_DURATION;/);
   assert.match(moduleSource, /const progress = clamp01\(\(seconds - branchStart\) \/ BRANCH_DURATION\)/);
   assert.ok(moduleSource.includes('branchCords[index].setProgress(progress)'));
@@ -199,9 +199,18 @@ test('snowfall, braided fuses, sparks and smoke are animated in WebGL', () => {
   ]) assert.ok(moduleSource.includes(token), `missing 3D animation feature: ${token}`);
 });
 
-test('the camera follows the first projectile before the 3D canvas hands off to Cosmos', () => {
+test('the four rockets launch together and the camera tracks the complete formation above the city', () => {
   assert.match(moduleSource, /function updateCamera/);
-  assert.match(moduleSource, /firstRocketPos/);
+  assert.ok(moduleSource.includes('ROCKET_LAUNCH_INTERVAL = 0'));
+  assert.ok(moduleSource.includes("canvas.dataset.rocketLaunchTimes = rockets.map((candidate) => candidate?.userData.launch?.start ?? '').join(',')"));
+  assert.match(moduleSource, /rocketFormationBounds\.expandByPoint\(scratchVector\)/);
+  assert.match(moduleSource, /rocketFormationBounds\.getCenter\(rocketFormationCenter\)/);
+  assert.match(moduleSource, /rocketFormationBounds\.getSize\(rocketFormationSize\)/);
+  assert.match(moduleSource, /canvas\.dataset\.rocketCameraCount = String\(framedRocketCount\)/);
+  assert.match(moduleSource, /for \(const rocket of rockets\)/);
+  assert.doesNotMatch(moduleSource, /firstRocketPos/);
+  assert.match(moduleSource, /camera.position.lerp\(desiredCamera, 1 - Math.exp\(-deltaForCamera \* 1\.35\)\)/);
+  assert.doesNotMatch(moduleSource, /const leader = rockets\[0\]/);
   assert.match(moduleSource, /FOLLOW_DURATION = 3\.15/);
   assert.match(moduleSource, /FADE_DURATION = 1\.55/);
   assert.match(moduleSource, /onComplete\(\)/);
