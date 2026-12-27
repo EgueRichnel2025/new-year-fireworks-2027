@@ -247,6 +247,12 @@ const palettes=[
  ['#fff3d3','#ffe27a','#f8a63e','#fff8df'],
  ['#f4eaff','#d2a0ff','#8e7bff','#f1e7ff']
 ];
+const themePresets={
+ gold:{palette:palettes[4],accent:'#f4c879',accentAlt:'#dca75b'},
+ aurora:{palette:palettes[1],accent:'#a9e9d5',accentAlt:'#65bcd8'},
+ cosmic:{palette:palettes[5],accent:'#dda5ff',accentAlt:'#927cff'}
+};
+let activePalette=themePresets.gold.palette,intensity=.75,autoShow=true,finaleUntil=0,finaleNext=0,resumeAutoAfterFinale=true;
 function makeCity(){
  buildings.length=0;
  let x=-12;
@@ -565,7 +571,7 @@ function burst(x,y,colors,power=1,style='peony'){
 }
 
 class Rocket{
- constructor(x,targetY,power=1,colors=pick(palettes)){
+ constructor(x,targetY,power=1,colors=activePalette){
   this.x=x;this.y=h+14;this.targetY=targetY;this.power=power;this.colors=colors;
   this.vx=rand(-.34,.34);this.vy=rand(-9.9,-8.5)*power;this.trail=[];this.dead=false;this.frame=0;this.burn=rand(13,19);
  }
@@ -603,15 +609,107 @@ class Rocket{
   ctx.globalAlpha=1;
  }
 }
-function launch(x=rand(w*.12,w*.88),y=rand(h*.12,h*.47),power=1){rockets.push(new Rocket(x,y,power))}
+function launch(x=rand(w*.12,w*.88),y=rand(h*.12,h*.47),power=1){rockets.push(new Rocket(x,y,power*intensity,activePalette))}
 function triggerUserFire(x,y){
  const count=w<600?2:3;
  for(let i=0;i<count;i++)setTimeout(()=>launch(x+rand(-65,65),Math.max(55,y+rand(-115,25)),rand(1,1.35)),i*85);
- if(particles.length<700)burst(x,y,pick(palettes),.72,'ring');
+ if(particles.length<700)burst(x,y,activePalette,.82*intensity,'ring');
 }
 soundButton.addEventListener('click',()=>setSoundEnabled(!soundEnabled));
-addEventListener('pointerdown',e=>triggerUserFire(e.clientX,e.clientY),{passive:true});
-addEventListener('keydown',e=>{if(e.code==='Space'){e.preventDefault();triggerUserFire(rand(w*.25,w*.75),rand(h*.2,h*.6))}});
+
+const byId=id=>document.getElementById(id);
+const wishModal=byId('wishModal'),wishResult=byId('wishResult'),toast=byId('toast');
+let toastTimer=0,wishTimer=0;
+function showToast(message){
+ toast.textContent=message;toast.classList.add('visible');
+ clearTimeout(toastTimer);toastTimer=setTimeout(()=>toast.classList.remove('visible'),2600);
+}
+function updateCountdown(){
+ const now=Date.now(),target=new Date(2027,0,1,0,0,0).getTime();
+ let remaining=Math.max(0,target-now);
+ const values={days:Math.floor(remaining/86400000),hours:Math.floor(remaining%86400000/3600000),minutes:Math.floor(remaining%3600000/60000),seconds:Math.floor(remaining%60000/1000)};
+ Object.entries(values).forEach(([key,value])=>{const node=byId(key);if(node)node.textContent=String(value).padStart(2,'0')});
+ if(remaining===0){byId('countdown').innerHTML='<div style="grid-column:1/-1;padding:18px 8px;color:#f4d18f;font:400 30px/1.1 Georgia,serif">2027 EST LÀ ✨</div>';document.querySelector('.card-title').textContent='Le nouveau chapitre commence.'}
+}
+updateCountdown();setInterval(updateCountdown,1000);
+
+function enterExperience(){
+ document.body.classList.add('is-live');
+ if(!soundEnabled)setSoundEnabled(true);
+ autoShow=true;byId('autoToggle').setAttribute('aria-pressed','true');nextAuto=performance.now()+100;
+ launch(w*.28,h*.39,1.1);setTimeout(()=>launch(w*.68,h*.32,1.05),280);setTimeout(()=>launch(w*.49,h*.23,1.24),620);
+ showToast('Bienvenue dans Éclat 2027');
+}
+byId('enterShow').addEventListener('click',enterExperience);
+
+function setTheme(name){
+ const theme=themePresets[name];if(!theme)return;
+ activePalette=theme.palette;
+ document.documentElement.style.setProperty('--gold',theme.accent);
+ document.documentElement.style.setProperty('--cream','#fff3dd');
+ document.documentElement.style.setProperty('--theme-alt',theme.accentAlt);
+ document.querySelectorAll('[data-theme]').forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.theme===name)));
+ showToast(name==='gold'?'Ambiance Or impérial':name==='aurora'?'Ambiance Aurora':'Ambiance Cosmos');
+}
+document.querySelectorAll('[data-theme]').forEach(button=>button.addEventListener('click',()=>setTheme(button.dataset.theme)));
+byId('intensity').addEventListener('input',event=>{
+ intensity=Number(event.target.value)/100;byId('intensityValue').textContent=event.target.value+'%';
+});
+byId('autoToggle').addEventListener('click',()=>{
+ autoShow=!autoShow;byId('autoToggle').setAttribute('aria-pressed',String(autoShow));
+ if(autoShow)nextAuto=performance.now()+150;
+ showToast(autoShow?'Spectacle automatique activé':'Mode manuel — à toi de jouer');
+});
+byId('launchButton').addEventListener('click',()=>{
+ const x=rand(w*.22,w*.78),y=rand(h*.16,h*.47);
+ launch(x,y,rand(1.08,1.34));
+ if(Math.random()<.48)setTimeout(()=>launch(x+rand(-100,100),y+rand(-35,35),rand(.8,1.08)),240);
+});
+function startFinale(){
+ const now=performance.now();
+ resumeAutoAfterFinale=autoShow;autoShow=false;byId('autoToggle').setAttribute('aria-pressed','false');
+ finaleUntil=now+11800;finaleNext=now+120;nextAuto=finaleUntil+250;
+ byId('finaleButton').setAttribute('aria-pressed','true');
+ showToast('La grande finale commence…');
+}
+byId('finaleButton').addEventListener('click',startFinale);
+byId('fullscreenButton').addEventListener('click',async()=>{
+ try{if(!document.fullscreenElement)await document.documentElement.requestFullscreen();else await document.exitFullscreen()}
+ catch{showToast('Le plein écran n’est pas disponible sur cet appareil')}
+});
+
+function openWish(){wishModal.classList.add('open');setTimeout(()=>byId('wishText').focus(),100)}
+function closeWish(){wishModal.classList.remove('open')}
+document.querySelectorAll('[data-open-wish]').forEach(button=>button.addEventListener('click',openWish));
+byId('wishButton').addEventListener('click',openWish);byId('closeWish').addEventListener('click',closeWish);
+wishModal.addEventListener('pointerdown',event=>{if(event.target===wishModal)closeWish()});
+byId('wishForm').addEventListener('submit',event=>{
+ event.preventDefault();
+ const name=byId('wishName').value.trim().slice(0,24),message=byId('wishText').value.trim().slice(0,90);
+ if(!message){byId('wishText').focus();return}
+ closeWish();byId('wishResultText').textContent=name?`${message} — ${name}`:message;
+ wishResult.classList.add('visible');clearTimeout(wishTimer);wishTimer=setTimeout(()=>wishResult.classList.remove('visible'),6500);
+ const x=w*.5,y=h*.32;
+ launch(x-rand(60,115),y+rand(-35,20),1.25);setTimeout(()=>launch(x+rand(60,115),y+rand(-35,20),1.25),170);
+ setTimeout(()=>burst(x,y,activePalette,1.2,'chrysanthemum'),420);
+ byId('wishForm').reset();showToast('Ton vœu s’envole vers 2027');
+});
+
+async function shareExperience(){
+ const payload={title:'Éclat 2027',text:'Je t’invite à vivre Éclat 2027 : un spectacle immersif de Nouvel An. ✨',url:location.href};
+ try{if(navigator.share)await navigator.share(payload);else if(navigator.clipboard?.writeText){await navigator.clipboard.writeText(payload.text+' '+payload.url);showToast('Lien et invitation copiés !')}else showToast('Copie ce lien pour partager le spectacle : '+location.href)}
+ catch(error){if(error.name!=='AbortError')showToast('Le partage n’est pas disponible ici')}
+}
+byId('shareTop').addEventListener('click',shareExperience);
+
+addEventListener('pointerdown',event=>{
+ if(event.target.closest('button,a,input,textarea,form,.scene-side,.control-dock,.topbar,.wish-modal'))return;
+ triggerUserFire(event.clientX,event.clientY);
+},{passive:true});
+addEventListener('keydown',event=>{
+ if(event.code==='Escape'){closeWish();return}
+ if(event.code==='Space'&&!event.target.closest('input,textarea,button')){event.preventDefault();triggerUserFire(rand(w*.25,w*.75),rand(h*.2,h*.6))}
+});
 
 function frame(now){
  const dt=Math.min(38,now-(last||now));last=now;
@@ -621,7 +719,7 @@ function frame(now){
   const cloud=smoke[i];cloud.update(dt);cloud.draw();
   if(cloud.life<=0)smoke.splice(i,1);
  }
- if(now>nextAuto){
+ if(autoShow&&now>nextAuto){
   nextAuto=now+(reduced?2700:rand(540,820));
   const salvoSize=reduced?1:Math.random()<.14?3:Math.random()<.58?2:1;
   const centre=rand(w*.18,w*.82);
@@ -633,6 +731,21 @@ function frame(now){
    if(delay)setTimeout(()=>launch(launchX,launchY,power),delay);
    else launch(launchX,launchY,power);
   }
+ }
+ if(finaleUntil&&now<finaleUntil&&now>=finaleNext){
+  const progress=1-(finaleUntil-now)/11800;
+  finaleNext=now+(progress>.72?rand(280,410):rand(430,680));
+  const salvo=progress>.72?rand(4,7)|0:rand(2,4)|0;
+  for(let i=0;i<salvo;i++){
+   const spread=(i-(salvo-1)/2)*rand(42,90),x=Math.max(w*.05,Math.min(w*.95,w*.5+spread+rand(-40,40)));
+   launch(x,rand(h*.12,h*.43),rand(1.15,1.62));
+  }
+  if(progress>.86&&Math.random()<.45)burst(rand(w*.24,w*.76),rand(h*.18,h*.38),activePalette,1.25,'chrysanthemum');
+ }
+ if(finaleUntil&&now>=finaleUntil){
+  finaleUntil=0;byId('finaleButton').setAttribute('aria-pressed','false');
+  autoShow=resumeAutoAfterFinale;byId('autoToggle').setAttribute('aria-pressed',String(autoShow));
+  if(autoShow)nextAuto=now+300;showToast('Une finale inoubliable. Bonne année 2027 !');
  }
  for(let i=rockets.length-1;i>=0;i--){const r=rockets[i];r.update(dt);r.draw();if(r.dead)rockets.splice(i,1)}
  ctx.globalCompositeOperation='lighter';
