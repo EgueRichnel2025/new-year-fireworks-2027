@@ -127,82 +127,56 @@ body.is-live .hero-index{opacity:0}
 }
 @media(max-width:390px){.hero{padding-left:18px;padding-right:18px}.hero h1{font-size:47px}.countdown-card{padding:15px 12px}.count-value{font-size:22px}.control-dock{left:8px;right:8px}.dock-button{min-width:34px}.dock-launch{min-width:108px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important;transition-duration:.01ms!important}}
+
+/* Minimal Cosmos show: the fireworks own the screen. */
+.topbar,.hero,.scene-heading,.scene-side,.hero-index,.launchHint,.wish-result,.toast{display:none!important}
+.ambient-shade{background:linear-gradient(180deg,rgba(3,5,18,.08),transparent 45%,rgba(3,5,18,.2))}
+.control-room{position:fixed;z-index:6;inset:0;opacity:1;visibility:visible;pointer-events:none}
+.control-dock{position:absolute;left:50%;right:auto;bottom:clamp(16px,3vh,30px);transform:translateX(-50%);display:flex;align-items:center;justify-content:center;gap:9px;padding:8px;border:1px solid rgba(211,164,255,.25);background:rgba(13,8,31,.62);box-shadow:0 16px 65px rgba(0,0,0,.34);backdrop-filter:blur(18px);pointer-events:auto}
+.dock-button{height:46px;min-width:118px;padding:0 17px;display:inline-flex;align-items:center;justify-content:center;gap:9px;border:1px solid transparent;background:transparent;color:rgba(249,239,255,.88);cursor:pointer;white-space:nowrap;font:700 8px/1 var(--sans);letter-spacing:.14em;text-transform:uppercase;transition:background .2s,border-color .2s,color .2s}
+.dock-button:hover{color:#fff;border-color:rgba(213,159,255,.48);background:rgba(180,115,255,.13)}
+.dock-button svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.65;stroke-linecap:round;stroke-linejoin:round}
+.dock-divider{display:none}
+.sound-control{position:fixed;right:clamp(16px,3vw,34px);top:clamp(16px,3vh,26px);z-index:11;pointer-events:auto}
+#soundToggle{height:42px;padding:0 14px;border:1px solid rgba(221,182,255,.3);border-radius:3px;background:rgba(11,8,29,.52);color:#f4e3ff;display:flex;align-items:center;justify-content:center;gap:9px;cursor:pointer;backdrop-filter:blur(12px);font:700 8px/1 var(--sans);letter-spacing:.14em;text-transform:uppercase;transition:background .2s,border-color .2s}
+#soundToggle:hover,#soundToggle[aria-pressed=true]{background:rgba(103,55,147,.5);border-color:rgba(221,182,255,.72)}
+#soundToggle svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.wish-card{width:min(100%,430px);padding:31px 28px;border-color:rgba(211,164,255,.38);background:linear-gradient(145deg,rgba(25,16,48,.98),rgba(7,8,27,.98))}
+.wish-card h3{margin:0 0 24px;color:#fff5ff;font:400 32px/1.1 var(--serif)}
+.wish-field label{color:#ddbcff}
+.wish-field input:focus,.wish-field textarea:focus{border-color:rgba(207,146,255,.85);box-shadow:0 0 0 3px rgba(173,97,244,.1)}
+.wish-submit{background:linear-gradient(110deg,#e4c0ff,#9a63d4);color:#1b1027}
+@media(max-width:700px){
+ .control-dock{left:12px;right:12px;bottom:max(12px,env(safe-area-inset-bottom));transform:none;gap:4px;padding:6px}
+ .dock-button{flex:1;min-width:0;height:44px;padding:0 5px;gap:6px;font-size:7px;letter-spacing:.075em}
+ .dock-button svg{width:15px;height:15px}
+ .sound-control{top:max(13px,env(safe-area-inset-top));right:13px}
+ #soundToggle{height:38px;padding:0 10px;font-size:7px;letter-spacing:.09em}
+ .wish-card{padding:27px 21px}
+ .wish-card h3{font-size:29px}
+}
 </style>
 </head>
 <body>
-<canvas id="sky" aria-label="Spectacle immersif de feux d'artifice pour 2027"></canvas>
+<canvas id="sky" aria-label="Spectacle de feux d'artifice pour la nouvelle année 2027"></canvas>
 <div class="ambient-shade"></div><div class="ambient-grain"></div>
-<header class="topbar" id="topbar">
- <a class="brand" href="#accueil" id="homeLink" aria-label="Éclat 2027 — retour à l’accueil"><span class="brand-mark">É</span><span>ÉCLAT<small>NEW YEAR EXPERIENCE</small></span></a>
- <nav class="top-nav" aria-label="Navigation principale"><a href="#accueil" id="experienceLink">L'EXPÉRIENCE</a><button type="button" data-open-wish>VOS VŒUX</button><button type="button" id="shareTop">PARTAGER</button></nav>
- <div class="top-right"><div class="live-pill"><i class="live-dot"></i><span>UNE NUIT POUR BRILLER</span></div></div>
-</header>
-<main>
- <section class="hero" id="accueil" aria-label="Bienvenue dans Éclat 2027">
-  <div class="hero-copy">
-   <div class="eyebrow">31 DÉCEMBRE 2026 <span>·</span> UNE ÉDITION INOUBLIABLE</div>
-   <h1>Le ciel s'embrase.<em>2027 s'éveille.</em></h1>
-   <p>Ferme les yeux un instant. Imagine les lumières, la musique, les milliers d'étincelles au-dessus de la ville. Cette nuit, le ciel t'appartient.</p>
-   <div class="hero-actions">
-    <button class="btn-primary" id="enterShow"><svg viewBox="0 0 24 24"><path d="M5 12h13M13 6l6 6-6 6"/></svg> ENTRER DANS LE SPECTACLE</button>
-    <button class="btn-quiet" type="button" data-open-wish><svg viewBox="0 0 24 24"><path d="M12 21s-8-4.5-8-11a4.5 4.5 0 0 1 8-2.8A4.5 4.5 0 0 1 20 10c0 6.5-8 11-8 11Z"/></svg> FAIRE UN VŒU</button>
-   </div>
-   <div class="hero-foot"><span><i></i> UN SPECTACLE INTERACTIF</span><span><i></i> À VIVRE EN PLEIN ÉCRAN</span><span><i></i> GRATUIT & SANS INSCRIPTION</span></div>
-  </div>
-  <aside class="countdown-card" aria-label="Compte à rebours vers 2027">
-   <div class="card-kicker">LE TEMPS SUSPEND SON VOL</div>
-   <div class="card-title">Prochain chapitre dans…</div>
-   <div class="countdown" id="countdown">
-    <div class="count-unit"><strong class="count-value" id="days">00</strong><span class="count-label">JOURS</span></div>
-    <div class="count-unit"><strong class="count-value" id="hours">00</strong><span class="count-label">HEURES</span></div>
-    <div class="count-unit"><strong class="count-value" id="minutes">00</strong><span class="count-label">MINUTES</span></div>
-    <div class="count-unit"><strong class="count-value" id="seconds">00</strong><span class="count-label">SECONDES</span></div>
-   </div>
-   <div class="count-note"><span>RENDEZ-VOUS À MINUIT</span><strong>01 · 01 · 2027</strong></div>
-  </aside>
-  <div class="hero-index">UNE NOUVELLE HISTOIRE COMMENCE</div>
- </section>
- <section class="control-room" id="controlRoom" aria-label="Commandes du spectacle">
-  <div class="scene-heading"><div class="scene-label">ÉCLAT 2027 · LE GRAND SPECTACLE</div><h2>Le ciel est à toi.</h2><p>Choisis tes couleurs. Touche le ciel. Fais durer la magie.</p></div>
-  <aside class="scene-side">
-   <p class="panel-label">CHOISIS TON UNIVERS</p>
-   <div class="theme-list" role="group" aria-label="Ambiance du spectacle">
-    <button class="theme-choice" type="button" data-theme="gold" aria-pressed="true"><i class="theme-swatch" style="--swatch-a:#fff0b5;--swatch-b:#d78a37"></i><span>OR IMPÉRIAL<small>CHALEUR & ÉLÉGANCE</small></span></button>
-    <button class="theme-choice" type="button" data-theme="aurora" aria-pressed="false"><i class="theme-swatch" style="--swatch-a:#b6ffdb;--swatch-b:#47a9e7"></i><span>AURORA<small>BLEU & ÉMERAUDE</small></span></button>
-    <button class="theme-choice" type="button" data-theme="cosmic" aria-pressed="false"><i class="theme-swatch" style="--swatch-a:#f7b9ff;--swatch-b:#705cff"></i><span>COSMOS<small>VIOLET & MAGENTA</small></span></button>
-   </div>
-   <div class="panel-rule"></div>
-   <div class="intensity-row"><label for="intensity">INTENSITÉ</label><output id="intensityValue">75%</output></div>
-   <input id="intensity" type="range" min="35" max="125" value="75" aria-label="Intensité des feux d'artifice">
-  </aside>
-  <div class="control-dock" role="toolbar" aria-label="Contrôles du spectacle">
-   <button class="dock-button" id="autoToggle" type="button" aria-pressed="true" title="Activer ou suspendre le spectacle automatique"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg><span class="dock-text">AUTO</span></button>
-   <span class="dock-divider"></span>
-   <button class="dock-button dock-launch" id="launchButton" type="button"><svg viewBox="0 0 24 24"><path d="M12 21V9m0 0 4 4m-4-4-4 4M5 7l2-3h10l2 3"/></svg> LANCER UN FEU</button>
-   <button class="dock-button dock-final" id="finaleButton" type="button" title="Déclencher la grande finale"><svg viewBox="0 0 24 24"><path d="m12 2 2.2 6.4L21 11l-6.8 2.6L12 20l-2.2-6.4L3 11l6.8-2.6L12 2Z"/></svg><span class="dock-text">FINALE</span></button>
-   <span class="dock-divider"></span>
-   <button class="dock-button" id="wishButton" type="button" title="Envoyer un vœu dans le ciel"><svg viewBox="0 0 24 24"><path d="M12 21s-8-4.5-8-11a4.5 4.5 0 0 1 8-2.8A4.5 4.5 0 0 1 20 10c0 6.5-8 11-8 11Z"/></svg><span class="dock-text">MON VŒU</span></button>
-   <button class="dock-button" id="fullscreenButton" type="button" title="Plein écran"><svg viewBox="0 0 24 24"><path d="M8 3H3v5m13-5h5v5M3 16v5h5m13-5v5h-5"/></svg><span class="dock-text">PLEIN ÉCRAN</span></button>
-   <button class="dock-button" id="shareButton" type="button" title="Partager Éclat 2027"><svg viewBox="0 0 24 24"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.7 10.7 6.6-4.4m-6.6 9.4 6.6 2.6"/></svg><span class="dock-text">PARTAGER</span></button>
-  </div>
- </section>
-</main>
-<div class="sound-control"><button id="soundToggle" type="button" aria-label="Activer le son" aria-pressed="false" title="Activer le son"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg><span id="soundLabel">SON OFF</span></button></div>
-<div class="launchHint" aria-hidden="true">TOUCHE LE CIEL POUR LANCER UN FEU D'ARTIFICE</div>
+<section class="control-room" id="controlRoom" aria-label="Commandes essentielles">
+ <div class="control-dock" role="toolbar" aria-label="Actions">
+  <button class="dock-button" id="wishButton" type="button" title="Écrire et envoyer un vœu"><svg viewBox="0 0 24 24"><path d="M12 21s-8-4.5-8-11a4.5 4.5 0 0 1 8-2.8A4.5 4.5 0 0 1 20 10c0 6.5-8 11-8 11Z"/></svg><span class="dock-text">MON VŒU</span></button>
+  <button class="dock-button" id="fullscreenButton" type="button" title="Plein écran"><svg viewBox="0 0 24 24"><path d="M8 3H3v5m13-5h5v5M3 16v5h5m13-5v5h-5"/></svg><span class="dock-text">PLEIN ÉCRAN</span></button>
+  <button class="dock-button" id="shareButton" type="button" title="Partager le spectacle"><svg viewBox="0 0 24 24"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.7 10.7 6.6-4.4m-6.6 9.4 6.6 2.6"/></svg><span class="dock-text">PARTAGER</span></button>
+ </div>
+</section>
+<div class="sound-control"><button id="soundToggle" type="button" aria-label="Activer le son" aria-pressed="false" title="Activer le son"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="m16 9 5 6m0-6-5 6"/></svg><span id="soundLabel">ACTIVER LE SON</span></button></div>
 <div class="wish-modal" id="wishModal" role="dialog" aria-modal="true" aria-labelledby="wishTitle">
  <form class="wish-card" id="wishForm">
   <button class="modal-close" type="button" id="closeWish" aria-label="Fermer">×</button>
-  <div class="eyebrow">UNE PENSÉE POUR DEMAIN</div>
-  <h3 id="wishTitle">Quel est ton vœu<br>pour 2027 ?</h3>
-  <p>Confie-le au ciel. Ton message deviendra une petite lumière dans notre nuit.</p>
-  <div class="wish-field"><label for="wishName">TON PRÉNOM</label><input id="wishName" name="name" maxlength="24" placeholder="Comment t'appelle-t-on ?" autocomplete="given-name"></div>
-  <div class="wish-field"><label for="wishText">TON VŒU</label><textarea id="wishText" name="wish" rows="3" maxlength="90" required placeholder="Que cette année m'apporte…"></textarea></div>
+  <h3 id="wishTitle">Mon vœu pour 2027</h3>
+  <div class="wish-field"><label for="wishName">PRÉNOM (FACULTATIF)</label><input id="wishName" name="name" maxlength="18" placeholder="Ton prénom" autocomplete="given-name"></div>
+  <div class="wish-field"><label for="wishText">MON VŒU</label><textarea id="wishText" name="wish" rows="3" maxlength="42" required placeholder="Écris ton vœu…"></textarea></div>
   <button class="btn-primary wish-submit" type="submit">ENVOYER MON VŒU <svg viewBox="0 0 24 24"><path d="M4 12h15m-6-6 6 6-6 6"/></svg></button>
  </form>
 </div>
-<div class="wish-result" id="wishResult" aria-live="polite"><span>UN VŒU S'ILLUMINE POUR 2027</span><strong id="wishResultText"></strong></div>
-<div class="toast" id="toast" role="status" aria-live="polite"></div>
-<div class="ambient-grain" aria-hidden="true"></div>
 <audio id="backgroundMusic" src="assets/audio/dreaming-big.mp3" preload="auto" loop></audio>
 <audio id="fireworkBurst" src="assets/audio/fireworks-burst.mp3" preload="none"></audio>
 <audio id="fireworkWhistle" src="assets/audio/fireworks-whistle.mp3" preload="none"></audio>
@@ -221,8 +195,8 @@ function setSoundEnabled(enabled){
  soundEnabled=enabled;soundButton.setAttribute('aria-pressed',String(enabled));
  soundButton.setAttribute('aria-label',enabled?'Couper le son':'Activer le son');
  soundButton.title=enabled?'Couper le son':'Activer le son';
- document.getElementById('soundLabel').textContent=enabled?'Son activé':'Activer le son';
- soundButton.innerHTML=(enabled?'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg>':'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="m16 9 5 6m0-6-5 6"/></svg>')+'<span id="soundLabel">'+(enabled?'Son activé':'Activer le son')+'</span>';
+ document.getElementById('soundLabel').textContent=enabled?'SON ACTIVÉ':'ACTIVER LE SON';
+ soundButton.innerHTML=(enabled?'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg>':'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="m16 9 5 6m0-6-5 6"/></svg>')+'<span id="soundLabel">'+(enabled?'SON ACTIVÉ':'ACTIVER LE SON')+'</span>';
  if(enabled){music.play().catch(()=>{soundEnabled=false;soundButton.setAttribute('aria-pressed','false');document.getElementById('soundLabel').textContent='Activer le son';});}else{music.pause();soundButton.dataset.ready='false'}
 }
 soundButton.addEventListener('pointerdown',e=>e.stopPropagation());
@@ -245,20 +219,12 @@ const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
 let w=0,h=0,dpr=1,last=0,nextAuto=0;
 const rockets=[],particles=[],smoke=[],waterReflections=[],rings=[],shellFlares=[],stars=[],buildings=[],waterGlints=[];
 const rand=(a,b)=>a+Math.random()*(b-a),pick=a=>a[Math.random()*a.length|0];
-const palettes=[
- ['#fff6d8','#ffd166','#ff9b54','#fff0a6'],
- ['#e8f8ff','#8ce4ff','#49a9ff','#e5f8ff'],
- ['#fff0f6','#ff8fc8','#e45cff','#ffe6f4'],
- ['#efffe2','#c9ff72','#56e3aa','#edffd2'],
- ['#fff3d3','#ffe27a','#f8a63e','#fff8df'],
- ['#f4eaff','#d2a0ff','#8e7bff','#f1e7ff']
-];
-const themePresets={
- gold:{palette:palettes[4],accent:'#f4c879',accentAlt:'#dca75b'},
- aurora:{palette:palettes[1],accent:'#a9e9d5',accentAlt:'#65bcd8'},
- cosmic:{palette:palettes[5],accent:'#dda5ff',accentAlt:'#927cff'}
-};
-let activePalette=themePresets.gold.palette,intensity=.75,autoShow=true,finaleUntil=0,finaleNext=0,resumeAutoAfterFinale=true;
+const activePalette=['#fff5ff','#e7a4ff','#bd79ff','#8b62ff','#64d9ff','#ff79d2','#ffffff'];
+let intensity=1,autoShow=true;
+let finalePhase='idle',finalePhaseAt=0,finaleVolleyNext=0,finaleMessageIndex=0,finaleMessageNext=0;
+let nextGrandFinale=performance.now()+46000;
+const celebrationMessages=['BONNE ANNÉE 2027','MEILLEURS VŒUX 2027','SANTÉ • BONHEUR • RÉUSSITE','PAIX • AMOUR • PROSPÉRITÉ','QUE VOS SOUHAITS SE RÉALISENT'];
+const messageSparks=[];
 function makeCity(){
  buildings.length=0;
  let x=-12;
@@ -624,63 +590,9 @@ function triggerUserFire(x,y){
 soundButton.addEventListener('click',()=>setSoundEnabled(!soundEnabled));
 
 const byId=id=>document.getElementById(id);
-const wishModal=byId('wishModal'),wishResult=byId('wishResult'),toast=byId('toast');
-let toastTimer=0,wishTimer=0;
-function showToast(message){
- toast.textContent=message;toast.classList.add('visible');
- clearTimeout(toastTimer);toastTimer=setTimeout(()=>toast.classList.remove('visible'),2600);
-}
-function updateCountdown(){
- const now=Date.now(),target=new Date(2027,0,1,0,0,0).getTime();
- let remaining=Math.max(0,target-now);
- const values={days:Math.floor(remaining/86400000),hours:Math.floor(remaining%86400000/3600000),minutes:Math.floor(remaining%3600000/60000),seconds:Math.floor(remaining%60000/1000)};
- Object.entries(values).forEach(([key,value])=>{const node=byId(key);if(node)node.textContent=String(value).padStart(2,'0')});
- if(remaining===0){byId('countdown').innerHTML='<div style="grid-column:1/-1;padding:18px 8px;color:#f4d18f;font:400 30px/1.1 Georgia,serif">2027 EST LÀ ✨</div>';document.querySelector('.card-title').textContent='Le nouveau chapitre commence.'}
-}
-updateCountdown();setInterval(updateCountdown,1000);
+const wishModal=byId('wishModal');
+function showToast(){}
 
-function enterExperience(){
- document.body.classList.add('is-live');
- if(!soundEnabled)setSoundEnabled(true);
- autoShow=true;byId('autoToggle').setAttribute('aria-pressed','true');nextAuto=performance.now()+100;
- launch(w*.28,h*.39,1.1);setTimeout(()=>launch(w*.68,h*.32,1.05),280);setTimeout(()=>launch(w*.49,h*.23,1.24),620);
- showToast('Bienvenue dans Éclat 2027');
-}
-byId('enterShow').addEventListener('click',enterExperience);
-function returnToWelcome(event){if(document.body.classList.contains('is-live')){event.preventDefault();document.body.classList.remove('is-live');showToast('Reviens quand tu veux dans le spectacle');}}
-byId('homeLink').addEventListener('click',returnToWelcome);byId('experienceLink').addEventListener('click',returnToWelcome);
-
-function setTheme(name){
- const theme=themePresets[name];if(!theme)return;
- activePalette=theme.palette;
- document.documentElement.style.setProperty('--gold',theme.accent);
- document.documentElement.style.setProperty('--cream','#fff3dd');
- document.documentElement.style.setProperty('--theme-alt',theme.accentAlt);
- document.querySelectorAll('[data-theme]').forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.theme===name)));
- showToast(name==='gold'?'Ambiance Or impérial':name==='aurora'?'Ambiance Aurora':'Ambiance Cosmos');
-}
-document.querySelectorAll('[data-theme]').forEach(button=>button.addEventListener('click',()=>setTheme(button.dataset.theme)));
-byId('intensity').addEventListener('input',event=>{
- intensity=Number(event.target.value)/100;byId('intensityValue').textContent=event.target.value+'%';
-});
-byId('autoToggle').addEventListener('click',()=>{
- autoShow=!autoShow;byId('autoToggle').setAttribute('aria-pressed',String(autoShow));
- if(autoShow)nextAuto=performance.now()+150;
- showToast(autoShow?'Spectacle automatique activé':'Mode manuel — à toi de jouer');
-});
-byId('launchButton').addEventListener('click',()=>{
- const x=rand(w*.22,w*.78),y=rand(h*.16,h*.47);
- launch(x,y,rand(1.08,1.34));
- if(Math.random()<.48)setTimeout(()=>launch(x+rand(-100,100),y+rand(-35,35),rand(.8,1.08)),240);
-});
-function startFinale(){
- const now=performance.now();
- resumeAutoAfterFinale=autoShow;autoShow=false;byId('autoToggle').setAttribute('aria-pressed','false');
- finaleUntil=now+11800;finaleNext=now+120;nextAuto=finaleUntil+250;
- byId('finaleButton').setAttribute('aria-pressed','true');
- showToast('La grande finale commence…');
-}
-byId('finaleButton').addEventListener('click',startFinale);
 byId('fullscreenButton').addEventListener('click',async()=>{
  try{if(!document.fullscreenElement)await document.documentElement.requestFullscreen();else await document.exitFullscreen()}
  catch{showToast('Le plein écran n’est pas disponible sur cet appareil')}
@@ -695,12 +607,10 @@ byId('wishForm').addEventListener('submit',event=>{
  event.preventDefault();
  const name=byId('wishName').value.trim().slice(0,24),message=byId('wishText').value.trim().slice(0,90);
  if(!message){byId('wishText').focus();return}
- closeWish();byId('wishResultText').textContent=name?`${message} — ${name}`:message;
- wishResult.classList.add('visible');clearTimeout(wishTimer);wishTimer=setTimeout(()=>wishResult.classList.remove('visible'),6500);
- const x=w*.5,y=h*.32;
- launch(x-rand(60,115),y+rand(-35,20),1.25);setTimeout(()=>launch(x+rand(60,115),y+rand(-35,20),1.25),170);
- setTimeout(()=>burst(x,y,activePalette,1.2,'chrysanthemum'),420);
- byId('wishForm').reset();showToast('Ton vœu s’envole vers 2027');
+ closeWish();
+ const wishLine=name?`${message.toLocaleUpperCase('fr-FR')} — ${name.toLocaleUpperCase('fr-FR')}`:message.toLocaleUpperCase('fr-FR');
+ launchSkyMessage(wishLine);
+ byId('wishForm').reset();
 });
 
 async function shareExperience(){
@@ -708,7 +618,7 @@ async function shareExperience(){
  try{if(navigator.share)await navigator.share(payload);else if(navigator.clipboard?.writeText){await navigator.clipboard.writeText(payload.text+' '+payload.url);showToast('Lien et invitation copiés !')}else showToast('Copie ce lien pour partager le spectacle : '+location.href)}
  catch(error){if(error.name!=='AbortError')showToast('Le partage n’est pas disponible ici')}
 }
-byId('shareTop').addEventListener('click',shareExperience);byId('shareButton').addEventListener('click',shareExperience);
+byId('shareButton').addEventListener('click',shareExperience);
 
 addEventListener('pointerdown',event=>{
  if(event.target.closest('button,a,input,textarea,form,.scene-side,.control-dock,.topbar,.wish-modal'))return;
@@ -740,20 +650,30 @@ function frame(now){
    else launch(launchX,launchY,power);
   }
  }
- if(finaleUntil&&now<finaleUntil&&now>=finaleNext){
-  const progress=1-(finaleUntil-now)/11800;
-  finaleNext=now+(progress>.72?rand(280,410):rand(430,680));
-  const salvo=progress>.72?rand(4,7)|0:rand(2,4)|0;
-  for(let i=0;i<salvo;i++){
-   const spread=(i-(salvo-1)/2)*rand(42,90),x=Math.max(w*.05,Math.min(w*.95,w*.5+spread+rand(-40,40)));
-   launch(x,rand(h*.12,h*.43),rand(1.15,1.62));
-  }
-  if(progress>.86&&Math.random()<.45)burst(rand(w*.24,w*.76),rand(h*.18,h*.38),activePalette,1.25,'chrysanthemum');
+ if(finalePhase==='idle'&&now>=nextGrandFinale){
+  finalePhase='volley';finalePhaseAt=now;finaleVolleyNext=now;autoShow=false;
  }
- if(finaleUntil&&now>=finaleUntil){
-  finaleUntil=0;byId('finaleButton').setAttribute('aria-pressed','false');
-  autoShow=resumeAutoAfterFinale;byId('autoToggle').setAttribute('aria-pressed',String(autoShow));
-  if(autoShow)nextAuto=now+300;showToast('Une finale inoubliable. Bonne année 2027 !');
+ if(finalePhase==='volley'){
+  if(now>=finaleVolleyNext){
+   finaleVolleyNext=now+rand(280,430);
+   const number=rand(2,4)|0;
+   for(let i=0;i<number;i++)launch(rand(w*.08,w*.92),rand(h*.09,h*.44),rand(1.05,1.5));
+   if(Math.random()<.24)burst(rand(w*.18,w*.82),rand(h*.15,h*.39),activePalette,rand(1.15,1.45),pick(['pistil','chrysanthemum','crossette','spider']));
+  }
+  if(now-finalePhaseAt>4200){
+   finalePhase='messages';finaleMessageIndex=0;
+   launchSkyMessage(celebrationMessages[0]);finaleMessageNext=now+6500;
+  }
+ }
+ if(finalePhase==='messages'&&now>=finaleMessageNext){
+  finaleMessageIndex++;
+  if(finaleMessageIndex<celebrationMessages.length){
+   launchSkyMessage(celebrationMessages[finaleMessageIndex]);finaleMessageNext=now+6500;
+  }else{finalePhase='closing';finalePhaseAt=now;}
+ }
+ if(finalePhase==='closing'&&now-finalePhaseAt>2400){
+  for(let i=0;i<7;i++)setTimeout(()=>burst(rand(w*.12,w*.88),rand(h*.12,h*.46),activePalette,rand(1.1,1.55),pick(['chrysanthemum','brocade','crossette','pistil'])),i*130);
+  finalePhase='idle';autoShow=true;nextAuto=now+900;nextGrandFinale=now+96000;
  }
  for(let i=rockets.length-1;i>=0;i--){const r=rockets[i];r.update(dt);r.draw();if(r.dead)rockets.splice(i,1)}
  ctx.globalCompositeOperation='lighter';
