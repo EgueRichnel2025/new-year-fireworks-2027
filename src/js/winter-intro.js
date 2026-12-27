@@ -11,7 +11,7 @@ const rand = (min, max) => min + Math.random() * (max - min);
 /**
  * Start the 3D winter opening. The model and renderer are deliberately isolated
  * from the already-approved Cosmos canvas and controls. onComplete is called only
- * after the four 3D bursts have played over the waterfront panorama and the canvas has crossfaded away.
+ * after the continuous waterfront fireworks have naturally completed and Cosmos has taken over the same panorama.
  */
 export async function startWinterIntro({ onComplete = () => {}, preview = false } = {}) {
   const canvas = document.getElementById('winterScene');
@@ -37,12 +37,22 @@ export async function startWinterIntro({ onComplete = () => {}, preview = false 
 
   updateLoadingProgress(1, 'Initialisation du chargement…');
 
+  const lowPowerDevice = (navigator.hardwareConcurrency || 4) <= 4
+    || (navigator.deviceMemory || 8) <= 4;
+  const pixelRatioForViewport = () => Math.min(
+    window.devicePixelRatio || 1,
+    window.innerWidth < 620
+      ? (lowPowerDevice ? 0.7 : 0.78)
+      : (lowPowerDevice ? 0.8 : 0.88)
+  );
+  let renderPixelRatio = pixelRatioForViewport();
+
   let renderer;
   try {
     renderer = new THREE.WebGLRenderer({
       canvas,
       alpha: true,
-      antialias: true,
+      antialias: false,
       powerPreference: 'high-performance',
       stencil: false,
       depth: true,
@@ -53,8 +63,7 @@ export async function startWinterIntro({ onComplete = () => {}, preview = false 
     return null;
   }
 
-  const pixelRatio = Math.min(window.devicePixelRatio || 1, window.innerWidth < 620 ? 0.95 : 1.0);
-  renderer.setPixelRatio(pixelRatio);
+  renderer.setPixelRatio(renderPixelRatio);
   renderer.setSize(window.innerWidth, window.innerHeight, false);
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
@@ -662,20 +671,67 @@ export async function startWinterIntro({ onComplete = () => {}, preview = false 
   smokeContext.fillRect(0, 0, 64, 64);
   const smokeTexture = new THREE.CanvasTexture(smokeCanvas);
   smokeTexture.colorSpace = THREE.SRGBColorSpace;
-  const smokeMaterial = new THREE.SpriteMaterial({ map: smokeTexture, color: 0xb9c8d7, transparent: true, opacity: 0.3, depthWrite: false });
+  const smokePuffCapacity = reducedMotion ? 18 : (window.innerWidth < 620 ? 24 : 36);
+  const smokePositions = new Float32Array(smokePuffCapacity * 3);
+  const smokeSizes = new Float32Array(smokePuffCapacity);
+  const smokeOpacities = new Float32Array(smokePuffCapacity);
+  const smokeGeometry = new THREE.BufferGeometry();
+  smokeGeometry.setAttribute('position', new THREE.BufferAttribute(smokePositions, 3).setUsage(THREE.DynamicDrawUsage));
+  smokeGeometry.setAttribute('aSize', new THREE.BufferAttribute(smokeSizes, 1).setUsage(THREE.DynamicDrawUsage));
+  smokeGeometry.setAttribute('aOpacity', new THREE.BufferAttribute(smokeOpacities, 1).setUsage(THREE.DynamicDrawUsage));
+  smokeGeometry.setDrawRange(0, 0);
+  const smokeMaterial = new THREE.ShaderMaterial({
+    uniforms: {
+      uSmokeMap: { value: smokeTexture },
+      uSmokeTint: { value: new THREE.Color(0xb9c8d7) },
+      uViewportHeight: { value: window.innerHeight * renderPixelRatio },
+      uTanHalfFov: { value: Math.tan(THREE.MathUtils.degToRad(camera.fov * 0.5)) },
+    },
+    vertexShader: `
+      attribute float aSize;
+      attribute float aOpacity;
+      uniform float uViewportHeight;
+      uniform float uTanHalfFov;
+      varying float vSmokeOpacity;
+      void main() {
+        vec4 viewPosition = modelViewMatrix * vec4(position, 1.0);
+        gl_Position = projectionMatrix * viewPosition;
+        float viewDepth = max(0.1, -viewPosition.z);
+        gl_PointSize = clamp(aSize * uViewportHeight / (2.0 * viewDepth * uTanHalfFov), 2.0, 76.0);
+        vSmokeOpacity = aOpacity;
+      }
+    `,
+    fragmentShader: `
+      uniform sampler2D uSmokeMap;
+      uniform vec3 uSmokeTint;
+      varying float vSmokeOpacity;
+      void main() {
+        float alpha = texture2D(uSmokeMap, gl_PointCoord).a * vSmokeOpacity;
+        if (alpha < 0.008) discard;
+        gl_FragColor = vec4(uSmokeTint, alpha);
+      }
+    `,
+    transparent: true,
+    depthWrite: false,
+    toneMapped: false,
+  });
+  const smokePoints = new THREE.Points(smokeGeometry, smokeMaterial);
+  smokePoints.frustumCulled = false;
+  smokePoints.renderOrder = 8;
+  scene.add(smokePoints);
   const smokePuffs = [];
   function addSmoke(position, scale = 0.24) {
-    if (smokePuffs.length > 95) {
-      const old = smokePuffs.shift();
-      scene.remove(old.sprite);
-      old.sprite.material.dispose();
+    if (smokePuffs.length >= smokePuffCapacity) {
+      smokePuffs[0] = smokePuffs[smokePuffs.length - 1];
+      smokePuffs.pop();
     }
-    const spriteMaterial = smokeMaterial.clone();
-    const sprite = new THREE.Sprite(spriteMaterial);
-    sprite.position.copy(position);
-    sprite.scale.set(scale, scale * 0.85, 1);
-    scene.add(sprite);
-    smokePuffs.push({ sprite, age: 0, life: rand(1.0, 2.0), drift: new THREE.Vector3(rand(-0.16, 0.16), rand(0.18, 0.45), rand(-0.09, 0.09)), scale });
+    smokePuffs.push({
+      position: position.clone(),
+      age: 0,
+      life: rand(1.0, 2.0),
+      drift: new THREE.Vector3(rand(-0.16, 0.16), rand(0.18, 0.45), rand(-0.09, 0.09)),
+      scale,
+    });
   }
 
   // Glowing sparks are also a single point cloud and are recycled in a small pool.
@@ -693,19 +749,20 @@ export async function startWinterIntro({ onComplete = () => {}, preview = false 
   const sparkData = [];
   function emitSparks(position, amount = 4, force = 1) {
     for (let i = 0; i < amount; i++) {
-      if (sparkData.length >= sparkCapacity) sparkData.shift();
-      sparkData.push({
+      const sparkRecord = {
         x: position.x, y: position.y, z: position.z,
         vx: rand(-0.55, 0.55) * force, vy: rand(-0.16, 0.68) * force, vz: rand(-0.5, 0.5) * force,
         age: 0, life: rand(0.24, 0.62),
-      });
+      };
+      if (sparkData.length >= sparkCapacity) sparkData[sparkCapacity - 1] = sparkRecord;
+      else sparkData.push(sparkRecord);
     }
   }
 
   // Four volumetric 3D firework bursts. Each point has its own velocity,
   // gravity, lifetime and colour; the shared GPU point cloud keeps the effect light.
   const fireworkPalette = [0xff3d5b, 0x58aaff, 0x49e6a3, 0xc47bff];
-  const fireworkCapacity = 4 * 192 + 10 * 112;
+  const fireworkCapacity = 4 * 160 + 12 * 80;
   const fireworkPositions = new Float32Array(fireworkCapacity * 3);
   const fireworkColorValues = new Float32Array(fireworkCapacity * 3);
   const fireworkGeometry = new THREE.BufferGeometry();
@@ -732,7 +789,7 @@ export async function startWinterIntro({ onComplete = () => {}, preview = false 
     color: 0xffffff,
     map: fireworkTexture,
     vertexColors: true,
-    size: 0.31,
+    size: 0.29,
     sizeAttenuation: true,
     transparent: true,
     opacity: 1,
@@ -775,7 +832,6 @@ export async function startWinterIntro({ onComplete = () => {}, preview = false 
     fireworkParticles.push(particle);
   }
   canvas.dataset.fireworkParticleCapacity = String(fireworkCapacity);
-  const fireworkLights = [];
   const fireworkFlashes = [];
   const oceanReflectionGroups = [];
 
@@ -829,11 +885,10 @@ export async function startWinterIntro({ onComplete = () => {}, preview = false 
     reflectionMesh.name = `Ocean_Reflection_Strips_${index + 1}`;
     group.add(reflectionMesh);
     scene.add(group);
-    oceanReflectionGroups.push({ group, material, age: 0, life: 5.2, phase: rand(0, TAU) });
+    oceanReflectionGroups.push({ group, material, age: 0, life: 3.1, phase: rand(0, TAU) });
   }
 
   let firstExplosionAt = null;
-  let lastExplosionAt = null;
   let panoramaStartAt = null;
   let panoramaStartPosition = null;
   let panoramaStartTarget = null;
@@ -843,7 +898,7 @@ export async function startWinterIntro({ onComplete = () => {}, preview = false 
     index,
     position,
     seconds,
-    { projectile = rockets[index], particleCount = 192, particleLife = [2.75, 3.65], sparkCount = 44 } = {}
+    { projectile = rockets[index], particleCount = 160, particleLife = [2.65, 3.35], sparkCount = 34 } = {}
   ) {
     if (projectile?.userData.exploded) return;
     if (projectile) {
@@ -909,11 +964,6 @@ export async function startWinterIntro({ onComplete = () => {}, preview = false 
     scene.add(flash);
     fireworkFlashes.push({ sprite: flash, age: 0, life: 0.48, maxScale: 8.4 });
 
-    const burstLight = new THREE.PointLight(colorHex, 28, 25, 2);
-    burstLight.position.copy(position);
-    scene.add(burstLight);
-    fireworkLights.push({ light: burstLight, age: 0, life: 0.95, power: 28 });
-
     emitSparks(position, sparkCount, 1.95);
     addSmoke(position.clone().add(new THREE.Vector3(0, 0.16, 0)), 0.62);
     addSmoke(position.clone().add(new THREE.Vector3(-0.32, 0.05, 0.18)), 0.42);
@@ -927,7 +977,6 @@ export async function startWinterIntro({ onComplete = () => {}, preview = false 
       panoramaStartTarget = cameraTarget.clone();
       panoramaStartFov = camera.fov;
     }
-    lastExplosionAt = seconds;
     const explosionCount = Number(canvas.dataset.fireworkExplosions || 0) + 1;
     canvas.dataset.fireworkExplosions = String(explosionCount);
     canvas.dataset.explosionTimes = (canvas.dataset.explosionTimes ? canvas.dataset.explosionTimes + ',' : '') + seconds.toFixed(4);
@@ -977,9 +1026,6 @@ export async function startWinterIntro({ onComplete = () => {}, preview = false 
     shell.scale.setScalar(0.52);
     shell.renderOrder = 14;
     scene.add(shell);
-    const light = new THREE.PointLight(colorHex, 5.5, 7.5, 2);
-    light.position.copy(start);
-    scene.add(light);
     aerialShells.push({
       sequence,
       paletteIndex,
@@ -988,7 +1034,6 @@ export async function startWinterIntro({ onComplete = () => {}, preview = false 
       target,
       shell,
       material,
-      light,
       startAt: seconds,
       duration: 0.94 + (sequence % 3) * 0.08,
       lastTrailAt: seconds,
@@ -1016,8 +1061,6 @@ export async function startWinterIntro({ onComplete = () => {}, preview = false 
       aerial.shell.position.copy(aerial.position);
       const pulse = 0.86 + Math.sin(seconds * 34 + aerial.sequence) * 0.14;
       aerial.shell.scale.setScalar(0.52 * pulse);
-      aerial.light.position.copy(aerial.position);
-      aerial.light.intensity = 4.6 + Math.sin(seconds * 27 + aerial.sequence) * 0.7;
 
       if (seconds - aerial.lastTrailAt >= 0.055) {
         const trailColor = new THREE.Color(fireworkPalette[aerial.paletteIndex]);
@@ -1043,12 +1086,11 @@ export async function startWinterIntro({ onComplete = () => {}, preview = false 
       if (progress >= 1) {
         scene.remove(aerial.shell);
         aerial.material.dispose();
-        scene.remove(aerial.light);
         launchFireworkBurst(aerial.paletteIndex, aerial.position, seconds, {
           projectile: null,
-          particleCount: 112,
-          particleLife: [2.4, 3.05],
-          sparkCount: 22,
+          particleCount: 80,
+          particleLife: [2.4, 2.95],
+          sparkCount: 16,
         });
         aerialShells[i] = aerialShells[aerialShells.length - 1];
         aerialShells.pop();
@@ -1061,7 +1103,6 @@ export async function startWinterIntro({ onComplete = () => {}, preview = false 
     for (const aerial of aerialShells) {
       scene.remove(aerial.shell);
       aerial.material.dispose();
-      scene.remove(aerial.light);
     }
     aerialShells.length = 0;
   }
@@ -1080,7 +1121,6 @@ export async function startWinterIntro({ onComplete = () => {}, preview = false 
     fireworkStreakMaterial.dispose();
     fireworkMaterial.dispose();
     fireworkTexture.dispose();
-    for (const entry of fireworkLights) scene.remove(entry.light);
     for (const entry of fireworkFlashes) {
       scene.remove(entry.sprite);
       entry.sprite.material.dispose();
@@ -1092,7 +1132,6 @@ export async function startWinterIntro({ onComplete = () => {}, preview = false 
       });
       entry.material.dispose();
     }
-    fireworkLights.length = 0;
     fireworkFlashes.length = 0;
     oceanReflectionGroups.length = 0;
     fireworkParticles.length = 0;
@@ -1111,7 +1150,6 @@ export async function startWinterIntro({ onComplete = () => {}, preview = false 
   let timelineSeconds = 0;
   let rocketLaunchCount = 0;
   let firstLaunchAt = null;
-  let fadeStart = null;
   let finished = false;
   let disposed = false;
   const MAIN_DELAY = 0.18;
@@ -1119,8 +1157,6 @@ export async function startWinterIntro({ onComplete = () => {}, preview = false 
   const BRANCH_DURATION = 0.92;
   const ROCKET_LAUNCH_INTERVAL = 0;
   const FOLLOW_DURATION = 3.15;
-  const PANORAMA_HOLD = 1.15;
-  const FADE_DURATION = 2.25;
 
   function beginBranchLaunch(index, seconds) {
     const rocket = rockets[index];
@@ -1241,8 +1277,8 @@ export async function startWinterIntro({ onComplete = () => {}, preview = false 
       flame.scale.set(pulse, pulse * (1.05 + t * 0.38), pulse);
       rocket.userData.exhaustLight.intensity = (5.5 + Math.sin(seconds * 43 + index) * 1.1) * (1 - t * 0.18);
       const nozzlePoint = rocket.getWorldPosition(scratchVector).add(new THREE.Vector3(0, -0.62, 0));
-      if (seconds - rocket.userData.lastTrailTime > 0.035) {
-        emitSparks(nozzlePoint, 6, 0.9);
+      if (seconds - rocket.userData.lastTrailTime > 0.065) {
+        emitSparks(nozzlePoint, 4, 0.9);
         if (Math.random() < 0.78) addSmoke(nozzlePoint, rand(0.3, 0.58));
         rocket.userData.lastTrailTime = seconds;
       }
@@ -1272,17 +1308,27 @@ export async function startWinterIntro({ onComplete = () => {}, preview = false 
     for (let i = smokePuffs.length - 1; i >= 0; i--) {
       const puff = smokePuffs[i];
       puff.age += delta;
-      puff.sprite.position.addScaledVector(puff.drift, delta);
-      const fade = clamp01(1 - puff.age / puff.life);
-      puff.sprite.material.opacity = 0.32 * fade;
-      const scale = puff.scale * (1 + puff.age * 0.88);
-      puff.sprite.scale.set(scale, scale * 0.88, 1);
-      if (fade <= 0) {
-        scene.remove(puff.sprite);
-        puff.sprite.material.dispose();
-        smokePuffs.splice(i, 1);
+      puff.position.addScaledVector(puff.drift, delta);
+      if (puff.age >= puff.life) {
+        smokePuffs[i] = smokePuffs[smokePuffs.length - 1];
+        smokePuffs.pop();
       }
     }
+    for (let i = 0; i < smokePuffs.length; i++) {
+      const puff = smokePuffs[i];
+      const offset = i * 3;
+      const fade = clamp01(1 - puff.age / puff.life);
+      smokePositions[offset] = puff.position.x;
+      smokePositions[offset + 1] = puff.position.y;
+      smokePositions[offset + 2] = puff.position.z;
+      smokeSizes[i] = puff.scale * 0.85 * (1 + puff.age * 0.88);
+      smokeOpacities[i] = 0.32 * fade;
+    }
+    smokeGeometry.setDrawRange(0, smokePuffs.length);
+    smokeGeometry.attributes.position.needsUpdate = true;
+    smokeGeometry.attributes.aSize.needsUpdate = true;
+    smokeGeometry.attributes.aOpacity.needsUpdate = true;
+    canvas.dataset.smokePuffs = String(smokePuffs.length);
 
     for (let i = sparkData.length - 1; i >= 0; i--) {
       const spark = sparkData[i];
@@ -1366,16 +1412,6 @@ export async function startWinterIntro({ onComplete = () => {}, preview = false 
         scene.remove(entry.sprite);
         entry.sprite.material.dispose();
         fireworkFlashes.splice(i, 1);
-      }
-    }
-    for (let i = fireworkLights.length - 1; i >= 0; i--) {
-      const entry = fireworkLights[i];
-      entry.age += delta;
-      const fade = clamp01(1 - entry.age / entry.life);
-      entry.light.intensity = entry.power * fade * fade;
-      if (fade <= 0) {
-        scene.remove(entry.light);
-        fireworkLights.splice(i, 1);
       }
     }
     for (let i = oceanReflectionGroups.length - 1; i >= 0; i--) {
@@ -1525,11 +1561,14 @@ export async function startWinterIntro({ onComplete = () => {}, preview = false 
   const resize = () => {
     const width = Math.max(1, window.innerWidth);
     const height = Math.max(1, window.innerHeight);
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, window.innerWidth < 620 ? 0.95 : 1.0));
+    renderPixelRatio = pixelRatioForViewport();
+    renderer.setPixelRatio(renderPixelRatio);
     renderer.setSize(width, height, false);
     camera.aspect = width / height;
     camera.fov = width < 620 ? 57 : 49;
     camera.updateProjectionMatrix();
+    smokeMaterial.uniforms.uViewportHeight.value = height * renderPixelRatio;
+    smokeMaterial.uniforms.uTanHalfFov.value = Math.tan(THREE.MathUtils.degToRad(camera.fov * 0.5));
   };
   window.addEventListener('resize', resize, { passive: true });
   resize();
@@ -1552,17 +1591,20 @@ export async function startWinterIntro({ onComplete = () => {}, preview = false 
     disposeAerialSalvos();
     disposeFireworkEffects();
     disposeGardenFadeMaterials();
+    scene.remove(smokePoints);
+    smokeGeometry.dispose();
+    smokeMaterial.dispose();
     smokeTexture.dispose();
     snowFlakeTexture.dispose();
     cityTexture.dispose();
-    for (const puff of smokePuffs) puff.sprite.material.dispose();
-    canvas.style.opacity = '0';
-    canvas.style.visibility = 'hidden';
+    smokePuffs.length = 0;
+    // Keep the final waterfront frame fully visible while Cosmos draws its
+    // first frame underneath. Both layers use the same waterfront photograph.
     window.requestAnimationFrame(() => {
       canvas.dataset.stage = 'complete';
-      canvas.remove();
       document.body.classList.remove('winter-intro-active');
       onComplete();
+      window.requestAnimationFrame(() => canvas.remove());
     });
   }
 
@@ -1588,25 +1630,21 @@ export async function startWinterIntro({ onComplete = () => {}, preview = false 
     updateCamera(seconds);
     updateAerialSalvos(seconds);
 
-    // Hold the complete waterfront panorama until the coloured bursts and
-    // their reflections have had time to bloom and fade, then crossfade to Cosmos.
+    // Move directly into Cosmos only after the final aerial shell, sparks,
+    // smoke and burst particles have naturally completed. No scene fade-out.
     const aerialShowFinished = panoramaStartAt !== null
       && seconds - panoramaStartAt >= AERIAL_SALVO_DURATION
       && aerialShells.length === 0;
+    const visibleEffectsDrained = fireworkParticles.length === 0
+      && fireworkFlashes.length === 0
+      && smokePuffs.length === 0
+      && sparkData.length === 0;
     canvas.dataset.aerialShowFinished = String(aerialShowFinished);
-    if (!preview && aerialShowFinished && lastExplosionAt !== null && seconds - lastExplosionAt >= PANORAMA_HOLD) {
-      if (fadeStart === null) {
-        fadeStart = performance.now();
-        canvas.dataset.stage = 'waterfront-panorama-handoff';
-        canvas.dataset.phase = 'waterfront-panorama-fade';
-        canvas.style.transition = 'none';
-      }
-      const fade = clamp01((performance.now() - fadeStart) / (FADE_DURATION * 1000));
-      canvas.style.opacity = String(1 - smooth(fade));
-      if (fade >= 1) {
-        finishHandoff();
-        return;
-      }
+    canvas.dataset.visibleEffectsDrained = String(visibleEffectsDrained);
+    if (!preview && aerialShowFinished && visibleEffectsDrained) {
+      renderer.render(scene, camera);
+      finishHandoff();
+      return;
     }
     if (!hasRenderedGarden) {
       scene.background = new THREE.Color(0x071522);
@@ -1651,6 +1689,12 @@ export async function startWinterIntro({ onComplete = () => {}, preview = false 
       disposeAerialSalvos();
       disposeFireworkEffects();
       disposeGardenFadeMaterials();
+      scene.remove(smokePoints);
+      smokeGeometry.dispose();
+      smokeMaterial.dispose();
+      smokeTexture.dispose();
+      smokePuffs.length = 0;
+      snowFlakeTexture.dispose();
       cityTexture.dispose();
       dracoLoader.dispose();
       canvas.remove();

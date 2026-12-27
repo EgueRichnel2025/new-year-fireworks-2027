@@ -132,7 +132,7 @@ test('the visible fuse revision bypasses stale cached garden assets and scripts'
   const revision = '20261227-fuse-centered-10';
   assert.ok(moduleSource.includes(`city-winter-garden.glb?v=${revision}`));
   assert.ok(previewModuleSource.includes(`city-winter-garden.glb?v=${revision}`));
-  assert.ok(html.includes('winter-intro.js?v=20261227-continuous-waterfront-salvos-21'));
+  assert.ok(html.includes('winter-intro.js?v=20261227-fluid-direct-cosmos-23'));
   assert.ok(previewHtml.includes(`city-garden-preview.js?v=${revision}`));
 });
 
@@ -212,27 +212,27 @@ test('the four rockets launch together before the camera reveals the waterfront 
   assert.match(moduleSource, /camera.position.lerp\(desiredCamera, 1 - Math.exp\(-deltaForCamera \* 1\.35\)\)/);
   assert.doesNotMatch(moduleSource, /const leader = rockets\[0\]/);
   assert.match(moduleSource, /FOLLOW_DURATION = 3\.15/);
-  assert.ok(moduleSource.includes('PANORAMA_HOLD = 1.15'));
-  assert.ok(moduleSource.includes('FADE_DURATION = 2.25'));
-  assert.ok(moduleSource.includes('lastExplosionAt !== null'));
-  assert.ok(moduleSource.includes("canvas.dataset.stage = 'waterfront-panorama-handoff'"));
+  assert.ok(moduleSource.includes('const visibleEffectsDrained = fireworkParticles.length === 0'));
+  assert.ok(moduleSource.includes('if (!preview && aerialShowFinished && visibleEffectsDrained)'));
+  assert.ok(moduleSource.includes('window.requestAnimationFrame(() => canvas.remove())'));
+  assert.doesNotMatch(moduleSource, /FADE_DURATION|PANORAMA_HOLD|canvas\.style\.opacity/);
   assert.match(moduleSource, /onComplete\(\)/);
   assert.match(inlineScript, /window\.startCosmosShow=\(\)=>/);
 });
 
 test('all four rockets create coloured 3D bursts with particles, flashes and ocean reflections', () => {
   assert.ok(moduleSource.includes('const fireworkPalette = [0xff3d5b, 0x58aaff, 0x49e6a3, 0xc47bff]'));
-  assert.ok(moduleSource.includes('const fireworkCapacity = 4 * 192'));
+  assert.ok(moduleSource.includes('const fireworkCapacity = 4 * 160 + 12 * 80'));
   assert.ok(moduleSource.includes('const mobileScale = window.innerWidth < 620 ? 0.62 : 1'));
-  assert.ok(moduleSource.includes('size: 0.31'));
+  assert.ok(moduleSource.includes('size: 0.29'));
   assert.ok(moduleSource.includes('const fireworkStreaks = new THREE.LineSegments(fireworkStreakGeometry, fireworkStreakMaterial)'));
   assert.ok(moduleSource.includes('fireworkStreakGeometry.setDrawRange(0, fireworkParticles.length * 2)'));
-  assert.ok(moduleSource.includes('particleLife = [2.75, 3.65]'));
+  assert.ok(moduleSource.includes('particleLife = [2.65, 3.35]'));
   assert.ok(moduleSource.includes('vertexColors: true'));
   assert.ok(moduleSource.includes('function launchFireworkBurst('));
   assert.ok(moduleSource.includes('projectile.userData.exploded = true'));
   assert.ok(moduleSource.includes('canvas.dataset.fireworkExplosions = String(explosionCount)'));
-  assert.ok(moduleSource.includes('new THREE.PointLight(colorHex, 28, 25, 2)'));
+  assert.doesNotMatch(moduleSource, /new THREE\.PointLight\(colorHex/);
   assert.ok(moduleSource.includes('function addOceanReflection(index, origin, colorHex)'));
   assert.ok(moduleSource.includes('Ocean_Firework_Reflection_'));
   assert.ok(moduleSource.includes('cityBackdrop.position.z + 0.065'));
@@ -251,7 +251,6 @@ test('the explosion camera frames the city and water photograph before a delayed
   assert.ok(moduleSource.includes('camera.position.lerpVectors(panoramaStartPosition, panoramaPosition, transition)'));
   assert.ok(moduleSource.includes('cameraTarget.lerpVectors(panoramaStartTarget, panoramaTarget, transition)'));
   assert.ok(moduleSource.includes("'ocean-city-panorama'"));
-  assert.ok(moduleSource.includes('PANORAMA_HOLD = 1.15'));
   assert.ok(moduleSource.includes('firstExplosionAt = seconds'));
   assert.ok(moduleSource.includes('gardenFadeMaterials'));
   assert.ok(moduleSource.includes('gardenFadeProgress'));
@@ -260,7 +259,6 @@ test('the explosion camera frames the city and water photograph before a delayed
   assert.ok(moduleSource.includes('material.opacity = fuseFadeBaseOpacities[index] * fuseOpacity'));
   assert.ok(moduleSource.includes('cityBackdrop.rotation.x = -Math.asin(cameraElevationRatio) * transition'));
   assert.ok(moduleSource.includes('(seconds - panoramaStartAt) / 1.35'));
-  assert.ok(moduleSource.includes('lastExplosionAt = seconds'));
 });
 
 test('the waterfront finale keeps launching new 3D salvos while earlier bursts are still fading', () => {
@@ -271,16 +269,17 @@ test('the waterfront finale keeps launching new 3D salvos while earlier bursts a
   assert.ok(moduleSource.includes('function launchAerialSalvo(seconds)'));
   assert.ok(moduleSource.includes('function updateAerialSalvos(seconds)'));
   assert.ok(moduleSource.includes('screenPointOnWaterfrontPlane(x, 0.91)'));
-  assert.ok(moduleSource.includes('particleCount: 112'));
-  assert.ok(moduleSource.includes('particleLife: [2.4, 3.05]'));
+  assert.ok(moduleSource.includes('particleCount: 80'));
+  assert.ok(moduleSource.includes('particleLife: [2.4, 2.95]'));
   assert.ok(moduleSource.includes('updateAerialSalvos(seconds)'));
   assert.ok(moduleSource.includes('canvas.dataset.aerialSalvosLaunched = String(aerialSalvoCount)'));
   assert.ok(moduleSource.includes('canvas.dataset.aerialSalvosActive = String(aerialShells.length)'));
   assert.ok(moduleSource.includes('const aerialShowFinished = panoramaStartAt !== null'));
   assert.ok(moduleSource.includes('seconds - panoramaStartAt >= AERIAL_SALVO_DURATION'));
   assert.ok(moduleSource.includes('aerialShells.length === 0'));
-  assert.ok(moduleSource.includes('if (!preview && aerialShowFinished && lastExplosionAt !== null'));
-  assert.ok(inlineScript.includes("setTimeout(()=>burst(w*.69,h*.29,activePalette,1.05,'chrysanthemum'),90)"));
+  assert.ok(moduleSource.includes('if (!preview && aerialShowFinished && visibleEffectsDrained)'));
+  assert.ok(inlineScript.includes("burst(w*.69,h*.29,activePalette,1.05,'chrysanthemum')"));
+  assert.doesNotMatch(inlineScript, /setTimeout\(\(\)=>burst\(w\*\.69,h\*\.29/);
 });
 
 test('the firework particle renderer uses dynamic GPU buffers and constant-time particle removal', () => {
@@ -289,11 +288,50 @@ test('the firework particle renderer uses dynamic GPU buffers and constant-time 
   assert.ok(moduleSource.includes('const damping = Math.max(0, 1 - particle.drag * delta)'));
   assert.ok(moduleSource.includes('fireworkParticles[i] = fireworkParticles[fireworkParticles.length - 1]'));
   assert.ok(moduleSource.includes('sparkData[i] = sparkData[sparkData.length - 1]'));
-  assert.ok(moduleSource.includes('window.innerWidth < 620 ? 0.95 : 1.0'));
-  assert.ok(moduleSource.includes('const fireworkCapacity = 4 * 192 + 10 * 112'));
+  assert.ok(moduleSource.includes('const pixelRatioForViewport = () =>'));
+  assert.ok(moduleSource.includes('(lowPowerDevice ? 0.7 : 0.78)'));
+  assert.ok(moduleSource.includes('(lowPowerDevice ? 0.8 : 0.88)'));
+  assert.ok(moduleSource.includes('const fireworkCapacity = 4 * 160 + 12 * 80'));
   assert.ok(moduleSource.includes('function pushFireworkParticle(particle)'));
   assert.ok(moduleSource.includes('fireworkParticles[fireworkCapacity - 1] = particle'));
   assert.ok(moduleSource.includes('canvas.dataset.fireworkParticleCapacity = String(fireworkCapacity)'));
+});
+
+test('smoke uses one pooled GPU point cloud instead of per-puff sprite draw calls', () => {
+  assert.ok(moduleSource.includes('const smokePuffCapacity = reducedMotion ? 18 : (window.innerWidth < 620 ? 24 : 36)'));
+  assert.ok(moduleSource.includes('const smokePoints = new THREE.Points(smokeGeometry, smokeMaterial)'));
+  assert.ok(moduleSource.includes('new THREE.ShaderMaterial('));
+  assert.ok(moduleSource.includes('smokeGeometry.setDrawRange(0, smokePuffs.length)'));
+  assert.ok(moduleSource.includes('smokeGeometry.attributes.aOpacity.needsUpdate = true'));
+  assert.doesNotMatch(moduleSource, /smokeMaterial\.clone\(\)|new THREE\.Sprite\(spriteMaterial\)/);
+});
+
+test('the 3D finale hands off on the same waterfront frame with no fade-to-another-scene', () => {
+  assert.ok(moduleSource.includes('const visibleEffectsDrained = fireworkParticles.length === 0'));
+  assert.ok(moduleSource.includes('&& fireworkFlashes.length === 0'));
+  assert.ok(moduleSource.includes('&& smokePuffs.length === 0'));
+  assert.ok(moduleSource.includes('&& sparkData.length === 0'));
+  assert.ok(moduleSource.includes('renderer.render(scene, camera);'));
+  assert.ok(moduleSource.includes('finishHandoff();'));
+  assert.ok(moduleSource.includes("document.body.classList.remove('winter-intro-active')"));
+  assert.ok(moduleSource.includes('onComplete();'));
+  assert.ok(moduleSource.includes('window.requestAnimationFrame(() => canvas.remove())'));
+  assert.doesNotMatch(moduleSource, /FADE_DURATION|PANORAMA_HOLD|canvas\.style\.opacity|canvas\.style\.visibility/);
+});
+
+test('the Cosmos 2D particle engine reuses cached sprites instead of rebuilding gradients per spark', () => {
+  assert.ok(inlineScript.includes('function getParticleStamp(color)'));
+  assert.ok(inlineScript.includes('function getSmokeStamp(tint)'));
+  assert.ok(inlineScript.includes('this.stamp=getParticleStamp(color)'));
+  assert.ok(inlineScript.includes('ctx.drawImage(this.stamp'));
+  assert.ok(inlineScript.includes('ctx.drawImage(this.stamp,this.x-radius,this.y-radius,radius*2,radius*2)'));
+  assert.ok(inlineScript.includes('const sparkParticleLimit=reduced?360:(w<600?560:900)'));
+  assert.ok(inlineScript.includes('const limit=reduced?18:(w<600?28:42)'));
+  assert.ok(inlineScript.includes('const maxSparks=options.maxSparks||(w<600?1700:2900)'));
+  assert.ok(inlineScript.includes('previousX:x,previousY:y'));
+  assert.ok(inlineScript.includes('this.previousX=this.x;this.previousY=this.y'));
+  const sparkClass = inlineScript.split('class Spark{')[1].split('class CrossetteSpark')[0];
+  assert.doesNotMatch(sparkClass, /this\.trail/);
 });
 
 test('the live loading percentage and progress bar reach 100 only after the garden renders', () => {
