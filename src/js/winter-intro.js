@@ -19,6 +19,7 @@ export async function startWinterIntro({ onComplete = () => {}, preview = false 
   if (!canvas) throw new Error('Missing #winterScene canvas');
   canvas.dataset.stage = 'loading';
   const poster = document.getElementById('winterPoster');
+  const interactionHint = document.getElementById('winterInteractionHint');
 
   let renderer;
   try {
@@ -349,21 +350,183 @@ export async function startWinterIntro({ onComplete = () => {}, preview = false 
   head.position.y = 0.402;
   match.add(head);
   const matchFlame = createFlame(0xff6d22, 0xffe9ae, 0.75);
-  matchFlame.position.set(0, 0.49, 0);
-  match.add(matchFlame);
-  const matchGlow = new THREE.PointLight(0xff8c38, 2.2, 3.4, 2);
-  matchGlow.position.set(0, 0.49, 0);
-  match.add(matchGlow);
+  matchFlame.visible = false;
+  scene.add(matchFlame);
+  const matchGlow = new THREE.PointLight(0xff8c38, 0, 3.4, 2);
+  scene.add(matchGlow);
+
+  // Invisible enlarged hit target makes the small physical match usable on touch screens.
+  const matchHitArea = new THREE.Mesh(
+    new THREE.SphereGeometry(0.39, 14, 10),
+    new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0, colorWrite: false, depthWrite: false })
+  );
+  matchHitArea.position.set(0, 0.035, 0);
+  match.add(matchHitArea);
   scene.add(match);
 
-  const matchHeadStart = new THREE.Vector3(-5.05, surfaceY(-5.05, 12.05) + 0.92, 12.05);
+  // The match begins beside the centered lead, on the camera-facing side of the path.
+  const matchHeadStart = new THREE.Vector3(1.28, fuseSurfaceY(1.28, 16.2) + 0.055, 16.2);
+  const matchHeadPosition = matchHeadStart.clone();
   const matchDirection = fuseStart.clone().sub(matchHeadStart).normalize();
-  const matchQuaternion = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), matchDirection);
-  function setMatchHeadPosition(headPosition) {
-    match.position.copy(headPosition).addScaledVector(matchDirection, -0.402);
+  const matchQuaternion = new THREE.Quaternion();
+  let matchLit = false;
+  let matchDragging = false;
+  let activeMatchPointerId = null;
+  let ignitionStartedAt = null;
+  let lastMatchSparkTime = 0;
+  const matchDragOffset = new THREE.Vector3();
+
+  function setMatchHeadPosition(headPosition, faceFuse = false) {
+    matchHeadPosition.copy(headPosition);
+    if (faceFuse) {
+      const towardFuse = fuseStart.clone().sub(matchHeadPosition);
+      if (towardFuse.lengthSq() > 0.0001) matchDirection.copy(towardFuse.normalize());
+      matchQuaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), matchDirection);
+    }
+    match.position.copy(matchHeadPosition).addScaledVector(matchDirection, -0.402);
     match.quaternion.copy(matchQuaternion);
   }
-  setMatchHeadPosition(matchHeadStart);
+  setMatchHeadPosition(matchHeadStart, true);
+
+  function setInteractionHint(message, hidden = false) {
+    if (!interactionHint) return;
+    interactionHint.textContent = message;
+    interactionHint.hidden = hidden;
+  }
+
+  const pointerRaycaster = new THREE.Raycaster();
+  const pointerNdc = new THREE.Vector2();
+  function setPointerRay(event) {
+    const rect = canvas.getBoundingClientRect();
+    if (!rect.width || !rect.height) return false;
+    pointerNdc.set(
+      ((event.clientX - rect.left) / rect.width) * 2 - 1,
+      -((event.clientY - rect.top) / rect.height) * 2 + 1
+    );
+    pointerRaycaster.setFromCamera(pointerNdc, camera);
+    return true;
+  }
+
+  function pointerHitsMatch(event) {
+    return setPointerRay(event) && pointerRaycaster.intersectObject(matchHitArea, false).length > 0;
+  }
+
+  function pointerGroundPoint(event) {
+    if (!ground || !setPointerRay(event)) return null;
+    const hit = pointerRaycaster.intersectObject(ground, false)[0];
+    return hit ? hit.point.clone() : null;
+  }
+
+  function lightMatch() {
+    if (matchLit || ignitionStartedAt !== null) return;
+    matchLit = true;
+    matchFlame.position.copy(matchHeadPosition).add(new THREE.Vector3(0, 0.035, 0));
+    matchFlame.quaternion.identity();
+    matchFlame.visible = true;
+    matchGlow.position.copy(matchHeadPosition).add(new THREE.Vector3(0, 0.12, 0));
+    matchGlow.intensity = 2.8;
+    canvas.dataset.matchState = 'lit';
+    canvas.dataset.phase = 'match-lit-awaiting-drag';
+    setInteractionHint('Faites glisser l’allumette jusqu’à la mèche centrale.');
+  }
+
+  function igniteAtMainFuse() {
+    if (ignitionStartedAt !== null) return;
+    setMatchHeadPosition(fuseStart.clone().add(new THREE.Vector3(0, 0.055, 0)), true);
+    ignitionStartedAt = timelineSeconds;
+    matchDragging = false;
+    if (activeMatchPointerId !== null) {
+      try {
+        if (canvas.hasPointerCapture(activeMatchPointerId)) canvas.releasePointerCapture(activeMatchPointerId);
+      } catch {}
+      activeMatchPointerId = null;
+    }
+    match.visible = false;
+    matchFlame.visible = false;
+    matchGlow.intensity = 0;
+    canvas.dataset.matchState = 'contact';
+    canvas.dataset.phase = 'match-contact';
+    canvas.dataset.ignitionStartedAt = ignitionStartedAt.toFixed(3);
+    canvas.style.cursor = 'default';
+    setInteractionHint('La mèche s’allume…');
+    window.setTimeout(() => setInteractionHint('', true), 1450);
+  }
+
+  function handleMatchPointerDown(event) {
+    if (ignitionStartedAt !== null || !pointerHitsMatch(event)) return;
+    event.preventDefault();
+    canvas.focus({ preventScroll: true });
+    if (!matchLit) {
+      lightMatch();
+      return;
+    }
+    matchDragging = true;
+    activeMatchPointerId = event.pointerId;
+    const groundPoint = pointerGroundPoint(event);
+    if (groundPoint) matchDragOffset.set(
+      matchHeadPosition.x - groundPoint.x,
+      0,
+      matchHeadPosition.z - groundPoint.z
+    );
+    try { canvas.setPointerCapture(event.pointerId); } catch {}
+    canvas.dataset.matchState = 'dragging';
+    canvas.dataset.phase = 'match-dragging';
+    setInteractionHint('Approchez la tête de l’allumette de l’extrémité de la mèche.');
+  }
+
+  function handleMatchPointerMove(event) {
+    if (matchDragging && event.pointerId === activeMatchPointerId) {
+      event.preventDefault();
+      const groundPoint = pointerGroundPoint(event);
+      if (!groundPoint) return;
+      const target = new THREE.Vector3(
+        groundPoint.x + matchDragOffset.x,
+        0,
+        groundPoint.z + matchDragOffset.z
+      );
+      target.y = fuseSurfaceY(target.x, target.z) + 0.055;
+      setMatchHeadPosition(target, true);
+      if (Math.hypot(target.x - fuseStart.x, target.z - fuseStart.z) < 0.46) {
+        igniteAtMainFuse();
+      }
+      return;
+    }
+    if (pointerHitsMatch(event)) canvas.style.cursor = matchLit ? 'grab' : 'pointer';
+    else canvas.style.cursor = 'default';
+  }
+
+  function endMatchDrag(event) {
+    if (!matchDragging || event.pointerId !== activeMatchPointerId) return;
+    matchDragging = false;
+    activeMatchPointerId = null;
+    try {
+      if (canvas.hasPointerCapture(event.pointerId)) canvas.releasePointerCapture(event.pointerId);
+    } catch {}
+    if (ignitionStartedAt === null) {
+      canvas.dataset.matchState = 'lit';
+      canvas.dataset.phase = 'match-lit-awaiting-drag';
+      setInteractionHint('Faites glisser l’allumette jusqu’à la mèche centrale.');
+    }
+  }
+
+  function handleMatchKeyDown(event) {
+    if (event.code !== 'Enter' && event.code !== 'Space') return;
+    event.preventDefault();
+    if (!matchLit) lightMatch();
+    else igniteAtMainFuse();
+  }
+
+  canvas.addEventListener('pointerdown', handleMatchPointerDown);
+  canvas.addEventListener('pointermove', handleMatchPointerMove);
+  canvas.addEventListener('pointerup', endMatchDrag);
+  canvas.addEventListener('pointercancel', endMatchDrag);
+  function handleMatchPointerLeave() {
+    if (!matchDragging) canvas.style.cursor = 'default';
+  }
+  canvas.addEventListener('pointerleave', handleMatchPointerLeave);
+  canvas.addEventListener('keydown', handleMatchKeyDown);
+  canvas.dataset.matchState = 'unlit';
+  canvas.dataset.phase = 'match-awaiting-light';
 
   // Four separate launch projectiles exported by Blender retain their individual pivots.
   const rockets = rocketXs.map((x, index) => {
@@ -482,11 +645,10 @@ export async function startWinterIntro({ onComplete = () => {}, preview = false 
   let fadeStart = null;
   let finished = false;
   let disposed = false;
-  const MAIN_START = 2.45;
+  const MAIN_DELAY = 0.18;
   const MAIN_DURATION = 3.35;
   const BRANCH_INTERVAL = 0.88;
   const BRANCH_DURATION = 0.76;
-  const LAST_BRANCH_END = MAIN_START + MAIN_DURATION + BRANCH_INTERVAL * 3 + BRANCH_DURATION;
   const FOLLOW_DURATION = 3.15;
   const FADE_DURATION = 1.55;
 
@@ -509,7 +671,15 @@ export async function startWinterIntro({ onComplete = () => {}, preview = false 
   }
 
   function updateFuse(seconds) {
-    const mainProgress = clamp01((seconds - MAIN_START) / MAIN_DURATION);
+    if (ignitionStartedAt === null) {
+      mainCord.setProgress(0);
+      for (const branch of branchCords) branch.setProgress(0);
+      emberLight.intensity = 0;
+      return;
+    }
+
+    const mainStart = ignitionStartedAt + MAIN_DELAY;
+    const mainProgress = clamp01((seconds - mainStart) / MAIN_DURATION);
     mainCord.setProgress(mainProgress);
     if (mainProgress > 0 && mainProgress < 1) {
       canvas.dataset.phase = 'main-fuse';
@@ -526,7 +696,7 @@ export async function startWinterIntro({ onComplete = () => {}, preview = false 
       }
     }
     for (let index = 0; index < branchCords.length; index++) {
-      const branchStart = MAIN_START + MAIN_DURATION + index * BRANCH_INTERVAL;
+      const branchStart = mainStart + MAIN_DURATION + index * BRANCH_INTERVAL;
       const progress = clamp01((seconds - branchStart) / BRANCH_DURATION);
       branchCords[index].setProgress(progress);
       if (progress > 0 && progress < 1) {
@@ -542,8 +712,8 @@ export async function startWinterIntro({ onComplete = () => {}, preview = false 
       }
       if (progress >= 1) beginBranchLaunch(index, seconds);
     }
-    if (mainProgress >= 1 && seconds < MAIN_START + MAIN_DURATION + 0.25) emberLight.intensity *= 0.65;
-    if (mainProgress >= 1 && seconds >= MAIN_START + MAIN_DURATION && seconds < MAIN_START + MAIN_DURATION + 0.25) {
+    if (mainProgress >= 1 && seconds < mainStart + MAIN_DURATION + 0.25) emberLight.intensity *= 0.65;
+    if (mainProgress >= 1 && seconds >= mainStart + MAIN_DURATION && seconds < mainStart + MAIN_DURATION + 0.25) {
       const point = junction;
       emitSparks(point, 8, 1.05);
       addSmoke(point, 0.2);
@@ -551,17 +721,17 @@ export async function startWinterIntro({ onComplete = () => {}, preview = false 
   }
 
   function updateMatch(seconds) {
-    const matchProgress = smooth(seconds / 2.45);
-    canvas.dataset.phase = matchProgress < 1 ? 'match-approach' : 'match-contact';
-    const point = matchHeadStart.clone().lerp(fuseStart, matchProgress);
-    setMatchHeadPosition(point);
+    if (!matchLit || ignitionStartedAt !== null) return;
     const flicker = 0.9 + Math.sin(seconds * 21) * 0.08 + Math.sin(seconds * 37) * 0.035;
+    matchFlame.position.copy(matchHeadPosition).add(new THREE.Vector3(0, 0.035, 0));
+    matchFlame.quaternion.identity();
     matchFlame.scale.set(flicker, flicker * (0.997 + Math.sin(seconds * 11) * 0.003), flicker);
-    matchGlow.intensity = 1.8 + flicker * 1.4;
-    if (seconds > 1.75 && seconds < MAIN_START && Math.random() < 0.36) {
-      emitSparks(point, 1, 0.42);
+    matchGlow.position.copy(matchHeadPosition).add(new THREE.Vector3(0, 0.12, 0));
+    matchGlow.intensity = 2.6 + flicker * 0.7;
+    if (seconds - lastMatchSparkTime > 0.22) {
+      emitSparks(matchHeadPosition, 1, 0.28);
+      lastMatchSparkTime = seconds;
     }
-    // Hold the spent match just above the ignition point; it never disappears into the snow.
   }
 
   function updateRockets(seconds, delta) {
@@ -673,7 +843,7 @@ export async function startWinterIntro({ onComplete = () => {}, preview = false 
   canvas.dataset.frames = '0';
   canvas.dataset.time = '0';
   canvas.dataset.rocketsLaunched = '0';
-  canvas.dataset.phase = 'match-approach';
+  canvas.dataset.phase = 'match-awaiting-light';
   const resize = () => {
     const width = Math.max(1, window.innerWidth);
     const height = Math.max(1, window.innerHeight);
@@ -690,6 +860,13 @@ export async function startWinterIntro({ onComplete = () => {}, preview = false 
     if (finished || disposed) return;
     finished = true;
     window.removeEventListener('resize', resize);
+    canvas.removeEventListener('pointerdown', handleMatchPointerDown);
+    canvas.removeEventListener('pointermove', handleMatchPointerMove);
+    canvas.removeEventListener('pointerup', endMatchDrag);
+    canvas.removeEventListener('pointercancel', endMatchDrag);
+    canvas.removeEventListener('pointerleave', handleMatchPointerLeave);
+    canvas.removeEventListener('keydown', handleMatchKeyDown);
+    setInteractionHint('', true);
     renderer.setAnimationLoop(null);
     renderer.dispose();
     dracoLoader.dispose();
@@ -748,6 +925,7 @@ export async function startWinterIntro({ onComplete = () => {}, preview = false 
       hasRenderedGarden = true;
       canvas.dataset.stage = 'garden';
       if (poster) poster.classList.add('is-ready');
+      if (!preview) setInteractionHint('Touchez l’allumette pour l’allumer.');
       if (preview) {
         window.__winterGardenReady = true;
         renderer.setAnimationLoop(null);
@@ -765,6 +943,13 @@ export async function startWinterIntro({ onComplete = () => {}, preview = false 
     dispose() {
       disposed = true;
       window.removeEventListener('resize', resize);
+      canvas.removeEventListener('pointerdown', handleMatchPointerDown);
+      canvas.removeEventListener('pointermove', handleMatchPointerMove);
+      canvas.removeEventListener('pointerup', endMatchDrag);
+      canvas.removeEventListener('pointercancel', endMatchDrag);
+      canvas.removeEventListener('pointerleave', handleMatchPointerLeave);
+      canvas.removeEventListener('keydown', handleMatchKeyDown);
+      setInteractionHint('', true);
       renderer.setAnimationLoop(null);
       renderer.dispose();
       cityTexture.dispose();
@@ -782,6 +967,8 @@ function finishFallback() {
   const poster = document.getElementById('winterPoster');
   if (canvas) canvas.remove();
   if (poster) poster.remove();
+  const interactionHint = document.getElementById('winterInteractionHint');
+  if (interactionHint) interactionHint.remove();
   document.body.classList.remove('winter-intro-active');
   if (typeof window.startCosmosShow === 'function') window.startCosmosShow();
 }
