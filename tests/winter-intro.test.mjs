@@ -34,13 +34,15 @@ test('the Blender source and exported GLB are committed assets', () => {
     ['assets/3d/textures/snow-albedo.jpg', 10_000],
     ['assets/3d/textures/snow-normal.png', 100_000],
   ]) {
-    assert.ok(existsSync(asset(file)), `missing 3D asset ${file}`);
-    assert.ok(statSync(asset(file)).size > minimumBytes, `3D asset is unexpectedly small: ${file}`);
+    assert.ok(existsSync(asset(file)), 'missing 3D asset ' + file);
+    assert.ok(statSync(asset(file)).size > minimumBytes, '3D asset is unexpectedly small: ' + file);
   }
   assert.match(blenderSource, /Park_Snowy_Oak_/);
-  assert.match(blenderSource, /MortarTube_\{index:02d\}/);
-  assert.match(blenderSource, /RocketProjectile_\{index:02d\}/);
-  assert.match(moduleSource, /city-winter-garden\.glb/);
+  assert.match(blenderSource, /grounded_stick_firework_rocket/);
+  assert.ok(blenderSource.includes('RocketWoodenStick_{index:02d}'));
+  assert.ok(blenderSource.includes('RocketProjectile_{index:02d}'));
+  assert.doesNotMatch(blenderSource, /MortarTube_|MortarRack_|firework_mortar_tube/);
+  assert.ok(moduleSource.includes('city-winter-garden.glb'));
   assert.match(blenderSource, /export_draco_mesh_compression_enable=True/);
 });
 
@@ -58,20 +60,23 @@ test('the exported GLB uses Draco mesh compression and remains phone-friendly', 
   assert.ok(file.length < 8_000_000, 'the compressed garden should stay below 8 MB');
 });
 
-test('the park contains mature snowy oaks, a snow field, four launch tubes and four projectiles', () => {
+test('the park contains mature snowy oaks, a snow field and four grounded stick rockets', () => {
   assert.match(moduleSource, /SnowField_RollingSnow/);
-  assert.match(moduleSource, /getObjectByName\(`RocketProjectile_/);
+  assert.match(moduleSource, /getObjectByName/);
+  assert.match(moduleSource, /RocketProjectile_/);
   assert.match(blenderSource, /Park_Snowy_Oak_/);
-  assert.match(blenderSource, /snowy-winter-oak-tree\.glb/);
-  assert.match(blenderSource, /tube_xs = \[-3\.15, -1\.05, 1\.05, 3\.15\]/);
-  assert.match(blenderSource, /MortarTube_\{index:02d\}/);
-  assert.match(blenderSource, /RocketProjectile_\{index:02d\}/);
+  assert.ok(blenderSource.includes('snowy-winter-oak-tree.glb'));
+  assert.ok(blenderSource.includes('rocket_xs = [-5.8, -3.7, 3.7, 5.8]'));
+  assert.ok(blenderSource.includes('RocketProjectile_{index:02d}'));
+  assert.ok(blenderSource.includes('RocketWoodenStick_{index:02d}'));
+  assert.doesNotMatch(blenderSource, /MortarTube_|MortarRack_/);
+  assert.ok(moduleSource.includes('const rocketDepth = 10.8'));
+  assert.match(moduleSource, /Park_Furniture_and_Rocket_Details/);
   assert.match(blenderSource, /ParkLampGlow_/);
 });
 
-
 test('the production intro loads the winter park GLB and the existing city-night backdrop', () => {
-  assert.match(moduleSource, /city-winter-garden\.glb/);
+  assert.ok(moduleSource.includes('city-winter-garden.glb'));
   assert.match(moduleSource, /city-night-background\.webp/);
   assert.match(moduleSource, /cityBackdrop\.position\.set\(0, 6\.8, -13\.55\)/);
   assert.match(moduleSource, /new THREE\.Vector3\(0, 5\.25, 25\.8\)/);
@@ -87,14 +92,15 @@ test('the match is a physical 3D object with no hand or character asset', () => 
   assert.doesNotMatch(moduleSource, /handMatchImage|drawMatchHand|hand-lit-match|hand\.svg/i);
 });
 
-test('the main fuse ignites before the four branches and launches the four projectiles', () => {
+test('one shared ground fuse feeds four rocket branches and launches the rockets', () => {
   assert.match(moduleSource, /Main braided ignition fuse/);
-  assert.match(moduleSource, /Mortar branch fuse/);
-  assert.match(moduleSource, /MAIN_START = 2\.45/);
-  assert.match(moduleSource, /MAIN_DURATION = 3\.35/);
-  assert.match(moduleSource, /BRANCH_INTERVAL = 0\.88/);
-  assert.match(moduleSource, /branchCords\[index\]\.setProgress\(progress\)/);
-  assert.match(moduleSource, /beginBranchLaunch\(index, seconds\)/);
+  assert.match(moduleSource, /Rocket branch fuse/);
+  assert.match(moduleSource, /One shared lead lies on the snow/);
+  assert.ok(moduleSource.includes('MAIN_START = 2.45'));
+  assert.ok(moduleSource.includes('MAIN_DURATION = 3.35'));
+  assert.ok(moduleSource.includes('BRANCH_INTERVAL = 0.88'));
+  assert.ok(moduleSource.includes('branchCords[index].setProgress(progress)'));
+  assert.ok(moduleSource.includes('beginBranchLaunch(index, seconds)'));
   assert.match(moduleSource, /RocketProjectile_/);
 });
 
