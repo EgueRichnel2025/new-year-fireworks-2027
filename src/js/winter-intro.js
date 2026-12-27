@@ -2,7 +2,7 @@ import * as THREE from '../../assets/vendor/three/build/three.module.js';
 import { GLTFLoader } from '../../assets/vendor/three/examples/jsm/loaders/GLTFLoader.js';
 import { DRACOLoader } from '../../assets/vendor/three/examples/jsm/loaders/DRACOLoader.js';
 
-const MODEL_URL = '../../assets/3d/city-winter-garden.glb?v=20261227-fuse-raised-clearance-09';
+const MODEL_URL = '../../assets/3d/city-winter-garden.glb?v=20261227-fuse-centered-10';
 const TAU = Math.PI * 2;
 const clamp01 = (value) => Math.max(0, Math.min(1, value));
 const smooth = (value) => { const t = clamp01(value); return t * t * (3 - 2 * t); };
@@ -189,12 +189,12 @@ export async function startWinterIntro({ onComplete = () => {}, preview = false 
   };
 
   // The common knot and all branches stay on the camera-facing side of the rocket row.
-  const fuseStart = new THREE.Vector3(-3.55, fuseSurfaceY(-3.55, 16.2), 16.2);
+  const fuseStart = new THREE.Vector3(0, fuseSurfaceY(0, 16.2), 16.2);
   const junction = new THREE.Vector3(0, fuseSurfaceY(0, 14.2), 14.2);
   const mainFuse = drapeFuseCurve(new THREE.CatmullRomCurve3([
     fuseStart,
-    new THREE.Vector3(-3.15, fuseSurfaceY(-3.15, 15.45), 15.45),
-    new THREE.Vector3(-1.85, fuseSurfaceY(-1.85, 14.7), 14.7),
+    new THREE.Vector3(0, fuseSurfaceY(0, 15.45), 15.45),
+    new THREE.Vector3(0, fuseSurfaceY(0, 14.7), 14.7),
     junction,
   ], false, 'centripetal', 0.32));
 
