@@ -73,7 +73,7 @@ function playFireworkSound(kind,now){
 
 const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
 let w=0,h=0,dpr=1,last=0,nextAuto=0;
-const rockets=[],particles=[],rings=[],shellFlares=[],stars=[],buildings=[],waterGlints=[];
+const rockets=[],particles=[],smoke=[],rings=[],shellFlares=[],stars=[],buildings=[],waterGlints=[];
 const rand=(a,b)=>a+Math.random()*(b-a),pick=a=>a[Math.random()*a.length|0];
 const palettes=[
  ['#fff6d8','#ffd166','#ff9b54','#fff0a6'],
@@ -103,6 +103,37 @@ function makeCity(){
   });
  }
 }
+class SmokePuff{
+ constructor(x,y,scale=1){
+  this.x=x;this.y=y;this.vx=rand(-.42,.42);this.vy=rand(-1.05,-.24);
+  this.radius=rand(5,10)*scale;this.growth=rand(.012,.028)*scale;
+  this.life=rand(1250,2350);this.maxLife=this.life;this.opacity=rand(.42,.82);
+ }
+ update(dt){
+  const step=Math.min(dt/16.667,1.7);
+  this.x+=this.vx*step;this.y+=this.vy*step;
+  this.vx*=Math.pow(.994,step);this.vy*=Math.pow(.996,step);
+  this.radius+=this.growth*dt;this.life-=dt;
+ }
+ draw(){
+  const fade=Math.min(1,this.life/420)*Math.min(1,(this.maxLife-this.life)/150);
+  if(fade<=0)return;
+  const radius=this.radius;
+  const cloud=ctx.createRadialGradient(this.x-radius*.16,this.y-radius*.2,radius*.04,this.x,this.y,radius);
+  cloud.addColorStop(0,'rgba(134,145,158,.19)');
+  cloud.addColorStop(.38,'rgba(100,113,128,.13)');
+  cloud.addColorStop(.72,'rgba(71,88,108,.075)');
+  cloud.addColorStop(1,'rgba(45,61,82,0)');
+  ctx.globalAlpha=this.opacity*fade;ctx.fillStyle=cloud;
+  ctx.beginPath();ctx.arc(this.x,this.y,radius,0,Math.PI*2);ctx.fill();ctx.globalAlpha=1;
+ }
+}
+function emitSmoke(x,y,count,scale=1){
+ const limit=reduced?65:145;
+ for(let i=0;i<count&&smoke.length<limit;i++)
+  smoke.push(new SmokePuff(x+rand(-7,7)*scale,y+rand(-7,7)*scale,scale*rand(.72,1.28)));
+}
+
 function glow(x,y,r,color,alpha=1){
  const g=ctx.createRadialGradient(x,y,0,x,y,r);
  g.addColorStop(0,color);g.addColorStop(1,'transparent');
@@ -293,6 +324,7 @@ function addSpark(x,y,a,s,color,life,size,g=.045,drag=.987,gl=false){
 function burst(x,y,colors,power=1,style='peony'){
  playFireworkSound('burst',performance.now());
  const base=pick(colors),angleOffset=rand(0,Math.PI*2);
+ emitSmoke(x,y,Math.round(7*power),rand(.85,1.25));
  shellFlares.push({x,y,radius:rand(34,58)*power,life:520,maxLife:520,color:base});
  const n=Math.min(210,Math.round(rand(style==='chrysanthemum'?135:96,style==='chrysanthemum'?172:132)*power));
  // A short, hot centre flash replaces the artificial expanding outline.
@@ -341,6 +373,7 @@ class Rocket{
   if(this.trail.length>13)this.trail.length=13;
   this.x+=this.vx*s;this.y+=this.vy*s;this.vy+=.092*s;
   this.frame+=s;
+  if(this.frame%3< s)emitSmoke(this.x,this.y,1,.68);
   if(this.frame>1.2&&Math.random()<.48){
    addSpark(this.x+rand(-1,1),this.y+rand(1,5),rand(1.2,1.95),rand(.35,1.15),pick(['#fff9e8',this.colors[1],'#ffd28b']),rand(180,430),rand(.55,.95),.06,.965,true);
   }
@@ -377,6 +410,10 @@ addEventListener('keydown',e=>{if(e.code==='Space'){e.preventDefault();triggerUs
 function frame(now){
  const dt=Math.min(38,now-(last||now));last=now;
  drawNightCity(now);
+ for(let i=smoke.length-1;i>=0;i--){
+  const cloud=smoke[i];cloud.update(dt);cloud.draw();
+  if(cloud.life<=0)smoke.splice(i,1);
+ }
  if(now>nextAuto){
   nextAuto=now+(reduced?2600:rand(600,980));
   const launchX=rand(w*.10,w*.90),launchY=rand(h*.14,h*.48),power=rand(.88,1.18);
