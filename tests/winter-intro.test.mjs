@@ -132,7 +132,7 @@ test('the visible fuse revision bypasses stale cached garden assets and scripts'
   const revision = '20261227-fuse-centered-10';
   assert.ok(moduleSource.includes(`city-winter-garden.glb?v=${revision}`));
   assert.ok(previewModuleSource.includes(`city-winter-garden.glb?v=${revision}`));
-  assert.ok(html.includes(`winter-intro.js?v=${revision}`));
+  assert.ok(html.includes('winter-intro.js?v=20261227-interactive-match-11'));
   assert.ok(previewHtml.includes(`city-garden-preview.js?v=${revision}`));
 });
 
@@ -145,11 +145,28 @@ test('the match is a physical 3D object with no hand or character asset', () => 
   assert.doesNotMatch(moduleSource, /handMatchImage|drawMatchHand|hand-lit-match|hand\.svg/i);
 });
 
+test('the match requires a user touch to light and a drag to the centered fuse to ignite', () => {
+  assert.match(moduleSource, /const matchHeadStart = new THREE\.Vector3\(1\.28, fuseSurfaceY\(1\.28, 16\.2\)/);
+  assert.match(moduleSource, /matchFlame\.visible = false/);
+  assert.match(moduleSource, /function lightMatch\(\)/);
+  assert.match(moduleSource, /function igniteAtMainFuse\(\)/);
+  assert.match(moduleSource, /function handleMatchKeyDown\(event\)/);
+  assert.doesNotMatch(moduleSource, /matchHeadStart\.clone\(\)\.lerp/);
+  assert.match(html, /id="winterScene" tabindex="0" aria-label=/);
+  assert.match(moduleSource, /canvas\.addEventListener\('pointerdown', handleMatchPointerDown\)/);
+  assert.match(moduleSource, /canvas\.addEventListener\('pointermove', handleMatchPointerMove\)/);
+  assert.match(moduleSource, /pointerRaycaster\.intersectObject\(matchHitArea, false\)/);
+  assert.match(moduleSource, /Math\.hypot\(target\.x - fuseStart\.x, target\.z - fuseStart\.z\) < 0\.46/);
+  assert.match(moduleSource, /if \(ignitionStartedAt === null\) \{/);
+  assert.match(html, /pointer-events:auto;touch-action:none/);
+  assert.match(html, /id="winterInteractionHint" role="status"/);
+});
+
 test('one shared ground fuse feeds four rocket branches and launches the rockets', () => {
   assert.match(moduleSource, /Main braided ignition fuse/);
   assert.match(moduleSource, /Rocket branch fuse/);
   assert.match(moduleSource, /The common knot and all branches stay on the camera-facing side/);
-  assert.ok(moduleSource.includes('MAIN_START = 2.45'));
+  assert.ok(moduleSource.includes('MAIN_DELAY = 0.18'));
   assert.ok(moduleSource.includes('MAIN_DURATION = 3.35'));
   assert.ok(moduleSource.includes('BRANCH_INTERVAL = 0.88'));
   assert.ok(moduleSource.includes('branchCords[index].setProgress(progress)'));
