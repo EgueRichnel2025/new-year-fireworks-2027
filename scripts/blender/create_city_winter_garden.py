@@ -1076,12 +1076,16 @@ def add_static_braided_fuse(control_points, label, rises_to_rocket=False):
         ))
     return pieces
 
-# The accessible free end leads into the central junction.
-fuse_start = fuse_ground_point(-2.58, 2.12)
+# The accessible free end sits in the camera-facing foreground and leads
+# along the left edge of the promenade into the shared four-way junction.
+fuse_start = fuse_ground_point(-3.55, 14.2)
 fuse_junction = fuse_ground_point(0.0, 3.48)
 main_fuse_controls = [
     fuse_start,
-    fuse_ground_point(-2.00, 2.62),
+    fuse_ground_point(-3.62, 11.4),
+    fuse_ground_point(-3.18, 8.8),
+    fuse_ground_point(-2.48, 6.2),
+    fuse_ground_point(-1.72, 4.35),
     fuse_ground_point(-1.12, 3.12),
     fuse_junction,
 ]
