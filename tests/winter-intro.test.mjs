@@ -132,7 +132,7 @@ test('the visible fuse revision bypasses stale cached garden assets and scripts'
   const revision = '20261227-fuse-centered-10';
   assert.ok(moduleSource.includes(`city-winter-garden.glb?v=${revision}`));
   assert.ok(previewModuleSource.includes(`city-winter-garden.glb?v=${revision}`));
-  assert.ok(html.includes('winter-intro.js?v=20261227-progress-percentage-14'));
+  assert.ok(html.includes('winter-intro.js?v=20261227-four-branch-embers-visible-17'));
   assert.ok(previewHtml.includes(`city-garden-preview.js?v=${revision}`));
 });
 
@@ -168,8 +168,20 @@ test('one shared ground fuse feeds four rocket branches and launches the rockets
   assert.match(moduleSource, /The common knot and all branches stay on the camera-facing side/);
   assert.ok(moduleSource.includes('MAIN_DELAY = 0.18'));
   assert.ok(moduleSource.includes('MAIN_DURATION = 3.35'));
-  assert.ok(moduleSource.includes('BRANCH_INTERVAL = 0.88'));
+  assert.ok(moduleSource.includes('BRANCH_DURATION = 0.92'));
+  assert.ok(moduleSource.includes('ROCKET_LAUNCH_INTERVAL = 0.34'));
+  assert.match(moduleSource, /const branchStart = mainStart \+ MAIN_DURATION;/);
+  assert.match(moduleSource, /const progress = clamp01\(\(seconds - branchStart\) \/ BRANCH_DURATION\)/);
   assert.ok(moduleSource.includes('branchCords[index].setProgress(progress)'));
+  assert.ok(moduleSource.includes('canvas.dataset.branchFusesLit = String(litBranchCount)'));
+  assert.ok(moduleSource.includes('canvas.dataset.branchFusesBurning = String(burningBranchCount)'));
+  assert.ok(moduleSource.includes('const branchEmberLights = branchCurves.map'));
+  assert.ok(moduleSource.includes('const lastBranchSparkTimes = branchCurves.map(() => 0)'));
+  assert.ok(moduleSource.includes('branchLight.intensity = 3.2'));
+  assert.ok(moduleSource.includes('emitSparks(point, 2, 0.92)'));
+  assert.ok(moduleSource.includes('canvas.dataset.branchEmberLights = String(branchEmberLights.filter((light) => light.intensity > 0.5).length)'));
+  assert.match(moduleSource, /const launchAt = branchStart \+ BRANCH_DURATION \+ index \* ROCKET_LAUNCH_INTERVAL/);
+  assert.match(moduleSource, /rocketLaunchCount === rockets.filter\(Boolean\).length\) firstLaunchAt = seconds/);
   assert.ok(moduleSource.includes('beginBranchLaunch(index, seconds)'));
   assert.match(moduleSource, /RocketProjectile_/);
 });
@@ -177,6 +189,7 @@ test('one shared ground fuse feeds four rocket branches and launches the rockets
 test('snowfall, braided fuses, sparks and smoke are animated in WebGL', () => {
   for (const token of [
     'function addBraidedFuse',
+    'new THREE.TubeGeometry(curve, 96, 0.04, 6, false)',
     'TubeGeometry',
     'function updateFuse',
     'function updateParticles',
