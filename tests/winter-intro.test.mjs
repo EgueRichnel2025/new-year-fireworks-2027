@@ -132,7 +132,7 @@ test('the visible fuse revision bypasses stale cached garden assets and scripts'
   const revision = '20261227-fuse-centered-10';
   assert.ok(moduleSource.includes(`city-winter-garden.glb?v=${revision}`));
   assert.ok(previewModuleSource.includes(`city-winter-garden.glb?v=${revision}`));
-  assert.ok(html.includes('winter-intro.js?v=20261227-interactive-match-11'));
+  assert.ok(html.includes('winter-intro.js?v=20261227-no-loading-poster-12'));
   assert.ok(previewHtml.includes(`city-garden-preview.js?v=${revision}`));
 });
 
@@ -197,8 +197,9 @@ test('the camera follows the first projectile before the 3D canvas hands off to 
 
 test('the approved Cosmos interface remains in place but is hidden during the 3D intro', () => {
   assert.match(html, /<body class="winter-intro-active">/);
-  assert.match(html, /<img id="winterPoster"/);
-  assert.match(html, /id="winterPoster" src="\.\/assets\/3d\/city-winter-garden-loading\.webp"[\s\S]*?<canvas id="winterScene"/);
+  assert.match(html, /<canvas id="winterScene" tabindex="0"/);
+  assert.doesNotMatch(html, /winterPoster|city-winter-garden-loading\.webp/);
+  assert.doesNotMatch(moduleSource, /winterPoster|city-winter-garden-loading\.webp/);
   assert.match(html, /body\.winter-intro-active #sky/);
   assert.match(html, /<div class="control-dock" role="toolbar"/);
   assert.match(html, /id="wishButton"/);

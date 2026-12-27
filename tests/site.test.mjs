@@ -21,7 +21,8 @@ test('the visible dock contains only the three requested actions', () => {
 });
 
 test('the previously validated full-screen Cosmos interface is the default page', () => {
-  assert.match(html, /<body class="winter-intro-active">\s*<img id="winterPoster"[^>]*>\s*<canvas id="winterScene"/);
+  assert.match(html, /<body class="winter-intro-active">\s*<canvas id="winterScene"/);
+  assert.doesNotMatch(html, /winterPoster|city-winter-garden-loading\.webp/);
   assert.match(html, /<canvas id="sky"/);
   assert.match(html, /body\.winter-intro-active #sky/);
   assert.match(html, /<link rel="icon" href="data:,">/);
