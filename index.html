@@ -7,43 +7,200 @@
 <meta name="description" content="Un spectacle de feux d’artifice interactif pour célébrer 2027.">
 <title>Bonne année 2027 — Grand spectacle de feux d’artifice</title>
 <style>
-:root{color-scheme:dark}
+:root{color-scheme:dark;--gold:#f4c879;--cream:#fff3dd;--muted:#a9b4c3;--panel:rgba(8,15,29,.72);--line:rgba(238,211,166,.2);--serif:Georgia,"Times New Roman",serif;--sans:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}
 *{box-sizing:border-box}
 html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#07152b}
-body{font-family:Georgia,"Times New Roman",serif;cursor:crosshair;user-select:none;-webkit-tap-highlight-color:transparent}
+body{font-family:var(--sans);cursor:default;user-select:none;-webkit-tap-highlight-color:transparent;color:var(--cream)}
+button,input,textarea{font:inherit}
+button{color:inherit}
 #sky{position:fixed;inset:0;width:100%;height:100%;display:block}
-.topline{position:fixed;z-index:2;top:max(22px,env(safe-area-inset-top));left:0;right:0;text-align:center;pointer-events:none;color:rgba(255,231,190,.7);font:600 10px/1.5 system-ui,sans-serif;letter-spacing:.42em;text-transform:uppercase;text-shadow:0 0 18px #ffb95a}
-#soundToggle{position:fixed;z-index:5;right:max(20px,env(safe-area-inset-right));bottom:max(20px,env(safe-area-inset-bottom));min-width:178px;height:48px;padding:0 15px;border:1px solid rgba(255,218,158,.52);border-radius:999px;background:rgba(8,10,20,.92);color:#ffe5b2;display:flex;align-items:center;justify-content:center;gap:10px;cursor:pointer;backdrop-filter:blur(12px);box-shadow:0 0 24px rgba(255,177,75,.2);transition:background .2s,border-color .2s,transform .2s;font:600 10px/1 system-ui,sans-serif;letter-spacing:.13em;text-transform:uppercase}
-#soundToggle:hover{background:rgba(50,34,24,.9);border-color:#ffd58d;transform:scale(1.06)}
-#soundToggle svg{flex:none;width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+#sky:after{content:""}
+.ambient-shade{position:fixed;inset:0;z-index:1;pointer-events:none;background:linear-gradient(90deg,rgba(3,9,20,.82) 0%,rgba(3,9,20,.54) 40%,rgba(3,9,20,.12) 75%,rgba(3,9,20,.22) 100%),linear-gradient(0deg,rgba(2,7,17,.53),transparent 35%,rgba(2,7,17,.2));transition:opacity 1s}
+.ambient-grain{position:fixed;inset:0;z-index:8;pointer-events:none;opacity:.12;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.23'/%3E%3C/svg%3E");mix-blend-mode:soft-light}
+.topbar{position:fixed;z-index:10;top:0;left:0;right:0;height:82px;padding:0 clamp(22px,5vw,76px);display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid rgba(255,255,255,.09);background:linear-gradient(180deg,rgba(3,10,22,.5),transparent);transition:transform .7s,opacity .7s}
+.brand{display:inline-flex;align-items:center;gap:10px;color:var(--cream);text-decoration:none;font:700 14px/1 var(--sans);letter-spacing:.16em}
+.brand-mark{width:32px;height:32px;border:1px solid rgba(244,200,121,.7);border-radius:50%;display:grid;place-items:center;color:var(--gold);font:400 17px/1 var(--serif);box-shadow:0 0 25px rgba(244,200,121,.12)}
+.brand small{display:block;margin-top:5px;color:#aab3c3;font:600 8px/1 var(--sans);letter-spacing:.26em}
+.top-nav{display:flex;align-items:center;gap:clamp(16px,3vw,42px)}
+.top-nav a,.top-nav button{color:rgba(244,240,231,.74);text-decoration:none;background:none;border:0;padding:10px 0;cursor:pointer;font:600 9px/1 var(--sans);letter-spacing:.18em;text-transform:uppercase;transition:color .2s}
+.top-nav a:hover,.top-nav button:hover{color:var(--gold)}
+.top-right{display:flex;align-items:center;gap:12px}
+.live-pill{display:flex;align-items:center;gap:8px;padding:9px 12px;border:1px solid rgba(255,255,255,.14);border-radius:99px;background:rgba(6,14,27,.4);color:#d7e2e8;font:600 8px/1 var(--sans);letter-spacing:.16em;text-transform:uppercase}
+.live-dot{width:6px;height:6px;border-radius:50%;background:#a9e5c2;box-shadow:0 0 12px #a9e5c2;animation:livePulse 1.8s infinite}
+@keyframes livePulse{50%{opacity:.4;box-shadow:0 0 3px #a9e5c2}}
+.hero{position:fixed;z-index:4;inset:82px 0 0;display:grid;grid-template-columns:minmax(0,1.15fr) minmax(320px,.85fr);align-items:center;gap:clamp(20px,5vw,90px);padding:0 clamp(24px,9vw,144px) 7vh;transition:opacity .8s,transform .95s,visibility .8s;pointer-events:none}
+.hero-copy{max-width:720px;pointer-events:auto;animation:heroIn 1.1s cubic-bezier(.2,.8,.2,1) both}
+@keyframes heroIn{from{opacity:0;transform:translateY(30px)}to{opacity:1;transform:translateY(0)}}
+.eyebrow{display:flex;align-items:center;gap:13px;margin-bottom:27px;color:var(--gold);font:700 9px/1 var(--sans);letter-spacing:.28em;text-transform:uppercase}
+.eyebrow:before{content:"";width:30px;height:1px;background:var(--gold);box-shadow:0 0 12px var(--gold)}
+.hero h1{max-width:720px;margin:0;color:#fff7e9;font:400 clamp(54px,7.1vw,105px)/.94 var(--serif);letter-spacing:-.065em;text-shadow:0 10px 45px rgba(0,0,0,.28)}
+.hero h1 em{display:block;margin-top:13px;color:var(--gold);font-weight:400}
+.hero-copy>p{max-width:490px;margin:29px 0 0;color:rgba(220,226,234,.78);font:400 clamp(13px,1.12vw,15px)/1.9 var(--sans);letter-spacing:.015em}
+.hero-actions{display:flex;align-items:center;flex-wrap:wrap;gap:13px;margin-top:36px}
+.btn-primary,.btn-quiet,.btn-glass{min-height:54px;display:inline-flex;align-items:center;justify-content:center;gap:12px;padding:0 23px;border-radius:3px;border:1px solid transparent;cursor:pointer;text-decoration:none;font:700 9px/1 var(--sans);letter-spacing:.17em;text-transform:uppercase;transition:transform .25s,background .25s,border-color .25s,box-shadow .25s}
+.btn-primary{color:#1b1a19;background:linear-gradient(110deg,#f0ca84,#dca75b);box-shadow:0 8px 35px rgba(217,162,86,.2)}
+.btn-primary:hover{transform:translateY(-3px);box-shadow:0 12px 42px rgba(217,162,86,.33)}
+.btn-quiet{color:#f6eddf;background:rgba(8,15,28,.25);border-color:rgba(255,255,255,.23)}
+.btn-quiet:hover,.btn-glass:hover{transform:translateY(-2px);border-color:rgba(244,200,121,.7);background:rgba(255,255,255,.08)}
+.btn-primary svg,.btn-quiet svg,.btn-glass svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.hero-foot{display:flex;align-items:center;gap:22px;margin-top:49px;color:rgba(224,229,235,.52);font:600 8px/1 var(--sans);letter-spacing:.18em;text-transform:uppercase}
+.hero-foot span{display:flex;align-items:center;gap:8px}.hero-foot i{width:4px;height:4px;border-radius:50%;background:var(--gold);opacity:.8}
+.countdown-card{position:relative;justify-self:end;width:min(100%,385px);padding:30px 29px 26px;border:1px solid rgba(246,219,174,.27);background:linear-gradient(145deg,rgba(12,24,42,.66),rgba(7,13,26,.34));backdrop-filter:blur(17px);box-shadow:0 25px 80px rgba(0,0,0,.2);pointer-events:auto;animation:cardIn 1.2s .15s both}
+@keyframes cardIn{from{opacity:0;transform:translateY(25px) scale(.98)}to{opacity:1;transform:none}}
+.countdown-card:before,.countdown-card:after{content:"";position:absolute;width:34px;height:34px;border-color:rgba(244,200,121,.65);border-style:solid;pointer-events:none}
+.countdown-card:before{top:-1px;left:-1px;border-width:1px 0 0 1px}.countdown-card:after{right:-1px;bottom:-1px;border-width:0 1px 1px 0}
+.card-kicker{color:var(--gold);font:700 8px/1 var(--sans);letter-spacing:.25em;text-transform:uppercase}
+.card-title{margin:13px 0 23px;color:#f8f2e8;font:400 27px/1.1 var(--serif)}
+.countdown{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.count-unit{text-align:center;padding:13px 4px 11px;background:rgba(255,255,255,.045);border:1px solid rgba(255,255,255,.055)}
+.count-value{display:block;color:#fff3d9;font:400 clamp(25px,3vw,34px)/1 var(--serif);font-variant-numeric:tabular-nums}
+.count-label{display:block;margin-top:8px;color:#aab3c1;font:700 7px/1 var(--sans);letter-spacing:.16em;text-transform:uppercase}
+.count-note{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:20px;padding-top:17px;border-top:1px solid rgba(255,255,255,.1);color:rgba(230,233,238,.6);font:500 9px/1.5 var(--sans)}
+.count-note strong{color:#e8cf9e;font-weight:600}
+.hero-index{position:absolute;right:clamp(22px,5vw,76px);bottom:35px;color:rgba(232,230,224,.42);font:600 8px/1 var(--sans);letter-spacing:.2em;writing-mode:vertical-rl}
+.hero-index:after{content:"";display:inline-block;width:1px;height:50px;margin-top:15px;background:linear-gradient(var(--gold),transparent)}
+/* The control room appears only after entering the show. */
+.control-room{position:fixed;z-index:6;inset:82px 0 0;pointer-events:none;opacity:0;visibility:hidden;transition:opacity .8s,visibility .8s}
+body.is-live .hero{opacity:0;visibility:hidden;transform:translateY(-18px)}
+body.is-live .control-room{opacity:1;visibility:visible}
+body.is-live .ambient-shade{opacity:.62}
+.scene-heading{position:absolute;left:clamp(20px,4vw,60px);top:32px;max-width:290px}
+.scene-heading .scene-label{color:var(--gold);font:700 8px/1 var(--sans);letter-spacing:.24em;text-transform:uppercase}
+.scene-heading h2{margin:10px 0 6px;color:#fff5e2;font:400 clamp(25px,3vw,39px)/1 var(--serif);letter-spacing:-.025em}
+.scene-heading p{margin:0;color:rgba(230,234,239,.62);font:400 10px/1.6 var(--sans)}
+.scene-side{position:absolute;left:clamp(20px,4vw,60px);top:155px;width:210px;padding:17px 15px 14px;border:1px solid var(--line);background:rgba(5,12,24,.48);backdrop-filter:blur(12px);pointer-events:auto}
+.panel-label{margin:0 0 13px;color:rgba(220,225,232,.58);font:700 8px/1 var(--sans);letter-spacing:.18em;text-transform:uppercase}
+.theme-list{display:grid;gap:6px}
+.theme-choice{width:100%;display:flex;align-items:center;gap:10px;padding:10px 9px;border:1px solid transparent;background:transparent;text-align:left;cursor:pointer;color:rgba(246,240,229,.72);font:600 9px/1 var(--sans);letter-spacing:.1em;transition:background .2s,border-color .2s,color .2s}
+.theme-choice:hover,.theme-choice[aria-pressed=true]{border-color:rgba(244,200,121,.3);background:rgba(244,200,121,.09);color:#fff1d5}
+.theme-swatch{width:18px;height:18px;border-radius:50%;box-shadow:0 0 12px currentColor;background:linear-gradient(135deg,var(--swatch-a),var(--swatch-b))}
+.theme-choice small{display:block;margin-top:4px;color:rgba(210,218,226,.45);font:500 7px/1 var(--sans);letter-spacing:.08em}
+.panel-rule{height:1px;margin:14px 0;background:rgba(255,255,255,.1)}
+.intensity-row{display:flex;align-items:center;justify-content:space-between;color:rgba(228,231,236,.65);font:600 8px/1 var(--sans);letter-spacing:.12em;text-transform:uppercase}
+.intensity-row output{color:var(--gold);font-variant-numeric:tabular-nums}
+#intensity{width:100%;height:3px;margin:14px 0 3px;accent-color:#e9bf78;cursor:pointer}
+.control-dock{position:absolute;left:50%;bottom:clamp(22px,4vh,44px);transform:translateX(-50%);display:flex;align-items:center;gap:7px;padding:9px;border:1px solid rgba(244,220,183,.25);background:rgba(5,12,24,.78);box-shadow:0 18px 70px rgba(0,0,0,.34);backdrop-filter:blur(20px);pointer-events:auto}
+.dock-button{height:45px;min-width:46px;padding:0 14px;display:inline-flex;align-items:center;justify-content:center;gap:9px;border:1px solid transparent;background:transparent;color:rgba(241,236,225,.76);cursor:pointer;white-space:nowrap;font:700 8px/1 var(--sans);letter-spacing:.12em;text-transform:uppercase;transition:background .2s,border-color .2s,color .2s}
+.dock-button:hover,.dock-button[aria-pressed=true]{color:#fff1d5;border-color:rgba(244,200,121,.3);background:rgba(244,200,121,.09)}
+.dock-button svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.65;stroke-linecap:round;stroke-linejoin:round}
+.dock-divider{height:25px;width:1px;margin:0 2px;background:rgba(255,255,255,.13)}
+.dock-launch{min-width:158px;color:#201b14;background:linear-gradient(110deg,#f3d59d,#dca75b);border:0}
+.dock-launch:hover{background:linear-gradient(110deg,#ffe8bb,#efbd73);color:#201b14}
+.dock-final{color:#f2d9a9}
+.sound-control{position:fixed;right:clamp(20px,4vw,60px);top:105px;z-index:11;pointer-events:auto}
+#soundToggle{height:42px;padding:0 13px;border:1px solid rgba(255,218,158,.3);border-radius:3px;background:rgba(5,13,27,.48);color:#ffe5b2;display:flex;align-items:center;justify-content:center;gap:9px;cursor:pointer;backdrop-filter:blur(12px);font:700 8px/1 var(--sans);letter-spacing:.13em;text-transform:uppercase;transition:background .2s,border-color .2s}
+#soundToggle:hover,#soundToggle[aria-pressed=true]{background:rgba(106,70,30,.42);border-color:rgba(255,218,158,.7)}
+#soundToggle svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 #soundLabel{white-space:nowrap}
-#soundToggle[aria-pressed="true"]{background:rgba(106,70,30,.55);border-color:rgba(255,218,158,.75)}
-@media(max-width:600px){#soundToggle{min-width:162px;height:44px;right:16px;bottom:16px;font-size:9px}}
-
-
-
-.topline{opacity:1;display:grid;justify-items:center;gap:4px;letter-spacing:.3em}
-.topline>span{font:600 9px/1.5 system-ui,sans-serif;color:rgba(255,231,190,.68)}
-.topline>strong{font:400 clamp(23px,3vw,34px)/1.05 Georgia,"Times New Roman",serif;letter-spacing:.045em;text-transform:none;color:#fff4df;text-shadow:0 2px 22px rgba(255,177,88,.48)}
-.topline>strong b{font-weight:400;color:#ffd58e}
-@media(max-width:600px){.topline{top:max(18px,env(safe-area-inset-top))}.topline>strong{font-size:24px}}
-.launchHint{position:fixed;z-index:2;left:50%;bottom:max(24px,env(safe-area-inset-bottom));transform:translateX(-50%);padding:8px 14px;border:1px solid rgba(255,226,183,.16);border-radius:999px;background:rgba(4,13,26,.38);color:rgba(255,235,204,.68);font:500 9px/1.3 system-ui,sans-serif;letter-spacing:.12em;white-space:nowrap;pointer-events:none;backdrop-filter:blur(8px)}
-@media(max-width:600px){.launchHint{bottom:max(22px,env(safe-area-inset-bottom));font-size:8px;letter-spacing:.06em;padding:7px 10px}}
-
+.launchHint{position:fixed;z-index:3;left:50%;bottom:20px;transform:translateX(-50%);padding:8px 14px;border:1px solid rgba(255,226,183,.16);border-radius:99px;background:rgba(4,13,26,.38);color:rgba(255,235,204,.68);font:500 8px/1 var(--sans);letter-spacing:.12em;white-space:nowrap;pointer-events:none;backdrop-filter:blur(8px);transition:opacity .4s}
+body.is-live .launchHint{opacity:0}
+.wish-modal{position:fixed;z-index:30;inset:0;display:grid;place-items:center;padding:20px;background:rgba(1,6,15,.72);backdrop-filter:blur(12px);opacity:0;visibility:hidden;transition:opacity .35s,visibility .35s}
+.wish-modal.open{opacity:1;visibility:visible}
+.wish-card{position:relative;width:min(100%,470px);padding:36px;border:1px solid rgba(244,210,157,.32);background:linear-gradient(145deg,rgba(18,31,49,.97),rgba(6,13,26,.98));box-shadow:0 30px 100px rgba(0,0,0,.5);transform:translateY(15px);transition:transform .35s}
+.wish-modal.open .wish-card{transform:translateY(0)}
+.modal-close{position:absolute;top:13px;right:15px;width:30px;height:30px;border:0;background:transparent;color:#b7c0cc;font-size:20px;cursor:pointer}
+.wish-card .eyebrow{margin-bottom:15px;font-size:8px}
+.wish-card h3{margin:0;color:#fff4df;font:400 35px/1.06 var(--serif)}
+.wish-card>p{margin:13px 0 23px;color:#b5bfcb;font:400 12px/1.7 var(--sans)}
+.wish-field{display:grid;gap:8px;margin-bottom:14px}
+.wish-field label{color:#d9c49f;font:700 8px/1 var(--sans);letter-spacing:.17em;text-transform:uppercase}
+.wish-field input,.wish-field textarea{width:100%;border:1px solid rgba(255,255,255,.15);border-radius:2px;padding:13px 14px;background:rgba(255,255,255,.055);color:#fff4e5;outline:none;font:400 12px/1.5 var(--sans);resize:none}
+.wish-field input:focus,.wish-field textarea:focus{border-color:rgba(244,200,121,.72);box-shadow:0 0 0 3px rgba(244,200,121,.08)}
+.wish-field input::placeholder,.wish-field textarea::placeholder{color:#718093}
+.wish-submit{width:100%;margin-top:7px}
+.wish-result{position:fixed;z-index:20;left:50%;top:28%;width:min(86vw,640px);transform:translate(-50%,15px);opacity:0;visibility:hidden;text-align:center;pointer-events:none;transition:opacity .5s,transform .7s,visibility .5s}
+.wish-result.visible{opacity:1;visibility:visible;transform:translate(-50%,0)}
+.wish-result span{display:block;color:var(--gold);font:700 8px/1 var(--sans);letter-spacing:.28em;text-transform:uppercase}
+.wish-result strong{display:block;margin-top:14px;color:#fff5e5;font:400 clamp(28px,5vw,52px)/1.1 var(--serif);text-shadow:0 0 40px rgba(255,207,126,.4);overflow-wrap:anywhere}
+.toast{position:fixed;z-index:40;left:50%;bottom:28px;transform:translate(-50%,12px);padding:11px 16px;border:1px solid rgba(244,200,121,.25);background:rgba(7,15,28,.92);color:#f4e6ca;font:600 9px/1 var(--sans);letter-spacing:.1em;opacity:0;visibility:hidden;transition:.3s;pointer-events:none}
+.toast.visible{opacity:1;visibility:visible;transform:translate(-50%,0)}
+body.is-live .hero-index{opacity:0}
+@media(max-width:1000px){.hero{grid-template-columns:1fr minmax(275px,.75fr);padding-left:6vw;padding-right:6vw;gap:4vw}.hero h1{font-size:clamp(54px,7vw,78px)}.scene-side{width:188px}.control-dock{bottom:24px}.dock-button{padding:0 10px}}
+@media(max-width:700px){
+ .topbar{height:66px;padding:0 18px}.top-nav{display:none}.live-pill{font-size:7px;padding:8px 9px}.hero{inset:66px 0 0;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:22px;padding:28px 25px 85px;overflow:auto}.hero-copy{max-width:570px}.eyebrow{margin-bottom:19px;font-size:8px}.hero h1{font-size:clamp(49px,12vw,76px)}.hero-copy>p{max-width:430px;margin-top:18px;font-size:12px;line-height:1.65}.hero-actions{margin-top:23px;gap:9px}.btn-primary,.btn-quiet{min-height:48px;padding:0 15px;font-size:8px}.hero-foot{margin-top:24px;gap:12px;font-size:7px;flex-wrap:wrap}.countdown-card{justify-self:stretch;width:100%;max-width:410px;padding:18px 17px}.card-title{font-size:22px;margin:9px 0 14px}.count-unit{padding:10px 3px 8px}.count-value{font-size:25px}.count-label{font-size:6px;margin-top:6px}.count-note{margin-top:12px;padding-top:10px;font-size:8px}.hero-index{display:none}
+ .control-room{inset:66px 0 0}.scene-heading{left:18px;top:18px}.scene-heading h2{font-size:28px}.scene-heading p{font-size:9px;max-width:240px}.scene-side{left:14px;top:auto;bottom:98px;width:auto;max-width:calc(100vw - 28px);padding:10px 11px}.panel-label{margin-bottom:8px;font-size:7px}.theme-list{display:flex;gap:4px}.theme-choice{width:auto;flex:1;gap:6px;padding:8px 6px;font-size:7px;letter-spacing:.04em}.theme-swatch{width:12px;height:12px;flex:none}.theme-choice small{display:none}.panel-rule,.intensity-row,#intensity{display:none}.control-dock{left:12px;right:12px;bottom:13px;transform:none;justify-content:center;gap:3px;padding:6px;max-width:none}.dock-button{min-width:38px;height:42px;padding:0 8px;font-size:7px;letter-spacing:.05em}.dock-button .dock-text{display:none}.dock-launch{min-width:118px;padding:0 9px}.dock-divider{margin:0}.sound-control{top:78px;right:14px}#soundToggle{height:36px;padding:0 9px;font-size:7px}.launchHint{display:none}.wish-card{padding:30px 23px}.wish-card h3{font-size:30px}.wish-result{top:24%}
+}
+@media(max-width:390px){.hero{padding-left:18px;padding-right:18px}.hero h1{font-size:47px}.countdown-card{padding:15px 12px}.count-value{font-size:22px}.control-dock{left:8px;right:8px}.dock-button{min-width:34px}.dock-launch{min-width:108px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important;transition-duration:.01ms!important}}
 </style>
 </head>
 <body>
-<canvas id="sky" aria-label="Spectacle de feux d'artifice interactif"></canvas>
-<div class="topline"><span>UNE NUIT · MILLE LUMIÈRES</span><strong>Bonne année <b>2027</b></strong></div>
-<div class="launchHint" aria-hidden="true">Cliquez ou touchez le ciel pour lancer un feu</div>
-<button id="soundToggle" type="button" aria-label="Activer le son" aria-pressed="false" title="Activer le son">
- <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg><span id="soundLabel">Activer le son</span>
-</button>
+<canvas id="sky" aria-label="Spectacle immersif de feux d'artifice pour 2027"></canvas>
+<div class="ambient-shade"></div><div class="ambient-grain"></div>
+<header class="topbar" id="topbar">
+ <a class="brand" href="#accueil" aria-label="Éclat 2027 — accueil"><span class="brand-mark">É</span><span>ÉCLAT<small>NEW YEAR EXPERIENCE</small></span></a>
+ <nav class="top-nav" aria-label="Navigation principale"><a href="#accueil">L'EXPÉRIENCE</a><button type="button" data-open-wish>VOS VŒUX</button><button type="button" id="shareTop">PARTAGER</button></nav>
+ <div class="top-right"><div class="live-pill"><i class="live-dot"></i><span>UNE NUIT POUR BRILLER</span></div></div>
+</header>
+<main>
+ <section class="hero" id="accueil" aria-label="Bienvenue dans Éclat 2027">
+  <div class="hero-copy">
+   <div class="eyebrow">31 DÉCEMBRE 2026 <span>·</span> UNE ÉDITION INOUBLIABLE</div>
+   <h1>Une année s'éteint.<em>La magie commence.</em></h1>
+   <p>Ferme les yeux un instant. Imagine les lumières, la musique, les milliers d'étincelles au-dessus de la ville. Cette nuit, le ciel t'appartient.</p>
+   <div class="hero-actions">
+    <button class="btn-primary" id="enterShow"><svg viewBox="0 0 24 24"><path d="M5 12h13M13 6l6 6-6 6"/></svg> ENTRER DANS LE SPECTACLE</button>
+    <button class="btn-quiet" type="button" data-open-wish><svg viewBox="0 0 24 24"><path d="M12 21s-8-4.5-8-11a4.5 4.5 0 0 1 8-2.8A4.5 4.5 0 0 1 20 10c0 6.5-8 11-8 11Z"/></svg> FAIRE UN VŒU</button>
+   </div>
+   <div class="hero-foot"><span><i></i> UN SPECTACLE INTERACTIF</span><span><i></i> À VIVRE EN PLEIN ÉCRAN</span><span><i></i> GRATUIT & SANS INSCRIPTION</span></div>
+  </div>
+  <aside class="countdown-card" aria-label="Compte à rebours vers 2027">
+   <div class="card-kicker">LE TEMPS SUSPEND SON VOL</div>
+   <div class="card-title">Prochain chapitre dans…</div>
+   <div class="countdown" id="countdown">
+    <div class="count-unit"><strong class="count-value" id="days">00</strong><span class="count-label">JOURS</span></div>
+    <div class="count-unit"><strong class="count-value" id="hours">00</strong><span class="count-label">HEURES</span></div>
+    <div class="count-unit"><strong class="count-value" id="minutes">00</strong><span class="count-label">MINUTES</span></div>
+    <div class="count-unit"><strong class="count-value" id="seconds">00</strong><span class="count-label">SECONDES</span></div>
+   </div>
+   <div class="count-note"><span>RENDEZ-VOUS À MINUIT</span><strong>01 · 01 · 2027</strong></div>
+  </aside>
+  <div class="hero-index">UNE NOUVELLE HISTOIRE COMMENCE</div>
+ </section>
+ <section class="control-room" id="controlRoom" aria-label="Commandes du spectacle">
+  <div class="scene-heading"><div class="scene-label">ÉCLAT 2027 · LE GRAND SPECTACLE</div><h2>Le ciel est à toi.</h2><p>Choisis tes couleurs. Touche le ciel. Fais durer la magie.</p></div>
+  <aside class="scene-side">
+   <p class="panel-label">CHOISIS TON UNIVERS</p>
+   <div class="theme-list" role="group" aria-label="Ambiance du spectacle">
+    <button class="theme-choice" type="button" data-theme="gold" aria-pressed="true"><i class="theme-swatch" style="--swatch-a:#fff0b5;--swatch-b:#d78a37"></i><span>OR IMPÉRIAL<small>CHALEUR & ÉLÉGANCE</small></span></button>
+    <button class="theme-choice" type="button" data-theme="aurora" aria-pressed="false"><i class="theme-swatch" style="--swatch-a:#b6ffdb;--swatch-b:#47a9e7"></i><span>AURORA<small>BLEU & ÉMERAUDE</small></span></button>
+    <button class="theme-choice" type="button" data-theme="cosmic" aria-pressed="false"><i class="theme-swatch" style="--swatch-a:#f7b9ff;--swatch-b:#705cff"></i><span>COSMOS<small>VIOLET & MAGENTA</small></span></button>
+   </div>
+   <div class="panel-rule"></div>
+   <div class="intensity-row"><label for="intensity">INTENSITÉ</label><output id="intensityValue">75%</output></div>
+   <input id="intensity" type="range" min="35" max="125" value="75" aria-label="Intensité des feux d'artifice">
+  </aside>
+  <div class="control-dock" role="toolbar" aria-label="Contrôles du spectacle">
+   <button class="dock-button" id="autoToggle" type="button" aria-pressed="true" title="Activer ou suspendre le spectacle automatique"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg><span class="dock-text">AUTO</span></button>
+   <span class="dock-divider"></span>
+   <button class="dock-button dock-launch" id="launchButton" type="button"><svg viewBox="0 0 24 24"><path d="M12 21V9m0 0 4 4m-4-4-4 4M5 7l2-3h10l2 3"/></svg> LANCER UN FEU</button>
+   <button class="dock-button dock-final" id="finaleButton" type="button" title="Déclencher la grande finale"><svg viewBox="0 0 24 24"><path d="m12 2 2.2 6.4L21 11l-6.8 2.6L12 20l-2.2-6.4L3 11l6.8-2.6L12 2Z"/></svg><span class="dock-text">FINALE</span></button>
+   <span class="dock-divider"></span>
+   <button class="dock-button" id="wishButton" type="button" title="Envoyer un vœu dans le ciel"><svg viewBox="0 0 24 24"><path d="M12 21s-8-4.5-8-11a4.5 4.5 0 0 1 8-2.8A4.5 4.5 0 0 1 20 10c0 6.5-8 11-8 11Z"/></svg><span class="dock-text">MON VŒU</span></button>
+   <button class="dock-button" id="fullscreenButton" type="button" title="Plein écran"><svg viewBox="0 0 24 24"><path d="M8 3H3v5m13-5h5v5M3 16v5h5m13-5v5h-5"/></svg><span class="dock-text">PLEIN ÉCRAN</span></button>
+  </div>
+ </section>
+</main>
+<div class="sound-control"><button id="soundToggle" type="button" aria-label="Activer le son" aria-pressed="false" title="Activer le son"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg><span id="soundLabel">SON OFF</span></button></div>
+<div class="launchHint" aria-hidden="true">TOUCHE LE CIEL POUR LANCER UN FEU D'ARTIFICE</div>
+<div class="wish-modal" id="wishModal" role="dialog" aria-modal="true" aria-labelledby="wishTitle">
+ <form class="wish-card" id="wishForm">
+  <button class="modal-close" type="button" id="closeWish" aria-label="Fermer">×</button>
+  <div class="eyebrow">UNE PENSÉE POUR DEMAIN</div>
+  <h3 id="wishTitle">Quel est ton vœu<br>pour 2027 ?</h3>
+  <p>Confie-le au ciel. Ton message deviendra une petite lumière dans notre nuit.</p>
+  <div class="wish-field"><label for="wishName">TON PRÉNOM</label><input id="wishName" name="name" maxlength="24" placeholder="Comment t'appelle-t-on ?" autocomplete="given-name"></div>
+  <div class="wish-field"><label for="wishText">TON VŒU</label><textarea id="wishText" name="wish" rows="3" maxlength="90" required placeholder="Que cette année m'apporte…"></textarea></div>
+  <button class="btn-primary wish-submit" type="submit">ENVOYER MON VŒU <svg viewBox="0 0 24 24"><path d="M4 12h15m-6-6 6 6-6 6"/></svg></button>
+ </form>
+</div>
+<div class="wish-result" id="wishResult" aria-live="polite"><span>UN VŒU S'ILLUMINE POUR 2027</span><strong id="wishResultText"></strong></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<div class="ambient-grain" aria-hidden="true"></div>
 <audio id="backgroundMusic" src="assets/audio/dreaming-big.mp3" preload="auto" loop></audio>
 <audio id="fireworkBurst" src="assets/audio/fireworks-burst.mp3" preload="none"></audio>
 <audio id="fireworkWhistle" src="assets/audio/fireworks-whistle.mp3" preload="none"></audio>
 <audio id="fireworkEcho" src="assets/audio/fireworks-echo.mp3" preload="none"></audio>
-
 <script>
 (()=>{'use strict';
 const canvas=document.getElementById('sky'),ctx=canvas.getContext('2d',{alpha:false,desynchronized:true});
