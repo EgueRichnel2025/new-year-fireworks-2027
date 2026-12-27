@@ -156,6 +156,17 @@ body.is-live .hero-index{opacity:0}
  .wish-card{padding:27px 21px}
  .wish-card h3{font-size:29px}
 }
+
+.finale-countdown{position:fixed;z-index:10;top:clamp(17px,3vh,27px);left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:12px;padding:10px 15px;border:1px solid rgba(209,157,255,.28);border-radius:3px;background:rgba(13,8,31,.58);backdrop-filter:blur(16px);color:#f0dfff;white-space:nowrap;pointer-events:none}
+.finale-countdown span{font:700 8px/1 var(--sans);letter-spacing:.17em;opacity:.75}
+.finale-countdown strong{font:400 22px/.9 var(--serif);font-variant-numeric:tabular-nums;color:#fff;font-weight:600;letter-spacing:.06em}
+.finale-countdown.urgent{border-color:rgba(255,143,217,.65);box-shadow:0 0 24px rgba(205,105,255,.14)}
+.finale-countdown.urgent strong{color:#ffc7f2;text-shadow:0 0 16px rgba(246,130,255,.42)}
+.finale-countdown.hidden{opacity:0;visibility:hidden}
+.share-toast{position:fixed;z-index:50;left:50%;bottom:clamp(83px,11vh,105px);transform:translate(-50%,10px);max-width:min(90vw,520px);padding:12px 17px;border:1px solid rgba(211,164,255,.38);background:rgba(12,7,27,.94);backdrop-filter:blur(15px);color:#f7eaff;font:600 10px/1.4 var(--sans);letter-spacing:.07em;text-align:center;opacity:0;visibility:hidden;transition:opacity .25s,transform .25s,visibility .25s;pointer-events:none}
+.share-toast.visible{opacity:1;visibility:visible;transform:translate(-50%,0)}
+.share-toast a{color:#e6c1ff;text-decoration:underline;pointer-events:auto}
+@media(max-width:700px){.finale-countdown{top:max(14px,env(safe-area-inset-top));left:50%;gap:8px;padding:8px 11px}.finale-countdown span{font-size:7px;letter-spacing:.11em}.finale-countdown strong{font-size:20px}.share-toast{bottom:calc(78px + env(safe-area-inset-bottom));font-size:9px}}
 </style>
 </head>
 <body>
@@ -168,6 +179,7 @@ body.is-live .hero-index{opacity:0}
   <button class="dock-button" id="shareButton" type="button" title="Partager le spectacle"><svg viewBox="0 0 24 24"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.7 10.7 6.6-4.4m-6.6 9.4 6.6 2.6"/></svg><span class="dock-text">PARTAGER</span></button>
  </div>
 </section>
+<div class="finale-countdown" id="finaleCountdown" role="timer" aria-live="off"><span>GRANDE FINALE</span><strong id="finaleTimer">01:00</strong></div>
 <div class="sound-control"><button id="soundToggle" type="button" aria-label="Activer le son" aria-pressed="false" title="Activer le son"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="m16 9 5 6m0-6-5 6"/></svg><span id="soundLabel">ACTIVER LE SON</span></button></div>
 <div class="wish-modal" id="wishModal" role="dialog" aria-modal="true" aria-labelledby="wishTitle">
  <form class="wish-card" id="wishForm">
@@ -224,7 +236,11 @@ const TAU=Math.PI*2;
 const activePalette=['#fff5ff','#e7a4ff','#bd79ff','#8b62ff','#64d9ff','#ff79d2','#ffffff'];
 let intensity=1,autoShow=true;
 let finalePhase='idle',finalePhaseAt=0,finaleVolleyNext=0,finaleMessageIndex=0,finaleMessageNext=0,messageShowUntil=0;
-let nextGrandFinale=performance.now()+46000;
+const finaleDuration=60_000;
+const finaleStartedAt=performance.now();
+let nextGrandFinale=finaleStartedAt+finaleDuration;
+let finaleCompleted=false;
+let countdownPaintAt=0;
 const celebrationMessages=['BONNE ANNÉE 2027','MEILLEURS VŒUX 2027','SANTÉ • BONHEUR • RÉUSSITE','PAIX • AMOUR • PROSPÉRITÉ','QUE VOS SOUHAITS SE RÉALISENT'];
 const messageSparks=[];
 function makeCity(){
@@ -716,7 +732,15 @@ soundButton.addEventListener('click',()=>setSoundEnabled(!soundEnabled));
 
 const byId=id=>document.getElementById(id);
 const wishModal=byId('wishModal');
-function showToast(){}
+let shareToastTimer=0;
+function showShareToast(message,link=''){
+ let node=byId('shareToast');
+ if(!node){node=document.createElement('div');node.id='shareToast';node.className='share-toast';node.setAttribute('role','status');node.setAttribute('aria-live','polite');document.body.appendChild(node)}
+ node.replaceChildren(document.createTextNode(message));
+ if(link){const anchor=document.createElement('a');anchor.href=link;anchor.textContent=' OUVRIR LE LIEN';anchor.target='_blank';anchor.rel='noopener';node.appendChild(anchor)}
+ node.classList.add('visible');clearTimeout(shareToastTimer);shareToastTimer=setTimeout(()=>node.classList.remove('visible'),4800);
+}
+function showToast(message){showShareToast(message)}
 
 byId('fullscreenButton').addEventListener('click',async()=>{
  try{if(!document.fullscreenElement)await document.documentElement.requestFullscreen();else await document.exitFullscreen()}
@@ -738,10 +762,34 @@ byId('wishForm').addEventListener('submit',event=>{
  byId('wishForm').reset();
 });
 
+async function copyTextFallback(text){
+ // Clipboard API is preferred; execCommand remains a fallback for browsers without clipboard permission.
+ try{
+  if(navigator.clipboard&&window.isSecureContext){await navigator.clipboard.writeText(text);return true}
+ }catch(error){console.warn('Clipboard API unavailable; trying selection fallback.',error)}
+ const field=document.createElement('textarea');field.value=text;field.setAttribute('readonly','');
+ field.style.position='fixed';field.style.left='-9999px';field.style.top='0';
+ document.body.appendChild(field);field.focus();field.select();field.setSelectionRange(0,field.value.length);
+ let copied=false;try{copied=document.execCommand('copy')}catch(error){copied=false}
+ field.remove();return copied;
+}
 async function shareExperience(){
  const payload={title:'Bonne Année 2027',text:'Bonne année 2027 ! Meilleurs vœux ✨',url:location.href};
- try{if(navigator.share)await navigator.share(payload);else if(navigator.clipboard?.writeText){await navigator.clipboard.writeText(payload.text+' '+payload.url);showToast('Lien et invitation copiés !')}else showToast('Copie ce lien pour partager le spectacle : '+location.href)}
- catch(error){if(error.name!=='AbortError')showToast('Le partage n’est pas disponible ici')}
+ // Use native sharing on phones and supported browsers. If it fails, fall back to a copied link.
+ if(typeof navigator.share==='function'){
+  try{await navigator.share(payload);showShareToast('PARTAGE OUVERT — BONNE ANNÉE 2027');return}
+  catch(error){if(error.name==='AbortError')return;console.warn('Native sharing unavailable; copying link instead.',error)}
+ }
+ const copied=await copyTextFallback(payload.url);
+ if(copied){showShareToast('LIEN COPIÉ — TU PEUX LE PARTAGER 🎉');return}
+ // Last-resort fallback: show the real, selectable address instead of failing silently.
+ let node=byId('shareToast');
+ if(!node){node=document.createElement('div');node.id='shareToast';node.className='share-toast';document.body.appendChild(node)}
+ node.replaceChildren(document.createTextNode('COPIE CE LIEN : '));
+ const field=document.createElement('input');field.value=payload.url;field.readOnly=true;field.setAttribute('aria-label','Lien du spectacle');
+ field.style.cssText='width:min(58vw,390px);margin-left:8px;padding:7px;background:#170f2b;border:1px solid #b98be2;color:#fff;border-radius:3px';
+ field.addEventListener('click',()=>field.select());node.appendChild(field);node.classList.add('visible');field.focus();field.select();
+ clearTimeout(shareToastTimer);shareToastTimer=setTimeout(()=>node.classList.remove('visible'),12000);
 }
 byId('shareButton').addEventListener('click',shareExperience);
 
@@ -756,6 +804,16 @@ addEventListener('keydown',event=>{
 
 function frame(now){
  const dt=Math.min(38,now-(last||now));last=now;
+ if(!finaleCompleted&&finalePhase==='idle'&&now<countdownPaintAt+100){/* keep the timer text stable between paints */}
+ else if(!finaleCompleted&&finalePhase==='idle'){
+  countdownPaintAt=now;
+  const remaining=Math.max(0,nextGrandFinale-now);
+  const wholeSeconds=Math.ceil(remaining/1000);
+  const minutes=String(Math.floor(wholeSeconds/60)).padStart(2,'0');
+  const seconds=String(wholeSeconds%60).padStart(2,'0');
+  byId('finaleTimer').textContent=minutes+':'+seconds;
+  byId('finaleCountdown').classList.toggle('urgent',wholeSeconds<=10);
+ }
  if(finalePhase==='idle'&&messageShowUntil&&now>=messageShowUntil){messageShowUntil=0;autoShow=true;nextAuto=now+250;}
  drawNightCity(now);
  drawWaterReflections(dt,now);
@@ -799,7 +857,8 @@ function frame(now){
  }
  if(finalePhase==='closing'&&now-finalePhaseAt>2400){
   for(let i=0;i<7;i++)setTimeout(()=>burst(rand(w*.12,w*.88),rand(h*.12,h*.46),activePalette,rand(1.1,1.55),pick(['chrysanthemum','brocade','crossette','pistil'])),i*130);
-  finalePhase='idle';autoShow=true;nextAuto=now+900;nextGrandFinale=now+96000;
+  finalePhase='complete';finaleCompleted=true;autoShow=true;nextAuto=now+900;
+  byId('finaleCountdown').classList.add('hidden');
  }
  for(let i=rockets.length-1;i>=0;i--){const r=rockets[i];r.update(dt);r.draw();if(r.dead)rockets.splice(i,1)}
  ctx.globalCompositeOperation='lighter';
