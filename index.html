@@ -129,8 +129,8 @@ body.is-live .hero-index{opacity:0}
 <canvas id="sky" aria-label="Spectacle immersif de feux d'artifice pour 2027"></canvas>
 <div class="ambient-shade"></div><div class="ambient-grain"></div>
 <header class="topbar" id="topbar">
- <a class="brand" href="#accueil" aria-label="Éclat 2027 — accueil"><span class="brand-mark">É</span><span>ÉCLAT<small>NEW YEAR EXPERIENCE</small></span></a>
- <nav class="top-nav" aria-label="Navigation principale"><a href="#accueil">L'EXPÉRIENCE</a><button type="button" data-open-wish>VOS VŒUX</button><button type="button" id="shareTop">PARTAGER</button></nav>
+ <a class="brand" href="#accueil" id="homeLink" aria-label="Éclat 2027 — retour à l’accueil"><span class="brand-mark">É</span><span>ÉCLAT<small>NEW YEAR EXPERIENCE</small></span></a>
+ <nav class="top-nav" aria-label="Navigation principale"><a href="#accueil" id="experienceLink">L'EXPÉRIENCE</a><button type="button" data-open-wish>VOS VŒUX</button><button type="button" id="shareTop">PARTAGER</button></nav>
  <div class="top-right"><div class="live-pill"><i class="live-dot"></i><span>UNE NUIT POUR BRILLER</span></div></div>
 </header>
 <main>
@@ -642,6 +642,8 @@ function enterExperience(){
  showToast('Bienvenue dans Éclat 2027');
 }
 byId('enterShow').addEventListener('click',enterExperience);
+function returnToWelcome(event){if(document.body.classList.contains('is-live')){event.preventDefault();document.body.classList.remove('is-live');showToast('Reviens quand tu veux dans le spectacle');}}
+byId('homeLink').addEventListener('click',returnToWelcome);byId('experienceLink').addEventListener('click',returnToWelcome);
 
 function setTheme(name){
  const theme=themePresets[name];if(!theme)return;
