@@ -18,7 +18,6 @@ export async function startWinterIntro({ onComplete = () => {}, preview = false 
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   if (!canvas) throw new Error('Missing #winterScene canvas');
   canvas.dataset.stage = 'loading';
-  const poster = document.getElementById('winterPoster');
   const interactionHint = document.getElementById('winterInteractionHint');
 
   let renderer;
@@ -924,7 +923,6 @@ export async function startWinterIntro({ onComplete = () => {}, preview = false 
     if (!hasRenderedGarden) {
       hasRenderedGarden = true;
       canvas.dataset.stage = 'garden';
-      if (poster) poster.classList.add('is-ready');
       if (!preview) setInteractionHint('Touchez l’allumette pour l’allumer.');
       if (preview) {
         window.__winterGardenReady = true;
@@ -964,9 +962,7 @@ export async function startWinterIntro({ onComplete = () => {}, preview = false 
 
 function finishFallback() {
   const canvas = document.getElementById('winterScene');
-  const poster = document.getElementById('winterPoster');
   if (canvas) canvas.remove();
-  if (poster) poster.remove();
   const interactionHint = document.getElementById('winterInteractionHint');
   if (interactionHint) interactionHint.remove();
   document.body.classList.remove('winter-intro-active');
