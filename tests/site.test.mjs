@@ -38,12 +38,17 @@ test('the grand finale launches exactly two distinct writing fireworks', () => {
 
 test('finale lettering uses bold typography and evenly packed luminous sparks', () => {
   assert.match(script, /paint\.font='900 '\+size\+'px "DejaVu Sans", "Arial Black"/);
+  assert.match(script, /const maxWidth=scratch\.width\*\(w<600\?\.76:\.9\)/);
+  assert.match(script, /paint\.lineWidth=Math\.max\(w<600\?2\.2:3\.5,size\*\(w<600\?\.035:\.018\)\)/);
   assert.match(script, /paint\.strokeText\(line/);
-  assert.match(script, /sampleStep=8;sampleStep<=18;sampleStep\+=2/);
-  assert.match(script, /w<600\?4200:9800/);
-  assert.match(script, /spark\.radius=rand\(lines\.length>1\?3\.05:2\.9,lines\.length>1\?3\.7:3\.5\)/);
-  assert.match(script, /ctx\.arc\(this\.x,this\.y,this\.radius\*1\.85/);
-  assert.match(script, /hold:8800,maxSparks:w<600\?4200:9800,softTransition:true/);
+  assert.doesNotMatch(script, /paint\.fillText\(line/);
+  assert.match(script, /sampleStep=\(w<600\?4:8\);sampleStep<=18;sampleStep\+=2/);
+  assert.match(script, /w<600\?4200:5600/);
+  assert.match(script, /spark\.radius=w<600\?rand\(\.95,1\.25\):rand\(lines\.length>1\?1\.45:1\.55,lines\.length>1\?1\.85:2\)/);
+  assert.match(script, /ctx\.arc\(this\.x,this\.y,this\.radius\*1\.8/);
+  assert.match(script, /const shimmer=\.72\+\.28\*Math\.sin/);
+  assert.match(script, /hold:8800,maxSparks:w<600\?4200:5600,softTransition:true/);
+  assert.match(script, /finalePhase==='writing'&&messageSparks\.length===0/);
   assert.match(script, /'PAIX • AMOUR • PROSPÉRITÉ'/);
   assert.match(script, /particle\.life=Math\.min\(particle\.life,850\)/);
   assert.match(script, /puff\.life=Math\.min\(puff\.life,780\)/);
