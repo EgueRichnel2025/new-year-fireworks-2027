@@ -2,7 +2,7 @@ import * as THREE from '../../assets/vendor/three/build/three.module.js';
 import { GLTFLoader } from '../../assets/vendor/three/examples/jsm/loaders/GLTFLoader.js';
 import { DRACOLoader } from '../../assets/vendor/three/examples/jsm/loaders/DRACOLoader.js';
 
-const MODEL_URL = '../../assets/3d/city-winter-garden.glb?v=20261227-fuse-camera-side-06';
+const MODEL_URL = '../../assets/3d/city-winter-garden.glb?v=20261227-fuse-raised-clearance-09';
 const TAU = Math.PI * 2;
 const clamp01 = (value) => Math.max(0, Math.min(1, value));
 const smooth = (value) => { const t = clamp01(value); return t * t * (3 - 2 * t); };
@@ -170,15 +170,33 @@ export async function startWinterIntro({ onComplete = () => {}, preview = false 
     return hit ? hit.point.y : 0.08;
   };
 
+  // Follow the actual support surface: snow outside the promenade and the
+  // raised granite tops where the fuses cross its paving stones.
+  const pathCenter = (z) => {
+    const t = (10.5 - z) / 20;
+    return -0.48 + 1.05 * Math.sin(t * Math.PI * 1.15) - 0.28 * t;
+  };
+  const fuseSurfaceY = (x, z) => {
+    const paverTop = Math.abs(x - pathCenter(z)) < 2.52 && z >= 10.0 && z <= 15.6;
+    return surfaceY(x, z) + (paverTop ? 0.047 : 0) + 0.085;
+  };
+  const drapeFuseCurve = (curve) => {
+    const points = curve.getPoints(180);
+    for (const point of points) {
+      point.y = Math.max(point.y, fuseSurfaceY(point.x, point.z));
+    }
+    return new THREE.CatmullRomCurve3(points, false, 'centripetal', 0.25);
+  };
+
   // The common knot and all branches stay on the camera-facing side of the rocket row.
-  const fuseStart = new THREE.Vector3(-3.55, surfaceY(-3.55, 16.2) + 0.06, 16.2);
-  const junction = new THREE.Vector3(0, surfaceY(0, 14.2) + 0.062, 14.2);
-  const mainFuse = new THREE.CatmullRomCurve3([
+  const fuseStart = new THREE.Vector3(-3.55, fuseSurfaceY(-3.55, 16.2), 16.2);
+  const junction = new THREE.Vector3(0, fuseSurfaceY(0, 14.2), 14.2);
+  const mainFuse = drapeFuseCurve(new THREE.CatmullRomCurve3([
     fuseStart,
-    new THREE.Vector3(-3.15, surfaceY(-3.15, 15.45) + 0.06, 15.45),
-    new THREE.Vector3(-1.85, surfaceY(-1.85, 14.7) + 0.06, 14.7),
+    new THREE.Vector3(-3.15, fuseSurfaceY(-3.15, 15.45), 15.45),
+    new THREE.Vector3(-1.85, fuseSurfaceY(-1.85, 14.7), 14.7),
     junction,
-  ], false, 'centripetal', 0.32);
+  ], false, 'centripetal', 0.32));
 
   const rocketXs = [-5.8, -3.7, 3.7, 5.8];
   const rocketDepth = 10.8;
@@ -189,7 +207,7 @@ export async function startWinterIntro({ onComplete = () => {}, preview = false 
     const tailDepth = rocketDepth - 0.24;
     const tailGround = new THREE.Vector3(
       tailX,
-      surfaceY(tailX, tailDepth) + 0.055,
+      fuseSurfaceY(tailX, tailDepth),
       tailDepth
     );
     // The final raised section visibly meets the lower edge of the rocket casing.
@@ -198,14 +216,14 @@ export async function startWinterIntro({ onComplete = () => {}, preview = false 
       surfaceY(x + side * 0.095, rocketDepth) + 0.82,
       rocketDepth
     );
-    return new THREE.CatmullRomCurve3([
+    return drapeFuseCurve(new THREE.CatmullRomCurve3([
       junction,
-      new THREE.Vector3(x * 0.18, surfaceY(x * 0.18, 13.25) + 0.06, 13.25),
-      new THREE.Vector3(approachX, surfaceY(approachX, 12.25) + 0.06, 12.25),
-      new THREE.Vector3(x * 0.88, surfaceY(x * 0.88, 11.35) + 0.06, 11.35),
+      new THREE.Vector3(x * 0.18, fuseSurfaceY(x * 0.18, 13.25), 13.25),
+      new THREE.Vector3(approachX, fuseSurfaceY(approachX, 12.25), 12.25),
+      new THREE.Vector3(x * 0.88, fuseSurfaceY(x * 0.88, 11.35), 11.35),
       tailGround,
       rocketContact,
-    ], false, 'centripetal', 0.28);
+    ], false, 'centripetal', 0.28));
   });
 
   const fuseBaseMaterial = new THREE.MeshStandardMaterial({
