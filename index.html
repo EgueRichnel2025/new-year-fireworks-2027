@@ -219,6 +219,7 @@ const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
 let w=0,h=0,dpr=1,last=0,nextAuto=0;
 const rockets=[],particles=[],smoke=[],waterReflections=[],rings=[],shellFlares=[],stars=[],buildings=[],waterGlints=[];
 const rand=(a,b)=>a+Math.random()*(b-a),pick=a=>a[Math.random()*a.length|0];
+const TAU=Math.PI*2;
 const activePalette=['#fff5ff','#e7a4ff','#bd79ff','#8b62ff','#64d9ff','#ff79d2','#ffffff'];
 let intensity=1,autoShow=true;
 let finalePhase='idle',finalePhaseAt=0,finaleVolleyNext=0,finaleMessageIndex=0,finaleMessageNext=0;
