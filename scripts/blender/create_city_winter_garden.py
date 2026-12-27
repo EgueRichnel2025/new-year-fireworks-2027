@@ -1092,12 +1092,12 @@ def add_static_braided_fuse(control_points, label, rises_to_rocket=False):
 # The shared lead enters from the camera-facing edge of the visible snow.
 # Its four-way junction and all four branches stay on the camera side of the
 # rocket row; the branches then run back from that junction to each rocket.
-fuse_start = fuse_ground_point(-3.55, 16.2)
+fuse_start = fuse_ground_point(0.0, 16.2)
 fuse_junction = fuse_ground_point(0.0, 14.2)
 main_fuse_controls = [
     fuse_start,
-    fuse_ground_point(-3.15, 15.45),
-    fuse_ground_point(-1.85, 14.7),
+    fuse_ground_point(0.0, 15.45),
+    fuse_ground_point(0.0, 14.7),
     fuse_junction,
 ]
 static_fuse_parts = add_static_braided_fuse(
