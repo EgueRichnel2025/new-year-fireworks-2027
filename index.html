@@ -321,7 +321,7 @@ class Spark{
  update(dt){
   const s=Math.min(dt/16.667,1.7);
   this.trail.unshift({x:this.x,y:this.y});
-  if(this.trail.length>3)this.trail.length=3;
+  if(this.trail.length>8)this.trail.length=8;
   this.vx*=Math.pow(this.drag,s);
   this.vy=this.vy*Math.pow(this.drag,s)+this.gravity*s;
   this.x+=this.vx*s;this.y+=this.vy*s;
@@ -336,20 +336,19 @@ class Spark{
   const flicker=this.glitter?.42+.58*Math.abs(Math.sin(this.phase)):1;
   const fade=Math.min(1,this.life/190),alpha=fade*(.34+.66*life)*flicker;
   if(this.trail.length>1){
-   ctx.globalAlpha=alpha*.48;ctx.strokeStyle=this.color;ctx.lineWidth=Math.max(.75,this.size*.9);
-   ctx.lineCap='round';ctx.beginPath();
-   ctx.moveTo(this.trail[this.trail.length-1].x,this.trail[this.trail.length-1].y);
-   ctx.lineTo(this.trail[0].x,this.trail[0].y);ctx.stroke();
+   for(let i=this.trail.length-1;i>0;i--){
+    const a=this.trail[i],b=this.trail[i-1],tail=1-i/this.trail.length;
+    ctx.globalAlpha=alpha*tail*.54;ctx.strokeStyle=this.color;
+    ctx.lineWidth=Math.max(.45,this.size*(.22+tail*.62));ctx.lineCap='round';
+    ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.stroke();
+   }
   }
   ctx.globalAlpha=alpha;ctx.fillStyle=this.color;
-  const r=Math.max(.35,this.size*(.42+.58*life));
-
-  ctx.beginPath();ctx.arc(this.x,this.y,r,0,Math.PI*2);ctx.fill();
-
-  if(this.glitter&&life>.16){
-   ctx.globalAlpha=alpha*.8;ctx.fillStyle='#fff9e8';
-   ctx.beginPath();ctx.arc(this.x,this.y,Math.max(.3,r*.38),0,Math.PI*2);ctx.fill();
-  }
+  const r=Math.max(.55,this.size*(.58+.62*life));
+  if(this.glitter&&life>.12){ctx.shadowColor=this.color;ctx.shadowBlur=6+this.size*2}
+  ctx.beginPath();ctx.arc(this.x,this.y,r,0,Math.PI*2);ctx.fill();ctx.shadowBlur=0;
+  ctx.globalAlpha=alpha*.88;ctx.fillStyle='#fff9e8';
+  ctx.beginPath();ctx.arc(this.x,this.y,Math.max(.35,r*.42),0,Math.PI*2);ctx.fill();
  }
 }
 function addSpark(x,y,a,s,color,life,size,g=.045,drag=.987,gl=false){
