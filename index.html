@@ -365,17 +365,18 @@ function burst(x,y,colors,power=1,style='peony'){
 class Rocket{
  constructor(x,targetY,power=1,colors=pick(palettes)){
   this.x=x;this.y=h+14;this.targetY=targetY;this.power=power;this.colors=colors;
-  this.vx=rand(-.34,.34);this.vy=rand(-10.1,-8.7)*power;this.trail=[];this.dead=false;this.frame=0;
+  this.vx=rand(-.34,.34);this.vy=rand(-9.9,-8.5)*power;this.trail=[];this.dead=false;this.frame=0;this.burn=rand(13,19);
  }
  update(dt){
   const s=Math.min(dt/16.667,1.7);
   this.trail.unshift({x:this.x,y:this.y});
-  if(this.trail.length>13)this.trail.length=13;
-  this.x+=this.vx*s;this.y+=this.vy*s;this.vy+=.092*s;
+  if(this.trail.length>19)this.trail.length=19;
+  this.x+=this.vx*s;this.y+=this.vy*s;
+  this.vy+=((this.frame<this.burn?-.105:.105)+.012)*s;
   this.frame+=s;
-  if(this.frame%3< s)emitSmoke(this.x,this.y,1,.68);
-  if(this.frame>1.2&&Math.random()<.48){
-   addSpark(this.x+rand(-1,1),this.y+rand(1,5),rand(1.2,1.95),rand(.35,1.15),pick(['#fff9e8',this.colors[1],'#ffd28b']),rand(180,430),rand(.55,.95),.06,.965,true);
+  if(this.frame%2.6<s)emitSmoke(this.x+rand(-1.5,1.5),this.y+4,1,.72);
+  if(this.frame>1.2&&Math.random()<.72){
+   addSpark(this.x+rand(-1.5,1.5),this.y+rand(2,7),rand(1.34,1.82),rand(.45,1.45),pick(['#fffdf1','#fff0c4',this.colors[1],'#ffae55']),rand(220,520),rand(.65,1.15),.085,.955,true);
   }
   if(this.y<=this.targetY||this.vy>-.65){
    burst(this.x,this.y,this.colors,this.power,pick(['peony','chrysanthemum','willow','palm','peony']));
@@ -386,14 +387,17 @@ class Rocket{
   if(this.trail.length>1){
    for(let i=this.trail.length-1;i>0;i--){
     const a=this.trail[i],b=this.trail[i-1],fade=1-i/this.trail.length;
-    ctx.globalAlpha=fade*.42;ctx.strokeStyle=this.colors[1];ctx.lineWidth=.7+fade*1.1;
-    ctx.lineCap='round';ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.stroke();
+    ctx.globalAlpha=fade*fade*.68;ctx.strokeStyle=this.colors[1];
+    ctx.lineWidth=.45+fade*1.65;ctx.lineCap='round';
+    ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.stroke();
    }
   }
-  ctx.globalAlpha=.95;ctx.fillStyle='#fffdf2';
-  ctx.beginPath();ctx.arc(this.x,this.y,1.8,0,6.28);ctx.fill();
-  ctx.globalAlpha=.34;ctx.fillStyle=this.colors[1];
-  ctx.beginPath();ctx.arc(this.x,this.y,4.8,0,6.28);ctx.fill();
+  glow(this.x,this.y,22,this.colors[1],.26);
+  glow(this.x,this.y,8,'#fff0b9',.25);
+  ctx.globalAlpha=.98;ctx.fillStyle='#fffef6';
+  ctx.beginPath();ctx.arc(this.x,this.y,2.05,0,6.28);ctx.fill();
+  ctx.globalAlpha=.82;ctx.fillStyle='#ffe3a0';
+  ctx.beginPath();ctx.arc(this.x,this.y+2.3,1.35,0,6.28);ctx.fill();
   ctx.globalAlpha=1;
  }
 }
