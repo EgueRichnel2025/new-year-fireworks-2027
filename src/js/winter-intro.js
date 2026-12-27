@@ -329,12 +329,12 @@ export async function startWinterIntro({ onComplete = () => {}, preview = false 
       ));
     }
     scene.add(group);
-    const ignitionGeometry = new THREE.TubeGeometry(curve, 96, 0.023, 6, false);
+    const ignitionGeometry = new THREE.TubeGeometry(curve, 96, 0.04, 6, false);
     ignitionGeometry.setDrawRange(0, 0);
     const ignition = new THREE.Mesh(ignitionGeometry, ignitionMaterial);
     ignition.renderOrder = 3;
     scene.add(ignition);
-    const ember = createFlame(0xff8c32, 0xffe0a0, 0.22);
+    const ember = createFlame(0xff8c32, 0xffe0a0, 0.34);
     ember.visible = false;
     scene.add(ember);
     return {
@@ -381,6 +381,14 @@ export async function startWinterIntro({ onComplete = () => {}, preview = false 
 
   const mainCord = addBraidedFuse(mainFuse, 'Main braided ignition fuse');
   const branchCords = branchCurves.map((curve, index) => addBraidedFuse(curve, `Rocket branch fuse ${index + 1}`));
+  // Each branch owns its own moving ember, point light and spark cadence.
+  // A single shared light would otherwise illuminate only the last branch in the loop.
+  const branchEmberLights = branchCurves.map((curve) => {
+    const light = new THREE.PointLight(0xff8c32, 0, 3.4, 2);
+    scene.add(light);
+    return light;
+  });
+  const lastBranchSparkTimes = branchCurves.map(() => 0);
 
   // The matchstick is a complete 3D prop. There is deliberately no hand or character.
   const match = new THREE.Group();
@@ -682,7 +690,6 @@ export async function startWinterIntro({ onComplete = () => {}, preview = false 
   const cameraTarget = new THREE.Vector3();
   let lastSparkTime = 0;
   let lastSmokeTime = 0;
-  let lastBranchSmokeTime = 0;
   let timelineSeconds = 0;
   let rocketLaunchCount = 0;
   let firstLaunchAt = null;
@@ -692,8 +699,8 @@ export async function startWinterIntro({ onComplete = () => {}, preview = false 
   let disposed = false;
   const MAIN_DELAY = 0.18;
   const MAIN_DURATION = 3.35;
-  const BRANCH_INTERVAL = 0.88;
-  const BRANCH_DURATION = 0.76;
+  const BRANCH_DURATION = 0.92;
+  const ROCKET_LAUNCH_INTERVAL = 0.34;
   const FOLLOW_DURATION = 3.15;
   const FADE_DURATION = 1.55;
 
@@ -708,7 +715,10 @@ export async function startWinterIntro({ onComplete = () => {}, preview = false 
     canvas.dataset.stage = 'rocket-launch';
     rocket.userData.exhaust.visible = true;
     rocket.userData.exhaustLight.intensity = 5;
-    if (firstLaunchAt === null) firstLaunchAt = seconds;
+    branchEmberLights[index].intensity = 0;
+    // Keep the initial garden view until every branch has launched; only then
+    // begin the camera follow so the whole four-rocket ignition is visible.
+    if (rocketLaunchCount === rockets.filter(Boolean).length) firstLaunchAt = seconds;
     finalLaunchAt = seconds;
     const launchPoint = rocket.getWorldPosition(new THREE.Vector3());
     addSmoke(launchPoint.clone().add(new THREE.Vector3(0, -0.48, 0)), 0.65);
@@ -740,23 +750,41 @@ export async function startWinterIntro({ onComplete = () => {}, preview = false 
         lastSmokeTime = seconds;
       }
     }
+    // All four branch fuses catch at the shared junction together and burn
+    // in parallel. Keep each completed branch visibly glowing while the
+    // rockets lift off one after another with a short, deliberate spacing.
+    const branchStart = mainStart + MAIN_DURATION;
+    let litBranchCount = 0;
+    let burningBranchCount = 0;
     for (let index = 0; index < branchCords.length; index++) {
-      const branchStart = mainStart + MAIN_DURATION + index * BRANCH_INTERVAL;
       const progress = clamp01((seconds - branchStart) / BRANCH_DURATION);
       branchCords[index].setProgress(progress);
+      if (progress > 0) litBranchCount += 1;
       if (progress > 0 && progress < 1) {
-        canvas.dataset.phase = `branch-${index + 1}-burn`;
+        burningBranchCount += 1;
+        canvas.dataset.phase = 'branch-network-burning';
         const point = branchCurves[index].getPoint(progress);
-        emberLight.position.copy(point);
-        emberLight.intensity = 2.5 + Math.sin(seconds * 31 + index) * 0.9;
-        if (seconds - lastBranchSmokeTime > 0.075) {
-          emitSparks(point, 3, 0.92);
-          if (Math.random() < 0.62) addSmoke(point.clone().add(new THREE.Vector3(0, 0.06, 0)), 0.11);
-          lastBranchSmokeTime = seconds;
+        const branchLight = branchEmberLights[index];
+        branchLight.position.copy(point).add(new THREE.Vector3(0, 0.11, 0));
+        branchLight.intensity = 3.2 + Math.sin(seconds * 31 + index) * 0.75;
+        if (seconds - lastBranchSparkTimes[index] > 0.075) {
+          emitSparks(point, 2, 0.92);
+          if (Math.random() < 0.48) addSmoke(point.clone().add(new THREE.Vector3(0, 0.06, 0)), 0.11);
+          lastBranchSparkTimes[index] = seconds;
         }
+      } else if (progress >= 1 && !rockets[index]?.userData.launch) {
+        const branchLight = branchEmberLights[index];
+        branchLight.position.copy(branchCurves[index].getPoint(1)).add(new THREE.Vector3(0, 0.11, 0));
+        branchLight.intensity = 2.7 + Math.sin(seconds * 31 + index) * 0.55;
+      } else {
+        branchEmberLights[index].intensity = 0;
       }
-      if (progress >= 1) beginBranchLaunch(index, seconds);
+      const launchAt = branchStart + BRANCH_DURATION + index * ROCKET_LAUNCH_INTERVAL;
+      if (progress >= 1 && seconds >= launchAt) beginBranchLaunch(index, seconds);
     }
+    canvas.dataset.branchFusesLit = String(litBranchCount);
+    canvas.dataset.branchFusesBurning = String(burningBranchCount);
+    canvas.dataset.branchEmberLights = String(branchEmberLights.filter((light) => light.intensity > 0.5).length);
     if (mainProgress >= 1 && seconds < mainStart + MAIN_DURATION + 0.25) emberLight.intensity *= 0.65;
     if (mainProgress >= 1 && seconds >= mainStart + MAIN_DURATION && seconds < mainStart + MAIN_DURATION + 0.25) {
       const point = junction;
