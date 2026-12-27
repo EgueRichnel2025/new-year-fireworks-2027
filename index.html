@@ -319,14 +319,14 @@ class Spark{
  }
 }
 function addSpark(x,y,a,s,color,life,size,g=.045,drag=.987,gl=false){
- if(particles.length<900)particles.push(new Spark(x,y,Math.cos(a)*s,Math.sin(a)*s,color,life,size,g,drag,gl));
+ if(particles.length<1500)particles.push(new Spark(x,y,Math.cos(a)*s,Math.sin(a)*s,color,life,size,g,drag,gl));
 }
 function burst(x,y,colors,power=1,style='peony'){
  playFireworkSound('burst',performance.now());
  const base=pick(colors),angleOffset=rand(0,Math.PI*2);
  emitSmoke(x,y,Math.round(7*power),rand(.85,1.25));
  shellFlares.push({x,y,radius:rand(34,58)*power,life:520,maxLife:520,color:base});
- const n=Math.min(210,Math.round(rand(style==='chrysanthemum'?135:96,style==='chrysanthemum'?172:132)*power));
+ const n=Math.min(280,Math.round(rand(style==='chrysanthemum'?185:118,style==='chrysanthemum'?245:188)*power));
  // A short, hot centre flash replaces the artificial expanding outline.
  for(let i=0;i<Math.min(10,Math.ceil(power*8));i++)addSpark(x,y,rand(0,Math.PI*2),rand(.3,1.7),i%3?'#fff5d7':base,rand(220,420),rand(.9,1.5),.035,.97,false);
  if(style==='palm'){
@@ -341,17 +341,18 @@ function burst(x,y,colors,power=1,style='peony'){
   }
  }else{
   for(let i=0;i<n;i++){
-   // Near-even radial spacing, with just enough irregularity to avoid a geometric ring.
-   const a=angleOffset+(i/n)*Math.PI*2+rand(-.018,.018);
-   const edge=style==='ring'?rand(.96,1.04):rand(.78,1.08);
-   let speed=rand(style==='willow'?2.0:2.8,style==='willow'?4.15:5.55)*power*edge;
-   let life=style==='willow'?rand(1750,2550):style==='chrysanthemum'?rand(1250,1850):rand(850,1420);
-   let gravity=style==='willow'?.062:style==='chrysanthemum'?.047:.041;
-   let drag=style==='willow'?.991:style==='chrysanthemum'?.986:.984;
+   // Real shells do not form a mathematically perfect wheel: only ring shells keep ordered spacing.
+   const a=style==='ring'?angleOffset+(i/n)*Math.PI*2+rand(-.024,.024):rand(0,Math.PI*2);
+   const edge=rand(.72,1.12);
+   const longTail=style==='willow'||style==='brocade';
+   let speed=rand(style==='brocade'?1.7:longTail?1.9:2.55,style==='brocade'?3.65:longTail?4.25:5.55)*power*edge;
+   let life=style==='brocade'?rand(2350,3350):style==='willow'?rand(1850,2750):style==='chrysanthemum'?rand(1350,2050):rand(900,1550);
+   let gravity=style==='brocade'?.068:style==='willow'?.061:style==='chrysanthemum'?.045:.04;
+   let drag=style==='brocade'?.992:longTail?.991:style==='chrysanthemum'?.986:.984;
    let color=pick(colors);
-   if(style==='willow')color=pick(['#ffda8a','#ffe8b5','#fff1ca','#e9b86b']);
-   else if(style==='chrysanthemum'&&Math.random()<.38)color=pick(['#fff2c9','#ffd78a',base]);
-   addSpark(x,y,a,speed,color,life,rand(1.2,2.05),gravity,drag,style==='willow'||Math.random()<.28);
+   if(style==='willow'||style==='brocade')color=pick(['#ffda8a','#ffe8b5','#fff1ca','#e9b86b','#fff8df']);
+   else if(style==='chrysanthemum'&&Math.random()<.42)color=pick(['#fff2c9','#ffd78a',base]);
+   addSpark(x,y,a,speed,color,life,rand(1.05,2.15),gravity,drag,longTail||Math.random()<.31);
   }
  }
  // Fine crackling embers trail beneath the main burst.
@@ -379,7 +380,7 @@ class Rocket{
    addSpark(this.x+rand(-1.5,1.5),this.y+rand(2,7),rand(1.34,1.82),rand(.45,1.45),pick(['#fffdf1','#fff0c4',this.colors[1],'#ffae55']),rand(220,520),rand(.65,1.15),.085,.955,true);
   }
   if(this.y<=this.targetY||this.vy>-.65){
-   burst(this.x,this.y,this.colors,this.power,pick(['peony','chrysanthemum','willow','palm','peony']));
+   burst(this.x,this.y,this.colors,this.power,pick(['peony','chrysanthemum','willow','palm','brocade','peony']));
    this.dead=true;
   }
  }
