@@ -188,3 +188,10 @@ test('the exported bench timber has a non-white oak fallback color for glTF', ()
   assert.ok(blenderSource.includes('glTF has no exportable Noise node fallback'));
   assert.ok(blenderSource.includes('wood_bsdf.inputs[\'Roughness\'].default_value=.76'));
 });
+
+
+test('bench oak base color stays unlinked from unsupported procedural nodes for glTF export', () => {
+  assert.ok(blenderSource.includes("wood_bsdf.inputs['Base Color'].default_value=(.19,.105,.055,1)"));
+  assert.ok(blenderSource.includes('Keep the Principled base color unlinked'));
+  assert.doesNotMatch(blenderSource, /wood_links\.new\(wood_ramp\.outputs\['Color'\],wood_bsdf\.inputs\['Base Color'\]\)/);
+});
