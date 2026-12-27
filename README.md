@@ -6,7 +6,7 @@ A full-screen New Year fireworks experience built with HTML, CSS, Canvas 2D and 
 
 - One fixed **Cosmos** palette: violet, magenta, electric blue and white.
 - Automatic fireworks with faster launches and varied shells: peony, chrysanthemum, palm, willow, brocade, ring, crossette, spider, strobe and pistil.
-- A **01:00** countdown to a one-time grand finale.
+- A **00:15** countdown to a one-time grand finale.
 - Finale greetings written by moving sparks, including **BONNE ANNÉE 2027**, **MEILLEURS VŒUX 2027**, **SANTÉ · BONHEUR · RÉUSSITE** and **PAIX · AMOUR · PROSPÉRITÉ**.
 - Personal wishes that are also assembled from firework particles.
 - Only three main actions: **Mon vœu**, **Plein écran** and **Partager**. Sound can be enabled separately.

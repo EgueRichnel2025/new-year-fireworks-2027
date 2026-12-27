@@ -20,9 +20,9 @@ test('the visible dock contains only the three requested actions', () => {
   assert.doesNotMatch(dock, /AUTO|LANCER UN FEU|FINALE|INTENSITÉ/);
 });
 
-test('the grand finale countdown is exactly one minute', () => {
-  assert.match(html, /id="finaleTimer">01:00<\/strong>/);
-  assert.match(script, /const finaleDuration\s*=\s*60_000/);
+test('the grand finale countdown is exactly fifteen seconds', () => {
+  assert.match(html, /id="finaleTimer">00:15<\/strong>/);
+  assert.match(script, /const finaleDuration\s*=\s*15_000/);
   assert.match(script, /finaleCountdown'\)\.classList\.add\('hidden'\)/);
 });
 
