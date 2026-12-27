@@ -27,12 +27,15 @@ body{font-family:Georgia,"Times New Roman",serif;cursor:crosshair;user-select:no
 .topline>strong{font:400 clamp(23px,3vw,34px)/1.05 Georgia,"Times New Roman",serif;letter-spacing:.045em;text-transform:none;color:#fff4df;text-shadow:0 2px 22px rgba(255,177,88,.48)}
 .topline>strong b{font-weight:400;color:#ffd58e}
 @media(max-width:600px){.topline{top:max(18px,env(safe-area-inset-top))}.topline>strong{font-size:24px}}
+.launchHint{position:fixed;z-index:2;left:50%;bottom:max(24px,env(safe-area-inset-bottom));transform:translateX(-50%);padding:8px 14px;border:1px solid rgba(255,226,183,.16);border-radius:999px;background:rgba(4,13,26,.38);color:rgba(255,235,204,.68);font:500 9px/1.3 system-ui,sans-serif;letter-spacing:.12em;white-space:nowrap;pointer-events:none;backdrop-filter:blur(8px)}
+@media(max-width:600px){.launchHint{bottom:max(22px,env(safe-area-inset-bottom));font-size:8px;letter-spacing:.06em;padding:7px 10px}}
 
 </style>
 </head>
 <body>
 <canvas id="sky" aria-label="Spectacle de feux d'artifice interactif"></canvas>
 <div class="topline"><span>UNE NUIT · MILLE LUMIÈRES</span><strong>Bonne année <b>2027</b></strong></div>
+<div class="launchHint" aria-hidden="true">Cliquez ou touchez le ciel pour lancer un feu</div>
 <button id="soundToggle" type="button" aria-label="Activer le son" aria-pressed="false" title="Activer le son">
  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg><span id="soundLabel">Activer le son</span>
 </button>
