@@ -365,6 +365,8 @@ bpy.context.collection.objects.link(cobble_object)
 wood=bpy.data.materials.new('Park benches | weathered dark oak');wood.diffuse_color=(.19,.105,.055,1);wood.use_nodes=True
 wood_nodes=wood.node_tree.nodes;wood_links=wood.node_tree.links
 wood_bsdf=wood_nodes.get('Principled BSDF')
+# glTF has no exportable Noise node fallback: keep the PBR base a warm oak brown.
+wood_bsdf.inputs['Base Color'].default_value=(.19,.105,.055,1)
 wood_bsdf.inputs['Roughness'].default_value=.76
 wood_noise=wood_nodes.new('ShaderNodeTexNoise')
 wood_noise.inputs['Scale'].default_value=7.5
