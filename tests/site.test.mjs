@@ -129,3 +129,13 @@ test('sharing still gives a usable link when automatic copying is blocked', () =
   assert.match(script, /PARTAGER SUR WHATSAPP/);
   assert.match(script, /field\.select\(\)/);
 });
+
+test('the waterfront leisure boat artwork is a scalable illustrated asset', async () => {
+  const { readFile } = await import('node:fs/promises');
+  const boat = await readFile(new URL('../assets/images/waterfront-boat.svg', import.meta.url), 'utf8');
+  assert.match(boat, /<svg[^>]*viewBox="0 0 920 260"/);
+  assert.match(boat, /id="hull"/);
+  assert.match(boat, /id="glass"/);
+  assert.match(boat, /navigation lights|id="deckGlow"/i);
+  assert.match(boat, /<path[^>]+fill="url\(#hull\)"/);
+});
