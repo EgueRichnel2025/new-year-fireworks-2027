@@ -187,3 +187,11 @@ test('the boat bobbing and roll are sampled from the animated water wave field',
   assert.match(script, /const bob=baseBob\+swell\.lift/);
   assert.match(script, /const roll=Math\.max\(-\.008,Math\.min\(\.008,swell\.roll\*\.0026\)\)/);
 });
+
+
+test('the boat respects the reduced-motion preference without disabling its presence', () => {
+  assert.match(script, /motionScale=reduced\?\.12:1/);
+  assert.match(script, /const baseBob=\(Math\.sin\(now\*\.00175\)/);
+  assert.match(script, /swell\.lift\*\(mobile\?\.38:\.72\)\*motionScale/);
+  assert.match(script, /angle:\(Math\.sin\(now\*\.00105\)\*\.0022\+roll\)\*motionScale/);
+});

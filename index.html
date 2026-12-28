@@ -504,15 +504,15 @@ function getWaterfrontBoatPose(now){
  const mobile=w<600,waterHeight=Math.max(1,h-waterlineY);
  const width=mobile?Math.min(w*.6,250):Math.min(w*.29,440);
  const height=width*(260/920),centerX=w*(mobile?.65:.77);
- const deckOffset=waterHeight*(mobile?.065:.065);
- const baseBob=Math.sin(now*.00175)*(mobile?1.05:2.15)
-  +Math.sin(now*.00091+1.2)*(mobile?.35:.8);
+ const deckOffset=waterHeight*.065,motionScale=reduced?.12:1;
+ const baseBob=(Math.sin(now*.00175)*(mobile?1.05:2.15)
+  +Math.sin(now*.00091+1.2)*(mobile?.35:.8))*motionScale;
  const swell=sampleWaterfrontSwell(centerX,now);
- const bob=baseBob+swell.lift*(mobile?.38:.72);
- const roll=Math.max(-.008,Math.min(.008,swell.roll*.0026));
+ const bob=baseBob+swell.lift*(mobile?.38:.72)*motionScale;
+ const roll=Math.max(-.008,Math.min(.008,swell.roll*.0026))*motionScale;
  return {mobile,width,height,centerX,x:centerX-width*.5,
   y:waterlineY+deckOffset-height*.5+bob,
-  angle:Math.sin(now*.00105)*.0022+roll};
+  angle:(Math.sin(now*.00105)*.0022+roll)*motionScale};
 }
 function drawWaterfrontBoat(now){
  if(!waterfrontBoatImage.complete||!waterfrontBoatImage.naturalWidth)return;
