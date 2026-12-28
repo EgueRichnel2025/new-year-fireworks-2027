@@ -451,6 +451,39 @@ function drawWaterReflections(dt,now,targetCtx=ctx){
  }
 }
 
+function drawWaterfrontBoatReflection(now,targetCtx=waterCtx){
+ if(!waterfrontBoatImage.complete||!waterfrontBoatImage.naturalWidth)return;
+ const pose=getWaterfrontBoatPose(now),paint=targetCtx;
+ const hullBottom=pose.y+pose.height*(233/260);
+ paint.save();paint.globalCompositeOperation='screen';paint.globalAlpha=.19;
+ paint.translate(pose.centerX,hullBottom);paint.scale(1,-.32);
+ paint.drawImage(waterfrontBoatImage,-pose.width*.5,-pose.height,pose.width,pose.height);
+ paint.restore();paint.globalAlpha=1;paint.globalCompositeOperation='source-over';
+}
+function drawWaterfrontBoatWake(now,targetCtx=waterCtx){
+ if(!waterfrontBoatImage.complete||!waterfrontBoatImage.naturalWidth)return;
+ const pose=getWaterfrontBoatPose(now),paint=targetCtx;
+ const sternX=pose.x+pose.width*.12,hullBottom=pose.y+pose.height*(233/260);
+ const spread=pose.width*(pose.mobile?.17:.15);
+ paint.save();paint.globalCompositeOperation='screen';paint.lineCap='round';
+ for(const side of [-1,1]){
+  paint.beginPath();paint.moveTo(sternX,hullBottom-1);
+  paint.quadraticCurveTo(sternX-spread*.42,hullBottom+side*4,sternX-spread,hullBottom+side*(pose.mobile?10:16));
+  paint.strokeStyle='rgba(205,225,237,.29)';paint.lineWidth=pose.mobile?1:1.6;paint.stroke();
+ }
+ for(let i=0;i<5;i++){
+  const phase=now*.0012+i*1.7;
+  const x=sternX-spread*(.18+i*.17)+Math.sin(phase)*3;
+  const y=hullBottom+7+i*4.2;
+  const length=pose.width*(.045+i*.008);
+  paint.globalAlpha=.14+.07*Math.sin(phase);
+  paint.strokeStyle=i%2?'#a8d4ed':'#fff0ca';paint.lineWidth=pose.mobile?.8:1.1;
+  paint.beginPath();paint.moveTo(x-length*.5,y);
+  paint.quadraticCurveTo(x,y+Math.sin(phase+.7)*1.8,x+length*.5,y+Math.sin(phase)*.8);paint.stroke();
+ }
+ paint.restore();paint.globalAlpha=1;paint.globalCompositeOperation='source-over';
+}
+
 function getWaterfrontBoatPose(now){
  const mobile=w<600,waterHeight=Math.max(1,h-waterlineY);
  const width=mobile?Math.min(w*.6,250):Math.min(w*.29,440);
@@ -1132,6 +1165,8 @@ function frame(now){
   waterCtx.clearRect(0,waterlineY,w,h-waterlineY);
   drawAnimatedWater(now,waterCtx);
   drawWaterReflections(waterElapsed,now,waterCtx);
+  drawWaterfrontBoatReflection(now,waterCtx);
+  drawWaterfrontBoatWake(now,waterCtx);
   lastWaterRender=now;waterRendered=true;
  }
  ctx.drawImage(waterLayer,0,waterlineY,w,waterLayer.height);

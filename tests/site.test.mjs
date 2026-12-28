@@ -153,3 +153,15 @@ test('the waterfront boat is loaded and positioned from the true waterline', () 
   assert.match(script, /ctx\.drawImage\(waterfrontBoatImage,-pose\.width\*\.5,-pose\.height\*\.5,pose\.width,pose\.height\)/);
   assert.match(script, /ctx\.drawImage\(waterLayer,0,waterlineY,w,waterLayer\.height\);\s*drawWaterfrontBoat\(now\);/);
 });
+
+
+test('the leisure boat has a mirrored water reflection and a moving stern wake', () => {
+  assert.match(script, /function drawWaterfrontBoatReflection\(now,targetCtx=waterCtx\)/);
+  assert.match(script, /paint\.scale\(1,-\.32\)/);
+  assert.match(script, /paint\.drawImage\(waterfrontBoatImage,-pose\.width\*\.5,-pose\.height,pose\.width,pose\.height\)/);
+  assert.match(script, /function drawWaterfrontBoatWake\(now,targetCtx=waterCtx\)/);
+  assert.match(script, /const sternX=pose\.x\+pose\.width\*\.12/);
+  assert.match(script, /paint\.quadraticCurveTo\(sternX-spread\*\.42,hullBottom\+side\*4/);
+  assert.match(script, /drawWaterfrontBoatReflection\(now,waterCtx\)/);
+  assert.match(script, /drawWaterfrontBoatWake\(now,waterCtx\)/);
+});
