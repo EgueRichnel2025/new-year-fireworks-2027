@@ -360,12 +360,17 @@ test('the soundtrack is prepared for seamless playback and starts only from the 
   assert.match(script, /music\.src=seekableUrl;music\.preload='auto';music\.load\(\)/);
   assert.match(script, /music\.dataset\.seekable='true'/);
   assert.match(html, /id="backgroundMusic"[^>]*preload="auto"[^>]*loop/);
-  assert.match(script, /music\.volume=\.62;music\.preload='auto';music\.loop=true/);
+  assert.match(script, /const MUSIC_OUTPUT_VOLUME=\.62/);
+  assert.match(script, /music\.volume=0;music\.preload='auto';music\.loop=true/);
 });
 
 test('the continuous ambience has a single automatic start and no user-operated sound switch', () => {
   assert.match(script, /window\.registerWaterfrontAmbience=controller=>\{/);
   assert.match(script, /function startContinuousSound\(\)/);
+  assert.match(script, /function revealContinuousSound\(\)/);
+  assert.match(script, /if\(musicFadeInStarted\)controller\.setEnabled\(true\)/);
+  assert.match(script, /music\.volume=0;\s*musicStarted=true/);
+  assert.match(script, /musicFadeTimer=setInterval\(\(\)=>/);
   assert.match(script, /window\.waterfrontAmbienceController\?\.setEnabled\(true\)/);
   assert.doesNotMatch(script, /waterfrontAmbienceController\?\.setEnabled\(false\)|music\.pause\(\)|setSoundEnabled|soundButton/);
   assert.doesNotMatch(html, /sound-control|soundToggle|soundLabel|Activer le son|Couper le son/);
