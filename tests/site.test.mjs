@@ -175,7 +175,8 @@ test('the boat navigation lights glow and cast matching light onto the water', (
   assert.match(script, /function drawWaterfrontBoatLights\(pose,now\)/);
   assert.match(script, /function drawWaterfrontBoatLightReflections\(pose,now,targetCtx=waterCtx\)/);
   assert.match(script, /drawWaterfrontBoatLightReflections\(getWaterfrontBoatPose\(now\),now,waterCtx\)/);
-  assert.match(script, /drawWaterfrontBoatLights\(getWaterfrontBoatPose\(now\),now\)/);
+  assert.match(script, /const boatPose=getWaterfrontBoatPose\(now\)/);
+  assert.match(script, /drawWaterfrontBoatLights\(boatPose,now\)/);
 });
 
 
