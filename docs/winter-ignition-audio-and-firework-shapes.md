@@ -23,7 +23,7 @@ The 3D opening assigns one recognizable profile to each of its first four rocket
 
 The continuous 3D aerial salvos cycle through the same four profiles. Cosmos 2D also supports these shapes alongside the existing peony, chrysanthemum, palm, willow, brocade, ring, crossette, spider, strobe, and pistil shells.
 
-The 15-second soundtrack-locked sequence deliberately schedules a bouquet, a heart, a rose, and a rosace on measured music beats. The final two writing shells and the closing phrase remain unchanged.
+The 15-second soundtrack-locked sequence deliberately schedules a bouquet, a heart, a rose, and a rosace on measured music beats. The grand finale still uses two distinct writing shells to form the three remaining New Year messages.
 
 ## Verification
 
