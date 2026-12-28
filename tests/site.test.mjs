@@ -317,3 +317,15 @@ test('the finale lettering reveal begins on the next measured music beat after b
   assert.match(script, /finalePhaseBeatAt=nextMusicBeatElapsed\(now\)\+MUSIC_BEAT_SECONDS\*2/);
   assert.match(script, /finalePhase==='closing'&&getShowElapsedSeconds\(now\)>=finalePhaseBeatAt/);
 });
+
+
+test('the soundtrack is loaded into a seekable Blob URL before sound can be enabled', () => {
+  assert.match(script, /const musicSeekableReady=\(async\(\)=>\{/);
+  assert.match(script, /const response=await fetch\(music\.src,\{cache:'force-cache'\}\)/);
+  assert.match(script, /const musicBlob=await response\.blob\(\)/);
+  assert.match(script, /const seekableUrl=URL\.createObjectURL\(musicBlob\)/);
+  assert.match(script, /music\.src=seekableUrl;music\.load\(\)/);
+  assert.match(script, /soundButton\.disabled=true/);
+  assert.match(script, /soundButton\.disabled=false/);
+  assert.match(script, /music\.dataset\.seekable='true'/);
+});

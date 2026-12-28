@@ -245,6 +245,32 @@ let waterfrontBoatRasterKey='';
 const soundFiles=['fireworkBurst','fireworkWhistle','fireworkEcho'].map(id=>document.getElementById(id));
 let soundEnabled=false,lastBurstSound=0,lastWhistleSound=0,soundAttempt=0;
 music.volume=.62;music.preload="auto";
+// A Blob-backed media URL exposes a seekable range even on simple local servers without HTTP Range support.
+soundButton.disabled=true;
+const musicSeekableReady=(async()=>{
+ try{
+  const response=await fetch(music.src,{cache:'force-cache'});
+  if(!response.ok)throw new Error('HTTP '+response.status+' while loading soundtrack');
+  const musicBlob=await response.blob();
+  const seekableUrl=URL.createObjectURL(musicBlob);
+  music.src=seekableUrl;music.load();
+  if(music.readyState<1){
+   await new Promise((resolve,reject)=>{
+    const timer=setTimeout(()=>reject(new Error('Soundtrack metadata timed out')),12000);
+    music.addEventListener('loadedmetadata',()=>{clearTimeout(timer);resolve()},{once:true});
+    music.addEventListener('error',()=>{clearTimeout(timer);reject(new Error('Soundtrack metadata could not be read'))},{once:true});
+   });
+  }
+  music.dataset.seekable='true';
+  return true;
+ }catch(error){
+  music.dataset.seekable='false';
+  console.warn('Seekable soundtrack preparation failed; using the original audio source.',error);
+  return false;
+ }finally{
+  soundButton.disabled=false;
+ }
+})();
 soundFiles.forEach(audio=>{audio.preload="auto";audio.load()});
 function setSoundEnabled(enabled){
  const attempt=++soundAttempt;
