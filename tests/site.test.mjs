@@ -272,7 +272,7 @@ test('background music seeks to the matching show-clock position when enabled', 
   assert.match(script, /music\.currentTime=Number\.isFinite\(duration\)&&duration>0\?target%duration:target/);
   assert.match(script, /if\(music\.readyState>=1\)seek\(\)/);
   assert.match(script, /music\.addEventListener\('loadedmetadata',seek,\{once:true\}\)/);
-  assert.match(script, /if\(enabled\)\{\s*alignMusicToShowClock\(performance\.now\(\)\)/);
+  assert.match(script, /if\(enabled\)\{\s*window\.waterfrontAmbienceController\?\.setEnabled\(true\)[\s\S]*?alignMusicToShowClock\(performance\.now\(\)\)/);
   assert.match(script, /if\(soundEnabled\)alignMusicToShowClock\(now\)/);
 });
 
@@ -329,7 +329,7 @@ test('the soundtrack is loaded into a seekable Blob URL before sound can be enab
   assert.match(script, /const seekableUrl=URL\.createObjectURL\(musicBlob\)/);
   assert.match(script, /music\.src=seekableUrl;music\.load\(\)/);
   assert.match(script, /soundButton\.disabled=true/);
-  assert.match(script, /soundButton\.disabled=false/);
+  assert.match(script, /soundTrackReady=true;\s*updateSoundButtonAvailability\(\)/);
   assert.match(script, /music\.dataset\.seekable='true'/);
 });
 
@@ -339,4 +339,22 @@ test('the soundtrack is fetched once before being assigned to its seekable Blob 
   assert.match(script, /music\.volume=\.62;music\.preload="none"/);
   assert.match(script, /const response=await fetch\(music\.src,\{cache:'force-cache'\}\)/);
   assert.match(script, /music\.preload='auto';music\.src=seekableUrl;music\.load\(\)/);
+});
+
+
+test('the waterfront ambience module is registered before the sound control becomes available', () => {
+  assert.match(script, /let soundTrackReady=false,waterfrontAmbienceReady=false/);
+  assert.match(script, /window\.registerWaterfrontAmbience=controller=>\{/);
+  assert.match(script, /function updateSoundButtonAvailability\(\)/);
+  assert.match(script, /soundButton\.disabled=\!\(soundTrackReady&&waterfrontAmbienceReady\)/);
+  assert.match(script, /soundTrackReady=true;\s*updateSoundButtonAvailability\(\)/);
+  assert.match(html, /import \{ createWaterfrontAmbience \} from '\.\/src\/js\/waterfront-ambience\.mjs\?v=/);
+  assert.match(html, /registerWaterfrontAmbience\?\.\(createWaterfrontAmbience\(\)\)/);
+});
+
+test('the sound switch fades the waterfront ambience in and out with the music', () => {
+  assert.match(script, /waterfrontAmbienceController\?\.setEnabled\(true\)/);
+  assert.match(script, /waterfrontAmbienceController\?\.setEnabled\(false\)/);
+  assert.match(script, /music\.pause\(\);window\.waterfrontAmbienceController\?\.setEnabled\(false\)/);
+  assert.match(script, /soundEnabled=false;window\.waterfrontAmbienceController\?\.setEnabled\(false\)/);
 });
