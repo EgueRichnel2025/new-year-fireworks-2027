@@ -76,7 +76,6 @@ test('finale lettering uses bold typography and evenly packed luminous sparks', 
   assert.match(script, /puff\.life=Math\.min\(puff\.life,780\)/);
 });
 
-
 test('the waterfront animates the photographed water without moving the skyline', () => {
   assert.match(script, /const CITY_WATERLINE_SOURCE_RATIO=\.835/);
   assert.match(script, /function refreshCityImageLayout\(\)/);
