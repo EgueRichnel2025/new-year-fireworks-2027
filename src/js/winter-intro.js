@@ -77,11 +77,11 @@ export async function startWinterIntro({ onComplete = () => {}, preview = false 
 
   const lowPowerDevice = (navigator.hardwareConcurrency || 4) <= 4
     || (navigator.deviceMemory || 8) <= 4;
+  // Preserve detail on high-density mobile screens while keeping a bounded GPU cost.
+  // Lower-power devices retain a 1.5x floor instead of falling back to a visibly soft 1x render.
   const pixelRatioForViewport = () => Math.min(
     window.devicePixelRatio || 1,
-    window.innerWidth < 620
-      ? (lowPowerDevice ? 1.0 : 1.5)
-      : (lowPowerDevice ? 1.25 : 1.75)
+    lowPowerDevice ? 1.5 : 2.0
   );
   let renderPixelRatio = pixelRatioForViewport();
 
@@ -90,7 +90,7 @@ export async function startWinterIntro({ onComplete = () => {}, preview = false 
     renderer = new THREE.WebGLRenderer({
       canvas,
       alpha: true,
-      antialias: false,
+      antialias: true,
       powerPreference: 'high-performance',
       stencil: false,
       depth: true,
