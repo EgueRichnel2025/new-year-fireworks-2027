@@ -958,6 +958,7 @@ class Rocket{
   this.vx=rand(-.48,.48);this.vy=rand(-14.4,-12.1)*Math.min(power,1.32);this.trail=[];this.dead=false;this.frame=0;this.burn=rand(19,27);
   this.shellStyle=options.shellStyle||pick(['peony','chrysanthemum','chrysanthemum','willow','palm','brocade','ring','crossette','spider','strobe','pistil']);
   this.onExplode=typeof options.onExplode==='function'?options.onExplode:null;
+  playFireworkSound('whistle',performance.now());
  }
  update(dt){
   const s=Math.min(dt/16.667,1.7);

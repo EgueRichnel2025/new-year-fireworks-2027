@@ -278,3 +278,12 @@ test('the audio element is the master timeline only while playback is actually r
   assert.match(script, /if\(soundEnabled&&!music\.paused&&music\.readyState>=2&&Number\.isFinite\(music\.currentTime\)\)/);
   assert.match(script, /return finaleStartedAt\?Math\.max\(0,\(now-finaleStartedAt\)\/1000\):0/);
 });
+
+
+test('rocket launches trigger the existing whistle effect before the burst sound', () => {
+  assert.match(script, /playFireworkSound\('whistle',performance\.now\(\)\)/);
+  assert.match(script, /function playFireworkSound\(kind,now\)/);
+  assert.match(script, /kind==='whistle'\?soundFiles\[1\]/);
+  assert.match(script, /if\(now-lastWhistleSound<720\)return/);
+  assert.match(script, /playFireworkSound\('burst',performance\.now\(\)\)/);
+});
