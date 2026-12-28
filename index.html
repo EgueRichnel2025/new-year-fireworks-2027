@@ -321,6 +321,31 @@ let finalePhase='idle',finalePhaseAt=0,finalePairExploded=0,finaleExplosionOrigi
 const finaleDuration=15_000;
 let finaleStartedAt=0;
 let nextGrandFinale=Infinity;
+// Measured from the shipped Dreaming Big MP3: a 69.8 BPM pulse and a strong 15s passage.
+const MUSIC_TEMPO_BPM=69.8;
+const MUSIC_BEAT_SECONDS=60/MUSIC_TEMPO_BPM;
+const MUSIC_BEAT_ANCHOR_SECONDS=70.03;
+const MUSIC_CUE_START_SECONDS=72.26;
+function estimateRocketFlightSeconds(power){
+ return Math.max(.62,.817-(power-1.02)*.76);
+}
+const synchronizedSalvoPlan=[
+ {beatIndex:4,shots:1,power:1.06,style:'chrysanthemum',center:.22},
+ {beatIndex:6,shots:2,power:1.08,style:'willow',center:.5},
+ {beatIndex:8,shots:1,power:1.08,style:'ring',center:.78},
+ {beatIndex:10,shots:2,power:1.10,style:'brocade',center:.3},
+ {beatIndex:12,shots:3,power:1.12,style:'chrysanthemum',center:.68},
+ {beatIndex:14,shots:1,power:1.12,style:'willow',center:.48},
+ {beatIndex:16.5,shots:3,power:1.16,style:'brocade',center:.5},
+ {beatIndex:18,shots:2,power:1.20,style:'ring',center:.3},
+ {beatIndex:20,shots:3,power:1.24,style:'chrysanthemum',center:.7}
+];
+const synchronizedSalvos=synchronizedSalvoPlan.map(event=>({
+ ...event,
+ launchAtSeconds:MUSIC_BEAT_ANCHOR_SECONDS+event.beatIndex*MUSIC_BEAT_SECONDS
+  -MUSIC_CUE_START_SECONDS-estimateRocketFlightSeconds(event.power)
+}));
+let nextSynchronizedSalvo=0;
 let finaleCompleted=false;
 let countdownPaintAt=0;
 const celebrationMessages=['BONNE ANNÉE 2027','MEILLEURS VŒUX 2027','SANTÉ • BONHEUR • RÉUSSITE','PAIX • AMOUR • PROSPÉRITÉ'];

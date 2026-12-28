@@ -247,3 +247,17 @@ test('two boat passengers visibly record the fireworks with illuminated phones',
   assert.match(boat, /rect x="636" y="36" width="8" height="14"/);
   assert.match(boat, /rect x="638" y="38" width="4" height="9"/);
 });
+
+
+test('the music passage uses the measured 69.8 BPM beat grid and rocket flight compensation', () => {
+  assert.match(script, /const MUSIC_TEMPO_BPM=69\.8/);
+  assert.match(script, /const MUSIC_BEAT_SECONDS=60\/MUSIC_TEMPO_BPM/);
+  assert.match(script, /const MUSIC_BEAT_ANCHOR_SECONDS=70\.03/);
+  assert.match(script, /const MUSIC_CUE_START_SECONDS=72\.26/);
+  assert.match(script, /function estimateRocketFlightSeconds\(power\)/);
+  assert.match(script, /const synchronizedSalvoPlan=\[/);
+  assert.match(script, /beatIndex:16\.5/);
+  assert.match(script, /const synchronizedSalvos=synchronizedSalvoPlan\.map/);
+  assert.match(script, /launchAtSeconds:MUSIC_BEAT_ANCHOR_SECONDS\+event\.beatIndex\*MUSIC_BEAT_SECONDS/);
+  assert.match(script, /let nextSynchronizedSalvo=0/);
+});
