@@ -103,8 +103,20 @@ test('the waterfront animates the photographed water without moving the skyline'
 
 test('the fireworks use one fixed Cosmos palette and varied shells', () => {
   assert.match(script, /const activePalette=\['#fff5ff','#e7a4ff','#bd79ff','#8b62ff','#64d9ff','#ff79d2','#ffffff'\]/);
-  for (const pattern of ['peony', 'chrysanthemum', 'palm', 'willow', 'brocade', 'ring', 'crossette', 'spider', 'strobe', 'pistil']) {
+  for (const pattern of ['peony', 'chrysanthemum', 'palm', 'willow', 'brocade', 'ring', 'crossette', 'spider', 'strobe', 'pistil', 'heart', 'bouquet', 'gerbe', 'rose', 'rosace']) {
     assert.ok(script.includes(pattern), `missing ${pattern} shell pattern`);
+  }
+});
+
+test('heart, bouquet, rose and rosace fireworks use distinct geometric particle patterns', () => {
+  assert.ok(script.includes('heartX=16*Math.sin(t)**3'));
+  assert.ok(script.includes('heartY=13*Math.cos(t)-5*Math.cos(2*t)-2*Math.cos(3*t)-Math.cos(4*t)'));
+  assert.ok(script.includes("style==='bouquet'||style==='gerbe'"));
+  assert.ok(script.includes('stemAngle=rotation-Math.PI/2+spread*1.82'));
+  assert.ok(script.includes("const petals=style==='rose'?5:8"));
+  assert.ok(script.includes('heart:176,bouquet:156,gerbe:156,rose:196,rosace:220'));
+  for (const style of ['heart', 'bouquet', 'gerbe', 'rose', 'rosace']) {
+    assert.ok(script.includes(style), 'missing geometry for ' + style);
   }
 });
 

@@ -943,9 +943,55 @@ function burst(x,y,colors,power=1,style='peony'){
  shellFlares.push({x,y,radius:rand(9,16)*power,life:155,maxLife:155,color:'#fffaff',intensity:.9});
  const flashCount=Math.min(12,Math.ceil(power*8));
  for(let i=0;i<flashCount;i++)addSpark(x,y,rand(0,Math.PI*2),rand(.35,1.9),i%3?'#fff7ff':'#ffffff',rand(180,380),rand(.9,1.55),.035,.97,false);
- const countFor={peony:190,chrysanthemum:252,ring:166,willow:142,brocade:210,spider:46,strobe:178,pistil:202};
+ const countFor={peony:190,chrysanthemum:252,ring:166,willow:142,brocade:210,spider:46,strobe:178,pistil:202,heart:176,bouquet:156,gerbe:156,rose:196,rosace:220};
  const n=Math.min(310,Math.round((countFor[style]||190)*power));
- if(style==='palm'){
+ if(style==='heart'){
+  for(let i=0;i<n;i++){
+   const t=i/n*TAU;
+   const heartX=16*Math.sin(t)**3;
+   const heartY=13*Math.cos(t)-5*Math.cos(2*t)-2*Math.cos(3*t)-Math.cos(4*t);
+   const speed=rand(4.75,5.35)*power;
+   const vx=heartX/17*speed,vy=-heartY/17*speed;
+   const a=Math.atan2(vy,vx)+rand(-.008,.008);
+   const colour=i%7===0?'#ffffff':pick(palette);
+   addSpark(x,y,a,Math.hypot(vx,vy),colour,rand(1600,2050),rand(1.15,1.8),.024,.989,true);
+  }
+  const inner=Math.min(84,Math.round(72*power));
+  for(let i=0;i<inner;i++){
+   const t=i/inner*TAU;
+   const heartX=16*Math.sin(t)**3,heartY=13*Math.cos(t)-5*Math.cos(2*t)-2*Math.cos(3*t)-Math.cos(4*t);
+   const speed=rand(2.35,2.85)*power;
+   const a=Math.atan2(-heartY,heartX)+rand(-.012,.012);
+   addSpark(x,y,a,Math.hypot(heartX/17,heartY/17)*speed,'#ffffff',rand(1050,1450),rand(.85,1.35),.026,.985,false);
+  }
+ }else if(style==='bouquet'||style==='gerbe'){
+  const branches=13,particlesPerBranch=12;
+  for(let branch=0;branch<branches;branch++){
+   const spread=branch/(branches-1)-.5;
+   const stemAngle=rotation-Math.PI/2+spread*1.82;
+   for(let j=0;j<particlesPerBranch;j++){
+    const a=stemAngle+rand(-.027,.027);
+    const speed=rand(4.0,6.0)*power*rand(.88,1.08);
+    const colour=j>8?pick(['#ffffff','#ffe7bc','#f7cb83']):pick(palette);
+    addSpark(x,y,a,speed,colour,rand(1550,2250),rand(1.05,1.8),.066,.991,j>7);
+   }
+  }
+ }else if(style==='rose'||style==='rosace'){
+  const petals=style==='rose'?5:8;
+  for(let i=0;i<n;i++){
+   const t=i/n*TAU;
+   const petalWave=.5+.5*Math.cos(petals*t);
+   const radius=.28+.72*Math.pow(petalWave,.72);
+   const a=rotation+t+rand(-.018,.018);
+   const speed=rand(4.0,5.5)*radius*power;
+   addSpark(x,y,a,speed,i%9===0?'#ffffff':pick(palette),rand(1550,2200),rand(1.05,1.75),.034,.987,true);
+  }
+  const core=petals*9;
+  for(let i=0;i<core;i++){
+   const a=rotation+i*TAU/core+rand(-.025,.025);
+   addSpark(x,y,a,rand(1.05,1.85)*power,'#ffffff',rand(850,1250),rand(.8,1.25),.032,.982,false);
+  }
+ }else if(style==='palm'){
   const branches=rand(9,13)|0;
   for(let b=0;b<branches;b++){
    const a=rotation+b*Math.PI*2/branches+rand(-.045,.045),length=rand(4.1,6.1)*power;
@@ -1002,7 +1048,7 @@ class Rocket{
  constructor(x,targetY,power=1,colors=activePalette,options={}){
   this.x=x;this.y=h+14;this.targetY=targetY;this.power=power;this.colors=colors;
   this.vx=rand(-.48,.48);this.vy=rand(-14.4,-12.1)*Math.min(power,1.32);this.trail=[];this.dead=false;this.frame=0;this.burn=rand(19,27);
-  this.shellStyle=options.shellStyle||pick(['peony','chrysanthemum','chrysanthemum','willow','palm','brocade','ring','crossette','spider','strobe','pistil']);
+  this.shellStyle=options.shellStyle||pick(['peony','chrysanthemum','chrysanthemum','willow','palm','brocade','ring','crossette','spider','strobe','pistil','heart','bouquet','rose','rosace']);
   this.onExplode=typeof options.onExplode==='function'?options.onExplode:null;
   playFireworkSound('whistle',performance.now());
  }
@@ -1271,7 +1317,7 @@ function updateSynchronizedSalvos(now){
 function triggerUserFire(x,y){
  const count=w<600?2:3;
  for(let i=0;i<count;i++)setTimeout(()=>launch(x+rand(-65,65),Math.max(55,y+rand(-115,25)),rand(1,1.35)),i*85);
- if(particles.length<760)burst(x,y,activePalette,.86,pick(['peony','pistil','crossette','spider','strobe']));
+ if(particles.length<760)burst(x,y,activePalette,.86,pick(['peony','pistil','crossette','spider','strobe','heart','bouquet','rose','rosace']));
 }
 soundButton.addEventListener('click',()=>setSoundEnabled(!soundEnabled));
 
