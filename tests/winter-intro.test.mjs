@@ -372,8 +372,8 @@ test('the approved Cosmos interface remains in place but is hidden during the 3D
 test('the fifteen-second finale timer starts only after the camera handoff', () => {
   assert.match(inlineScript, /const finaleDuration=15_000/);
   assert.match(inlineScript, /let finaleStartedAt=0/);
-  assert.match(inlineScript, /let nextGrandFinale=Infinity/);
-  assert.match(inlineScript, /finaleStartedAt=now;nextGrandFinale=now\+finaleDuration/);
+  assert.match(inlineScript, /finaleStartedAt=now;countdownPaintAt=0/);
+  assert.match(inlineScript, /finalePhase==='idle'&&getShowElapsedSeconds\(now\)>=finaleDuration\/1000/);
   assert.match(html, /onComplete:\(\)=>window\.startCosmosShow\(\)/);
   assert.match(inlineScript, /document\.body\.classList\.add\('is-live'\)/);
 });

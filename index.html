@@ -349,7 +349,6 @@ let intensity=1,autoShow=true;
 let finalePhase='idle',finalePhaseAt=0,finalePhaseBeatAt=0,finalePairExploded=0,finaleExplosionOrigins=[],messageShowUntil=0;
 const finaleDuration=15_000;
 let finaleStartedAt=0;
-let nextGrandFinale=Infinity;
 // Measured from the shipped Dreaming Big MP3: a 69.8 BPM pulse and a strong 15s passage.
 const MUSIC_TEMPO_BPM=69.8;
 const MUSIC_BEAT_SECONDS=60/MUSIC_TEMPO_BPM;
@@ -1389,7 +1388,7 @@ function frame(now){
    else launch(launchX,launchY,power);
   }
  }
- if(finalePhase==='idle'&&(now>=nextGrandFinale||getShowElapsedSeconds(now)>=finaleDuration/1000)){
+ if(finalePhase==='idle'&&getShowElapsedSeconds(now)>=finaleDuration/1000){
   finalePhase='pair';finalePhaseAt=now;autoShow=false;
   rockets.length=0;particles.length=0;smoke.length=0;shellFlares.length=0;waterReflections.length=0;messageSparks.length=0;
   byId('finaleCountdown').classList.add('hidden');
@@ -1431,7 +1430,7 @@ window.startCosmosShow=()=>{
  if(finaleStartedAt)return;
  const now=performance.now();
  document.body.classList.add('is-live');
- finaleStartedAt=now;nextGrandFinale=now+finaleDuration;countdownPaintAt=0;
+ finaleStartedAt=now;countdownPaintAt=0;
  if(soundEnabled)alignMusicToShowClock(now);
  last=now;nextAuto=now+180;finalePhase='idle';finaleCompleted=false;autoShow=false;nextSynchronizedSalvo=0;
  byId('finaleTimer').textContent='00:15';
