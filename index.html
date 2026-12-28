@@ -484,16 +484,35 @@ function drawWaterfrontBoatWake(now,targetCtx=waterCtx){
  paint.restore();paint.globalAlpha=1;paint.globalCompositeOperation='source-over';
 }
 
+function sampleWaterfrontSwell(x,now){
+ let vertical=0,roll=0,weight=0;
+ for(const band of waterWaveBands){
+  const phase=now*band.speed+band.phase;
+  const crestX=band.x*w+Math.sin(phase*.72)*band.drift;
+  const distance=(x-crestX)/Math.max(1,band.length*.5);
+  const influence=Math.max(0,1-Math.abs(distance));
+  if(influence<.025)continue;
+  const localPhase=phase+distance*1.65;
+  vertical+=Math.sin(localPhase)*band.amplitude*influence;
+  roll+=Math.cos(localPhase)*Math.sign(distance||1)*influence;
+  weight+=influence;
+ }
+ if(!weight)return {lift:0,roll:0};
+ return {lift:vertical/weight,roll:roll/weight};
+}
 function getWaterfrontBoatPose(now){
  const mobile=w<600,waterHeight=Math.max(1,h-waterlineY);
  const width=mobile?Math.min(w*.6,250):Math.min(w*.29,440);
  const height=width*(260/920),centerX=w*(mobile?.65:.77);
  const deckOffset=waterHeight*(mobile?.065:.065);
- const bob=Math.sin(now*.00175)* (mobile?1.05:2.15)
+ const baseBob=Math.sin(now*.00175)*(mobile?1.05:2.15)
   +Math.sin(now*.00091+1.2)*(mobile?.35:.8);
+ const swell=sampleWaterfrontSwell(centerX,now);
+ const bob=baseBob+swell.lift*(mobile?.38:.72);
+ const roll=Math.max(-.008,Math.min(.008,swell.roll*.0026));
  return {mobile,width,height,centerX,x:centerX-width*.5,
   y:waterlineY+deckOffset-height*.5+bob,
-  angle:Math.sin(now*.00105)*.0035};
+  angle:Math.sin(now*.00105)*.0022+roll};
 }
 function drawWaterfrontBoat(now){
  if(!waterfrontBoatImage.complete||!waterfrontBoatImage.naturalWidth)return;

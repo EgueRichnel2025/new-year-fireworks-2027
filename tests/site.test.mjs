@@ -177,3 +177,13 @@ test('the boat navigation lights glow and cast matching light onto the water', (
   assert.match(script, /drawWaterfrontBoatLightReflections\(getWaterfrontBoatPose\(now\),now,waterCtx\)/);
   assert.match(script, /drawWaterfrontBoatLights\(getWaterfrontBoatPose\(now\),now\)/);
 });
+
+
+test('the boat bobbing and roll are sampled from the animated water wave field', () => {
+  assert.match(script, /function sampleWaterfrontSwell\(x,now\)/);
+  assert.match(script, /for\(const band of waterWaveBands\)/);
+  assert.match(script, /const crestX=band\.x\*w\+Math\.sin\(phase\*\.72\)\*band\.drift/);
+  assert.match(script, /const swell=sampleWaterfrontSwell\(centerX,now\)/);
+  assert.match(script, /const bob=baseBob\+swell\.lift/);
+  assert.match(script, /const roll=Math\.max\(-\.008,Math\.min\(\.008,swell\.roll\*\.0026\)\)/);
+});
