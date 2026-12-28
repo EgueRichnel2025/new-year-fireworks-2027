@@ -503,6 +503,47 @@ function drawWaterfrontBoat(now){
  ctx.restore();
 }
 
+function getWaterfrontBoatLights(pose,now){
+ const pulse=.82+.18*Math.sin(now*.0031);
+ return [
+  {u:.147,v:.527,color:'#ffc77f',phase:.2,level:.74},
+  {u:.86,v:.535,color:'#ff665f',phase:1.6,level:.72},
+  {u:.951,v:.331,color:'#dff7ff',phase:2.8,level:1}
+ ].map(light=>({...light,
+  x:pose.x+pose.width*light.u,
+  y:pose.y+pose.height*light.v,
+  intensity:light.level*pulse*(.91+.09*Math.sin(now*.0024+light.phase))
+ }));
+}
+function drawWaterfrontBoatLights(pose,now){
+ ctx.save();ctx.globalCompositeOperation='screen';
+ for(const light of getWaterfrontBoatLights(pose,now)){
+  const radius=Math.min(18,Math.max(7,pose.width*.035));
+  glow(light.x,light.y,radius,light.color,light.intensity*.48,ctx);
+  ctx.globalAlpha=.9;ctx.fillStyle=light.color;ctx.beginPath();
+  ctx.arc(light.x,light.y,pose.mobile?1.6:2.3,0,TAU);ctx.fill();
+ }
+ ctx.restore();ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over';
+}
+function drawWaterfrontBoatLightReflections(pose,now,targetCtx=waterCtx){
+ const paint=targetCtx,hullBottom=pose.y+pose.height*(233/260);
+ paint.save();paint.globalCompositeOperation='screen';
+ for(const light of getWaterfrontBoatLights(pose,now)){
+  const radius=pose.mobile?10:17;
+  glow(light.x,hullBottom+7,radius,light.color,light.intensity*.16,paint);
+  for(let i=0;i<3;i++){
+   const phase=now*.0014+i*1.8+light.phase;
+   const length=radius*(1.3+i*.65);
+   const y=hullBottom+5+i*4.5;
+   paint.globalAlpha=light.intensity*(.18-i*.035);
+   paint.strokeStyle=light.color;paint.lineWidth=pose.mobile?.8:1.2;
+   paint.beginPath();paint.moveTo(light.x-length*.5,y);
+   paint.quadraticCurveTo(light.x,y+Math.sin(phase)*1.7,light.x+length*.5,y+Math.sin(phase+.6));paint.stroke();
+  }
+ }
+ paint.restore();paint.globalAlpha=1;paint.globalCompositeOperation='source-over';
+}
+
 function drawAnimatedWater(now,targetCtx=ctx){
  const paint=targetCtx;
  const surface=Math.max(0,Math.min(h-1,waterlineY)),waterHeight=h-surface;
@@ -1167,10 +1208,12 @@ function frame(now){
   drawWaterReflections(waterElapsed,now,waterCtx);
   drawWaterfrontBoatReflection(now,waterCtx);
   drawWaterfrontBoatWake(now,waterCtx);
+  drawWaterfrontBoatLightReflections(getWaterfrontBoatPose(now),now,waterCtx);
   lastWaterRender=now;waterRendered=true;
  }
  ctx.drawImage(waterLayer,0,waterlineY,w,waterLayer.height);
  drawWaterfrontBoat(now);
+ if(waterfrontBoatImage.complete&&waterfrontBoatImage.naturalWidth)drawWaterfrontBoatLights(getWaterfrontBoatPose(now),now);
  for(let i=smoke.length-1;i>=0;i--){
   const cloud=smoke[i];cloud.update(dt);cloud.draw();
   if(cloud.life<=0)smoke.splice(i,1);

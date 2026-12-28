@@ -165,3 +165,15 @@ test('the leisure boat has a mirrored water reflection and a moving stern wake',
   assert.match(script, /drawWaterfrontBoatReflection\(now,waterCtx\)/);
   assert.match(script, /drawWaterfrontBoatWake\(now,waterCtx\)/);
 });
+
+
+test('the boat navigation lights glow and cast matching light onto the water', () => {
+  assert.match(script, /function getWaterfrontBoatLights\(pose,now\)/);
+  assert.match(script, /color:'#ffc77f'/);
+  assert.match(script, /color:'#ff665f'/);
+  assert.match(script, /color:'#dff7ff'/);
+  assert.match(script, /function drawWaterfrontBoatLights\(pose,now\)/);
+  assert.match(script, /function drawWaterfrontBoatLightReflections\(pose,now,targetCtx=waterCtx\)/);
+  assert.match(script, /drawWaterfrontBoatLightReflections\(getWaterfrontBoatPose\(now\),now,waterCtx\)/);
+  assert.match(script, /drawWaterfrontBoatLights\(getWaterfrontBoatPose\(now\),now\)/);
+});
