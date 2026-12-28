@@ -152,7 +152,8 @@ test('the production intro loads the winter park GLB and the existing city-night
   assert.ok(moduleSource.includes('city-winter-garden.glb'));
   assert.match(moduleSource, /city-night-background\.webp/);
   assert.match(moduleSource, /cityBackdrop\.position\.set\(0, 6\.8, -13\.55\)/);
-  assert.match(moduleSource, /new THREE\.Vector3\(0, 5\.25, 25\.8\)/);
+  assert.match(moduleSource, /portraitLayout \? 6\.3 : 5\.25/);
+  assert.match(moduleSource, /portraitLayout \? 35\.5 : 25\.8/);
   assert.match(moduleSource, /new THREE\.Vector3\(0, 1\.95, -4\.9\)/);
 });
 
@@ -167,6 +168,16 @@ test('winter garden asset URLs preserve the GitHub Pages project subpath', () =>
   assert.equal(new URL(previewModelPath, previewModuleUrl).pathname, '/new-year-fireworks-2027/assets/3d/city-winter-garden.glb');
   assert.match(previewModuleSource, /new URL\('\.\.\/\.\.\/assets\/images\/city-night-background\.webp', import\.meta\.url\)/);
   assert.match(moduleSource, /new URL\('\.\.\/\.\.\/assets\/images\/city-night-background\.webp', import\.meta\.url\)/);
+});
+
+test('portrait framing keeps the full winter garden and outer rockets visible on narrow screens', () => {
+  assert.match(moduleSource, /let portraitLayout = window\.innerWidth \/ Math\.max\(1, window\.innerHeight\) < 0\.85/);
+  assert.match(moduleSource, /portraitLayout \? 6\.3 : 5\.25/);
+  assert.match(moduleSource, /portraitLayout \? 35\.5 : 25\.8/);
+  assert.match(moduleSource, /portraitLayout \? 62 : \(width < 620 \? 57 : 49\)/);
+  assert.match(moduleSource, /camera\.position\.z = initialCameraPosition\.z/);
+  assert.match(moduleSource, /camera\.position\.copy\(initialCameraPosition\)/);
+  assert.match(moduleSource, /matchHitArea\.scale\.setScalar\(portraitLayout \? 2 : 1\)/);
 });
 
 test('the visible fuse revision bypasses stale cached garden assets and scripts', () => {

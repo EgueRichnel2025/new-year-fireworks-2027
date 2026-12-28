@@ -112,8 +112,20 @@ export async function startWinterIntro({ onComplete = () => {}, preview = false 
   renderer.setClearColor(0x071522, 0);
   scene.fog = new THREE.FogExp2(0x15243d, 0.014);
 
-  const camera = new THREE.PerspectiveCamera(49, window.innerWidth / window.innerHeight, 0.08, 90);
-  const initialCameraPosition = new THREE.Vector3(0, 5.25, 25.8);
+  let portraitLayout = window.innerWidth / Math.max(1, window.innerHeight) < 0.85;
+  const camera = new THREE.PerspectiveCamera(
+    portraitLayout ? 62 : (window.innerWidth < 620 ? 57 : 49),
+    window.innerWidth / window.innerHeight,
+    0.08,
+    90
+  );
+  // Portrait screens are much narrower than the original desktop composition.
+  // Move back and widen the vertical field of view so the outer rockets and fuse branches stay visible.
+  const initialCameraPosition = new THREE.Vector3(
+    0,
+    portraitLayout ? 6.3 : 5.25,
+    portraitLayout ? 35.5 : 25.8
+  );
   const initialLookAt = new THREE.Vector3(0, 1.95, -4.9);
   camera.position.copy(initialCameraPosition);
   camera.lookAt(initialLookAt);
@@ -479,6 +491,8 @@ export async function startWinterIntro({ onComplete = () => {}, preview = false 
     new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0, colorWrite: false, depthWrite: false })
   );
   matchHitArea.position.set(0, 0.035, 0);
+  // Enlarge only the invisible target on touch layouts; the match itself stays unchanged.
+  matchHitArea.scale.setScalar(portraitLayout ? 2 : 1);
   match.add(matchHitArea);
   scene.add(match);
 
@@ -1589,8 +1603,8 @@ export async function startWinterIntro({ onComplete = () => {}, preview = false 
     if (firstLaunchAt === null) {
       const gentle = Math.min(1, seconds / 2.5);
       camera.position.x = Math.sin(seconds * 0.17) * 0.05;
-      camera.position.y = 5.25 + Math.sin(seconds * 0.17) * 0.025;
-      camera.position.z = 25.8;
+      camera.position.y = initialCameraPosition.y + Math.sin(seconds * 0.17) * 0.025;
+      camera.position.z = initialCameraPosition.z;
       camera.lookAt(initialLookAt);
       cameraBlend = gentle;
       return;
@@ -1647,7 +1661,14 @@ export async function startWinterIntro({ onComplete = () => {}, preview = false 
     renderer.setPixelRatio(renderPixelRatio);
     renderer.setSize(width, height, false);
     camera.aspect = width / height;
-    camera.fov = width < 620 ? 57 : 49;
+    portraitLayout = width / height < 0.85;
+    matchHitArea.scale.setScalar(portraitLayout ? 2 : 1);
+    if (ignitionStartedAt === null && firstLaunchAt === null) {
+      initialCameraPosition.set(0, portraitLayout ? 6.3 : 5.25, portraitLayout ? 35.5 : 25.8);
+      camera.position.copy(initialCameraPosition);
+      camera.lookAt(initialLookAt);
+    }
+    camera.fov = portraitLayout ? 62 : (width < 620 ? 57 : 49);
     camera.updateProjectionMatrix();
     smokeMaterial.uniforms.uViewportHeight.value = height * renderPixelRatio;
     smokeMaterial.uniforms.uTanHalfFov.value = Math.tan(THREE.MathUtils.degToRad(camera.fov * 0.5));
