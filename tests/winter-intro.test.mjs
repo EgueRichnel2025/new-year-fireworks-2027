@@ -156,12 +156,25 @@ test('the production intro loads the winter park GLB and the existing city-night
   assert.match(moduleSource, /new THREE\.Vector3\(0, 1\.95, -4\.9\)/);
 });
 
+test('winter garden asset URLs preserve the GitHub Pages project subpath', () => {
+  const pagesModuleUrl = 'https://eguerichnel2025.github.io/new-year-fireworks-2027/src/js/winter-intro.js';
+  const previewModuleUrl = 'https://eguerichnel2025.github.io/new-year-fireworks-2027/src/js/city-garden-preview.js';
+  const mainModelPath = moduleSource.match(/const MODEL_URL = new URL\('([^']+)', import\.meta\.url\)\.href;/)?.[1];
+  const previewModelPath = previewModuleSource.match(/const MODEL_URL = new URL\('([^']+)', import\.meta\.url\)\.href;/)?.[1];
+  assert.ok(mainModelPath, 'the production model URL must be resolved from its module URL');
+  assert.ok(previewModelPath, 'the preview model URL must be resolved from its module URL');
+  assert.equal(new URL(mainModelPath, pagesModuleUrl).pathname, '/new-year-fireworks-2027/assets/3d/city-winter-garden.glb');
+  assert.equal(new URL(previewModelPath, previewModuleUrl).pathname, '/new-year-fireworks-2027/assets/3d/city-winter-garden.glb');
+  assert.match(previewModuleSource, /new URL\('\.\.\/\.\.\/assets\/images\/city-night-background\.webp', import\.meta\.url\)/);
+  assert.match(moduleSource, /new URL\('\.\.\/\.\.\/assets\/images\/city-night-background\.webp', import\.meta\.url\)/);
+});
+
 test('the visible fuse revision bypasses stale cached garden assets and scripts', () => {
   const revision = '20261227-fuse-centered-10';
   assert.ok(moduleSource.includes(`city-winter-garden.glb?v=${revision}`));
   assert.ok(previewModuleSource.includes(`city-winter-garden.glb?v=${revision}`));
-  assert.ok(html.includes('winter-intro.js?v=20261228-ordered-firework-audio-2'));
-  assert.ok(previewHtml.includes(`city-garden-preview.js?v=${revision}`));
+  assert.ok(html.includes('winter-intro.js?v=20261228-github-pages-path-fix-1'));
+  assert.ok(previewHtml.includes('city-garden-preview.js?v=20261228-github-pages-path-fix-1'));
 });
 
 test('the match is a physical 3D object with no hand or character asset', () => {

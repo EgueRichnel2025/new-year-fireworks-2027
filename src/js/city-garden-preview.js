@@ -2,7 +2,7 @@ import * as THREE from '../../assets/vendor/three/build/three.module.js';
 import { GLTFLoader } from '../../assets/vendor/three/examples/jsm/loaders/GLTFLoader.js';
 import { DRACOLoader } from '../../assets/vendor/three/examples/jsm/loaders/DRACOLoader.js';
 
-const MODEL_URL = './assets/3d/city-winter-garden.glb?v=20261227-fuse-centered-10';
+const MODEL_URL = new URL('../../assets/3d/city-winter-garden.glb?v=20261227-fuse-centered-10', import.meta.url).href;
 const clamp = (v, min, max) => Math.max(min, Math.min(max, v));
 
 async function startCityGarden() {
@@ -73,7 +73,8 @@ async function startCityGarden() {
 
   // Put the exact city-night photograph behind the park so the lawn reads as an urban square,
   // not an isolated snowy clearing. The snow field remains the foreground layer.
-  const cityTexture = await new THREE.TextureLoader().loadAsync('./assets/images/city-night-background.webp');
+  const cityTextureUrl = new URL('../../assets/images/city-night-background.webp', import.meta.url).href;
+  const cityTexture = await new THREE.TextureLoader().loadAsync(cityTextureUrl);
   cityTexture.colorSpace = THREE.SRGBColorSpace;
   const cityBackdrop = new THREE.Mesh(
     new THREE.PlaneGeometry(90, 50.625),
