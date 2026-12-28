@@ -35,7 +35,7 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#07152b}
 #winterInteractionHint{position:fixed;z-index:31;left:50%;top:max(18px,env(safe-area-inset-top));transform:translateX(-50%);max-width:calc(100vw - 28px);padding:13px 19px;border:1px solid rgba(244,220,183,.32);border-radius:3px;background:rgba(5,12,24,.78);box-shadow:0 12px 42px rgba(0,0,0,.26);backdrop-filter:blur(14px);color:#fff0d2;text-align:center;font:700 10px/1.4 var(--sans);letter-spacing:.13em;text-transform:uppercase;pointer-events:none}
 #winterInteractionHint[hidden]{display:none}
 @media(max-width:620px){#winterInteractionHint{width:max-content;max-width:calc(100vw - 24px);padding:12px 15px;font-size:9px;letter-spacing:.09em}}
-body.winter-intro-active #sky,body.winter-intro-active .ambient-shade,body.winter-intro-active .ambient-grain,body.winter-intro-active .control-room,body.winter-intro-active .finale-countdown,body.winter-intro-active .sound-control{opacity:0!important;visibility:hidden!important;pointer-events:none!important}
+body.winter-intro-active #sky,body.winter-intro-active .ambient-shade,body.winter-intro-active .ambient-grain,body.winter-intro-active .control-room,body.winter-intro-active .finale-countdown{opacity:0!important;visibility:hidden!important;pointer-events:none!important}
 body{font-family:var(--sans);cursor:default;user-select:none;-webkit-tap-highlight-color:transparent;color:var(--cream)}
 button,input,textarea{font:inherit}
 button{color:inherit}
@@ -114,11 +114,6 @@ body.is-live .ambient-shade{opacity:.62}
 .dock-launch{min-width:158px;color:#201b14;background:linear-gradient(110deg,#f3d59d,#dca75b);border:0}
 .dock-launch:hover{background:linear-gradient(110deg,#ffe8bb,#efbd73);color:#201b14}
 .dock-final{color:#f2d9a9}
-.sound-control{position:fixed;right:clamp(20px,4vw,60px);top:105px;z-index:11;pointer-events:auto}
-#soundToggle{height:42px;padding:0 13px;border:1px solid rgba(255,218,158,.3);border-radius:3px;background:rgba(5,13,27,.48);color:#ffe5b2;display:flex;align-items:center;justify-content:center;gap:9px;cursor:pointer;backdrop-filter:blur(12px);font:700 8px/1 var(--sans);letter-spacing:.13em;text-transform:uppercase;transition:background .2s,border-color .2s}
-#soundToggle:hover,#soundToggle[aria-pressed=true]{background:rgba(106,70,30,.42);border-color:rgba(255,218,158,.7)}
-#soundToggle svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
-#soundLabel{white-space:nowrap}
 .launchHint{position:fixed;z-index:3;left:50%;bottom:20px;transform:translateX(-50%);padding:8px 14px;border:1px solid rgba(255,226,183,.16);border-radius:99px;background:rgba(4,13,26,.38);color:rgba(255,235,204,.68);font:500 8px/1 var(--sans);letter-spacing:.12em;white-space:nowrap;pointer-events:none;backdrop-filter:blur(8px);transition:opacity .4s}
 body.is-live .launchHint{opacity:0}
 .wish-modal{position:fixed;z-index:30;inset:0;display:grid;place-items:center;padding:20px;background:rgba(1,6,15,.72);backdrop-filter:blur(12px);opacity:0;visibility:hidden;transition:opacity .35s,visibility .35s}
@@ -145,7 +140,7 @@ body.is-live .hero-index{opacity:0}
 @media(max-width:1000px){.hero{grid-template-columns:1fr minmax(275px,.75fr);padding-left:6vw;padding-right:6vw;gap:4vw}.hero h1{font-size:clamp(54px,7vw,78px)}.scene-side{width:188px}.control-dock{bottom:24px}.dock-button{padding:0 10px}}
 @media(max-width:700px){
  .topbar{height:66px;padding:0 18px}.top-nav{display:none}.live-pill{font-size:7px;padding:8px 9px}.hero{inset:66px 0 0;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:22px;padding:28px 25px 85px;overflow:auto}.hero-copy{max-width:570px}.eyebrow{margin-bottom:19px;font-size:8px}.hero h1{font-size:clamp(49px,12vw,76px)}.hero-copy>p{max-width:430px;margin-top:18px;font-size:12px;line-height:1.65}.hero-actions{margin-top:23px;gap:9px}.btn-primary,.btn-quiet{min-height:48px;padding:0 15px;font-size:8px}.hero-foot{margin-top:24px;gap:12px;font-size:7px;flex-wrap:wrap}.countdown-card{justify-self:stretch;width:100%;max-width:410px;padding:18px 17px}.card-title{font-size:22px;margin:9px 0 14px}.count-unit{padding:10px 3px 8px}.count-value{font-size:25px}.count-label{font-size:6px;margin-top:6px}.count-note{margin-top:12px;padding-top:10px;font-size:8px}.hero-index{display:none}
- .control-room{inset:66px 0 0}.scene-heading{left:18px;top:18px}.scene-heading h2{font-size:28px}.scene-heading p{font-size:9px;max-width:240px}.scene-side{left:14px;top:auto;bottom:98px;width:auto;max-width:calc(100vw - 28px);padding:10px 11px}.panel-label{margin-bottom:8px;font-size:7px}.theme-list{display:flex;gap:4px}.theme-choice{width:auto;flex:1;gap:6px;padding:8px 6px;font-size:7px;letter-spacing:.04em}.theme-swatch{width:12px;height:12px;flex:none}.theme-choice small{display:none}.panel-rule,.intensity-row,#intensity{display:none}.control-dock{left:12px;right:12px;bottom:13px;transform:none;justify-content:center;gap:3px;padding:6px;max-width:none}.dock-button{min-width:38px;height:42px;padding:0 8px;font-size:7px;letter-spacing:.05em}.dock-button .dock-text{display:none}.dock-launch{min-width:118px;padding:0 9px}.dock-divider{margin:0}.sound-control{top:78px;right:14px}#soundToggle{height:36px;padding:0 9px;font-size:7px}.launchHint{display:none}.wish-card{padding:30px 23px}.wish-card h3{font-size:30px}.wish-result{top:24%}
+ .control-room{inset:66px 0 0}.scene-heading{left:18px;top:18px}.scene-heading h2{font-size:28px}.scene-heading p{font-size:9px;max-width:240px}.scene-side{left:14px;top:auto;bottom:98px;width:auto;max-width:calc(100vw - 28px);padding:10px 11px}.panel-label{margin-bottom:8px;font-size:7px}.theme-list{display:flex;gap:4px}.theme-choice{width:auto;flex:1;gap:6px;padding:8px 6px;font-size:7px;letter-spacing:.04em}.theme-swatch{width:12px;height:12px;flex:none}.theme-choice small{display:none}.panel-rule,.intensity-row,#intensity{display:none}.control-dock{left:12px;right:12px;bottom:13px;transform:none;justify-content:center;gap:3px;padding:6px;max-width:none}.dock-button{min-width:38px;height:42px;padding:0 8px;font-size:7px;letter-spacing:.05em}.dock-button .dock-text{display:none}.dock-launch{min-width:118px;padding:0 9px}.dock-divider{margin:0}.launchHint{display:none}.wish-card{padding:30px 23px}.wish-card h3{font-size:30px}.wish-result{top:24%}
 }
 @media(max-width:390px){.hero{padding-left:18px;padding-right:18px}.hero h1{font-size:47px}.countdown-card{padding:15px 12px}.count-value{font-size:22px}.control-dock{left:8px;right:8px}.dock-button{min-width:34px}.dock-launch{min-width:108px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important;transition-duration:.01ms!important}}
@@ -159,10 +154,6 @@ body.is-live .hero-index{opacity:0}
 .dock-button:hover{color:#fff;border-color:rgba(213,159,255,.48);background:rgba(180,115,255,.13)}
 .dock-button svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.65;stroke-linecap:round;stroke-linejoin:round}
 .dock-divider{display:none}
-.sound-control{position:fixed;right:clamp(16px,3vw,34px);top:clamp(16px,3vh,26px);z-index:11;pointer-events:auto}
-#soundToggle{height:42px;padding:0 14px;border:1px solid rgba(221,182,255,.3);border-radius:3px;background:rgba(11,8,29,.52);color:#f4e3ff;display:flex;align-items:center;justify-content:center;gap:9px;cursor:pointer;backdrop-filter:blur(12px);font:700 8px/1 var(--sans);letter-spacing:.14em;text-transform:uppercase;transition:background .2s,border-color .2s}
-#soundToggle:hover,#soundToggle[aria-pressed=true]{background:rgba(103,55,147,.5);border-color:rgba(221,182,255,.72)}
-#soundToggle svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 .wish-card{width:min(100%,430px);padding:31px 28px;border-color:rgba(211,164,255,.38);background:linear-gradient(145deg,rgba(25,16,48,.98),rgba(7,8,27,.98))}
 .wish-card h3{margin:0 0 24px;color:#fff5ff;font:400 32px/1.1 var(--serif)}
 .wish-field label{color:#ddbcff}
@@ -173,9 +164,7 @@ body.is-live .hero-index{opacity:0}
  .dock-button{flex:1;min-width:0;height:44px;padding:0 5px;gap:6px;font-size:7px;letter-spacing:.075em}
  .dock-button .dock-text{display:inline!important}
  .dock-button svg{width:15px;height:15px}
- .sound-control{top:max(13px,env(safe-area-inset-top));right:13px}
- #soundToggle{height:38px;padding:0 10px;font-size:7px;letter-spacing:.09em}
- .wish-card{padding:27px 21px}
+  .wish-card{padding:27px 21px}
  .wish-card h3{font-size:29px}
 }
 
@@ -218,7 +207,6 @@ body.is-live .hero-index{opacity:0}
  </div>
 </section>
 <div class="finale-countdown" id="finaleCountdown" role="timer" aria-live="off"><span>GRANDE FINALE</span><strong id="finaleTimer">00:15</strong></div>
-<div class="sound-control"><button id="soundToggle" type="button" aria-label="Activer le son" aria-pressed="false" title="Activer le son"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="m16 9 5 6m0-6-5 6"/></svg><span id="soundLabel">ACTIVER LE SON</span></button></div>
 <div class="wish-modal" id="wishModal" role="dialog" aria-modal="true" aria-labelledby="wishTitle">
  <form class="wish-card" id="wishForm">
   <button class="modal-close" type="button" id="closeWish" aria-label="Fermer">×</button>
@@ -228,7 +216,7 @@ body.is-live .hero-index{opacity:0}
   <button class="btn-primary wish-submit" type="submit">ENVOYER MON VŒU <svg viewBox="0 0 24 24"><path d="M4 12h15m-6-6 6 6-6 6"/></svg></button>
  </form>
 </div>
-<audio id="backgroundMusic" src="assets/audio/dreaming-big.mp3" preload="none" loop></audio>
+<audio id="backgroundMusic" src="assets/audio/dreaming-big.mp3" preload="auto" loop></audio>
 <audio id="fireworkBurst" src="assets/audio/fireworks-burst.mp3" preload="none"></audio>
 <audio id="fireworkWhistle" src="assets/audio/fireworks-whistle.mp3" preload="none"></audio>
 <audio id="fireworkEcho" src="assets/audio/fireworks-echo.mp3" preload="none"></audio>
@@ -236,31 +224,31 @@ body.is-live .hero-index{opacity:0}
 (()=>{'use strict';
 const canvas=document.getElementById('sky'),ctx=canvas.getContext('2d',{alpha:false,desynchronized:true});
 const waterLayer=document.createElement('canvas'),waterCtx=waterLayer.getContext('2d',{alpha:true,desynchronized:true});
-const music=document.getElementById('backgroundMusic'),soundButton=document.getElementById('soundToggle');
+const music=document.getElementById('backgroundMusic');
 const cityImage=new Image();
 const waterfrontBoatImage=new Image();waterfrontBoatImage.src='assets/images/waterfront-boat.svg';
 const waterfrontBoatRaster=document.createElement('canvas');
 const waterfrontBoatRasterCtx=waterfrontBoatRaster.getContext('2d',{alpha:true});
 let waterfrontBoatRasterKey='';
 const soundFiles=['fireworkBurst','fireworkWhistle','fireworkEcho'].map(id=>document.getElementById(id));
-let soundEnabled=false,lastBurstSound=0,lastWhistleSound=0,soundAttempt=0;
-let soundTrackReady=false,waterfrontAmbienceReady=false;
+let soundEnabled=false,lastBurstSound=0,lastWhistleSound=0;
+let musicStarted=false,musicLoopOffset=0,lastMusicCurrentTime=0;
+let cosmosMusicStartSeconds=null;
 window.registerWaterfrontAmbience=controller=>{
  window.waterfrontAmbienceController=controller;
- waterfrontAmbienceReady=true;
- updateSoundButtonAvailability();
+ if(soundEnabled)controller.setEnabled(true).catch(error=>console.warn('Waterfront ambience could not start:',error));
 };
-function updateSoundButtonAvailability(){soundButton.disabled=!(soundTrackReady&&waterfrontAmbienceReady);}
-music.volume=.62;music.preload="none";
-// A Blob-backed media URL exposes a seekable range even on simple local servers without HTTP Range support.
-soundButton.disabled=true;
+music.volume=.62;music.preload='auto';music.loop=true;
+// Prepare a seekable copy before the visitor lights the match. If playback starts first,
+// never replace the active media source: a source swap would interrupt the continuous soundtrack.
 const musicSeekableReady=(async()=>{
  try{
   const response=await fetch(music.src,{cache:'force-cache'});
   if(!response.ok)throw new Error('HTTP '+response.status+' while loading soundtrack');
   const musicBlob=await response.blob();
+  if(musicStarted)return false;
   const seekableUrl=URL.createObjectURL(musicBlob);
-  music.preload='auto';music.src=seekableUrl;music.load();
+  music.src=seekableUrl;music.preload='auto';music.load();
   if(music.readyState<1){
    await new Promise((resolve,reject)=>{
     const timer=setTimeout(()=>reject(new Error('Soundtrack metadata timed out')),12000);
@@ -274,34 +262,24 @@ const musicSeekableReady=(async()=>{
   music.dataset.seekable='false';
   console.warn('Seekable soundtrack preparation failed; using the original audio source.',error);
   return false;
- }finally{
-  soundTrackReady=true;
-  updateSoundButtonAvailability();
  }
 })();
-soundFiles.forEach(audio=>{audio.preload="auto";audio.load()});
-function setSoundEnabled(enabled){
- const attempt=++soundAttempt;
- soundEnabled=enabled;soundButton.setAttribute('aria-pressed',String(enabled));
- soundButton.setAttribute('aria-label',enabled?'Couper le son':'Activer le son');
- soundButton.title=enabled?'Couper le son':'Activer le son';
- document.getElementById('soundLabel').textContent=enabled?'SON ACTIVÉ':'ACTIVER LE SON';
- soundButton.innerHTML=(enabled?'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg>':'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="m16 9 5 6m0-6-5 6"/></svg>')+'<span id="soundLabel">'+(enabled?'SON ACTIVÉ':'ACTIVER LE SON')+'</span>';
- if(enabled){
-  window.waterfrontAmbienceController?.setEnabled(true).catch(error=>console.warn('Waterfront ambience could not start:',error));
-  alignMusicToShowClock(performance.now());
-  music.play().catch(()=>{
-   soundEnabled=false;window.waterfrontAmbienceController?.setEnabled(false);
-   soundButton.setAttribute('aria-pressed','false');soundButton.setAttribute('aria-label','Activer le son');soundButton.title='Activer le son';
-   document.getElementById('soundLabel').textContent='ACTIVER LE SON';
-  });
- }else{
-  music.pause();window.waterfrontAmbienceController?.setEnabled(false).catch(error=>console.warn('Waterfront ambience could not stop:',error));
-  soundButton.dataset.ready='false';
+soundFiles.forEach(audio=>{audio.preload='auto';audio.load()});
+function startContinuousSound(){
+ soundEnabled=true;
+ window.waterfrontAmbienceController?.setEnabled(true).catch(error=>console.warn('Waterfront ambience could not start:',error));
+ if(!music.paused)return;
+ musicStarted=true;
+ if(music.dataset.seekable==='true'&&music.readyState>=1){
+  try{music.currentTime=MUSIC_CUE_START_SECONDS;}catch(error){console.warn('Soundtrack cue could not be selected:',error);}
  }
+ musicLoopOffset=0;lastMusicCurrentTime=Number.isFinite(music.currentTime)?music.currentTime:0;
+ music.play().catch(error=>{
+  musicStarted=false;
+  console.warn('Continuous soundtrack could not start:',error);
+ });
 }
-soundButton.addEventListener('pointerdown',e=>e.stopPropagation());
-setSoundEnabled(false);
+window.startContinuousSound=startContinuousSound;
 function playFireworkSound(kind,now){
  if(!soundEnabled)return;
  if(kind==='burst'){
@@ -384,34 +362,59 @@ const synchronizedSalvoPlan=[
  {beatIndex:18,shots:2,power:1.20,style:'ring',center:.3},
  {beatIndex:19,shots:3,power:1.20,style:'rosace',center:.7}
 ];
-const synchronizedSalvos=synchronizedSalvoPlan.map(event=>({
- ...event,
- launchAtSeconds:MUSIC_BEAT_ANCHOR_SECONDS+event.beatIndex*MUSIC_BEAT_SECONDS
-  -MUSIC_CUE_START_SECONDS-estimateRocketFlightSeconds(event.power)
-}));
+let synchronizedSalvos=[];
 let nextSynchronizedSalvo=0;
+let musicBeatUsesTrackAnchor=false;
+let firstImpactBeatSeconds=0;
+function getMusicTimelineSeconds(){
+ const current=Number.isFinite(music.currentTime)?music.currentTime:0;
+ const duration=music.duration;
+ if(music.loop&&Number.isFinite(duration)&&duration>0&&lastMusicCurrentTime-current>duration*.5){
+  musicLoopOffset+=duration;
+  musicBeatUsesTrackAnchor=false;
+ }
+ lastMusicCurrentTime=current;
+ return musicLoopOffset+current;
+}
+// Keep the unwrapped clock current even during the 3D intro, before Cosmos takes over.
+music.addEventListener('timeupdate',getMusicTimelineSeconds);
+function configureSynchronizedSalvos(trackStartSeconds){
+ const firstEvent=synchronizedSalvoPlan[0];
+ const firstFlight=estimateRocketFlightSeconds(firstEvent.power);
+ const hasMeasuredCue=musicLoopOffset===0&&Number.isFinite(trackStartSeconds)&&trackStartSeconds>=MUSIC_CUE_START_SECONDS-1.5;
+ musicBeatUsesTrackAnchor=hasMeasuredCue;
+ if(hasMeasuredCue){
+  const firstBeatIndex=Math.ceil((trackStartSeconds+firstFlight-MUSIC_BEAT_ANCHOR_SECONDS)/MUSIC_BEAT_SECONDS-1e-7);
+  firstImpactBeatSeconds=MUSIC_BEAT_ANCHOR_SECONDS+firstBeatIndex*MUSIC_BEAT_SECONDS-trackStartSeconds;
+  synchronizedSalvos=synchronizedSalvoPlan.map(event=>{
+   const beatOffset=event.beatIndex-firstEvent.beatIndex;
+   const impactAt=MUSIC_BEAT_ANCHOR_SECONDS+(firstBeatIndex+beatOffset)*MUSIC_BEAT_SECONDS;
+   return {...event,launchAtSeconds:Math.max(0,impactAt-trackStartSeconds-estimateRocketFlightSeconds(event.power))};
+  });
+ }else{
+  firstImpactBeatSeconds=firstFlight;
+  synchronizedSalvos=synchronizedSalvoPlan.map(event=>{
+   const beatOffset=event.beatIndex-firstEvent.beatIndex;
+   const impactAt=firstImpactBeatSeconds+beatOffset*MUSIC_BEAT_SECONDS;
+   return {...event,launchAtSeconds:Math.max(0,impactAt-estimateRocketFlightSeconds(event.power))};
+  });
+ }
+}
 function getShowElapsedSeconds(now=performance.now()){
- if(soundEnabled&&!music.paused&&music.readyState>=2&&Number.isFinite(music.currentTime)){
-  const audioElapsed=music.currentTime-MUSIC_CUE_START_SECONDS;
-  if(audioElapsed>=0)return audioElapsed;
+ if(soundEnabled&&musicStarted&&!music.paused&&cosmosMusicStartSeconds!==null&&Number.isFinite(music.currentTime)){
+  return Math.max(0,getMusicTimelineSeconds()-cosmosMusicStartSeconds);
  }
  return finaleStartedAt?Math.max(0,(now-finaleStartedAt)/1000):0;
 }
 function nextMusicBeatElapsed(now=performance.now()){
- const trackTime=MUSIC_CUE_START_SECONDS+getShowElapsedSeconds(now);
- const beatIndex=Math.ceil((trackTime-MUSIC_BEAT_ANCHOR_SECONDS)/MUSIC_BEAT_SECONDS-1e-7);
- return MUSIC_BEAT_ANCHOR_SECONDS+beatIndex*MUSIC_BEAT_SECONDS-MUSIC_CUE_START_SECONDS;
-}
-function alignMusicToShowClock(now=performance.now()){
- const elapsed=finaleStartedAt?Math.max(0,(now-finaleStartedAt)/1000):0;
- const target=MUSIC_CUE_START_SECONDS+elapsed;
- const seek=()=>{
-  if(!soundEnabled)return;
-  const duration=music.duration;
-  music.currentTime=Number.isFinite(duration)&&duration>0?target%duration:target;
- };
- if(music.readyState>=1)seek();
- else music.addEventListener('loadedmetadata',seek,{once:true});
+ const elapsed=getShowElapsedSeconds(now);
+ if(musicBeatUsesTrackAnchor&&cosmosMusicStartSeconds!==null&&soundEnabled&&!music.paused){
+  const trackTime=getMusicTimelineSeconds();
+  const beatIndex=Math.ceil((trackTime-MUSIC_BEAT_ANCHOR_SECONDS)/MUSIC_BEAT_SECONDS-1e-7);
+  return MUSIC_BEAT_ANCHOR_SECONDS+beatIndex*MUSIC_BEAT_SECONDS-cosmosMusicStartSeconds;
+ }
+ const beatIndex=Math.max(0,Math.ceil((elapsed-firstImpactBeatSeconds)/MUSIC_BEAT_SECONDS-1e-7));
+ return firstImpactBeatSeconds+beatIndex*MUSIC_BEAT_SECONDS;
 }
 let finaleCompleted=false;
 let countdownPaintAt=0;
@@ -1319,7 +1322,6 @@ function triggerUserFire(x,y){
  for(let i=0;i<count;i++)setTimeout(()=>launch(x+rand(-65,65),Math.max(55,y+rand(-115,25)),rand(1,1.35)),i*85);
  if(particles.length<760)burst(x,y,activePalette,.86,pick(['peony','pistil','crossette','spider','strobe','heart','bouquet','rose','rosace']));
 }
-soundButton.addEventListener('click',()=>setSoundEnabled(!soundEnabled));
 
 const byId=id=>document.getElementById(id);
 const wishModal=byId('wishModal');
@@ -1494,7 +1496,9 @@ window.startCosmosShow=()=>{
  const now=performance.now();
  document.body.classList.add('is-live');
  finaleStartedAt=now;countdownPaintAt=0;
- if(soundEnabled)alignMusicToShowClock(now);
+ cosmosMusicStartSeconds=soundEnabled&&musicStarted&&!music.paused&&Number.isFinite(music.currentTime)
+  ?getMusicTimelineSeconds():null;
+ configureSynchronizedSalvos(cosmosMusicStartSeconds);
  last=now;nextAuto=now+180;finalePhase='idle';finaleCompleted=false;autoShow=false;nextSynchronizedSalvo=0;
  byId('finaleTimer').textContent='00:15';
  byId('finaleCountdown').classList.remove('hidden','urgent');
@@ -1505,7 +1509,7 @@ window.startCosmosShow=()=>{
 })();
 </script>
 <script type="module">
-import { startWinterIntro } from './src/js/winter-intro.js?v=20261228-interactive-ignition-audio-1';
+import { startWinterIntro } from './src/js/winter-intro.js?v=20261228-continuous-sound-1';
 import { createWaterfrontAmbience } from './src/js/waterfront-ambience.mjs?v=20261228-waterfront-ambience-1';
 window.registerWaterfrontAmbience?.(createWaterfrontAmbience());
 startWinterIntro({onComplete:()=>window.startCosmosShow()}).catch(error=>{

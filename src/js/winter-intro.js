@@ -538,6 +538,7 @@ export async function startWinterIntro({ onComplete = () => {}, preview = false 
   function lightMatch() {
     if (matchLit || ignitionStartedAt !== null) return;
     matchLit = true;
+    window.startContinuousSound?.();
     introAudio.matchLit();
     matchFlame.position.copy(matchHeadPosition).add(new THREE.Vector3(0, 0.035, 0));
     matchFlame.quaternion.identity();
