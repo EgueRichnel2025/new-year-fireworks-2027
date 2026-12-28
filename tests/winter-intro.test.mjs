@@ -28,6 +28,12 @@ test('the winter intro uses a locally vendored Three.js runtime and GLTFLoader',
   ]) assert.ok(existsSync(asset(file)), `missing local Three.js dependency ${file}`);
 });
 
+test('lighting the match starts the continuous soundtrack in the original user gesture', () => {
+  const lightMatch = moduleSource.match(/function lightMatch\(\) \{([\s\S]*?)\n  \}/)?.[1] ?? '';
+  assert.match(lightMatch, /window\.startContinuousSound\?\.\(\)/);
+  assert.ok(lightMatch.indexOf('window.startContinuousSound') < lightMatch.indexOf('introAudio.matchLit()'));
+});
+
 test('the Blender source and exported GLB are committed assets', () => {
   for (const [file, minimumBytes] of [
     ['assets/3d/city-winter-garden.blend', 250_000],
@@ -132,7 +138,7 @@ test('the visible fuse revision bypasses stale cached garden assets and scripts'
   const revision = '20261227-fuse-centered-10';
   assert.ok(moduleSource.includes(`city-winter-garden.glb?v=${revision}`));
   assert.ok(previewModuleSource.includes(`city-winter-garden.glb?v=${revision}`));
-  assert.ok(html.includes('winter-intro.js?v=20261228-interactive-ignition-audio-1'));
+  assert.ok(html.includes('winter-intro.js?v=20261228-continuous-sound-1'));
   assert.ok(previewHtml.includes(`city-garden-preview.js?v=${revision}`));
 });
 
@@ -393,7 +399,7 @@ test('the approved Cosmos interface remains in place but is hidden during the 3D
   assert.match(html, /id="fullscreenButton"/);
   assert.match(html, /id="shareButton"/);
   assert.match(html, /id="finaleTimer">00:15</);
-  assert.match(html, /id="soundToggle"/);
+  assert.doesNotMatch(html, /soundToggle|sound-control/);
   assert.doesNotMatch(html, /class="topbar"|class="app-bar"|class="navbar"/);
 });
 
