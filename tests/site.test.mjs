@@ -137,5 +137,8 @@ test('the waterfront leisure boat artwork is a scalable illustrated asset', asyn
   assert.match(boat, /id="hull"/);
   assert.match(boat, /id="glass"/);
   assert.match(boat, /navigation lights|id="deckGlow"/i);
+  assert.equal((boat.match(/class="passenger"/g) || []).length, 1);
+  assert.equal((boat.match(/<circle cx="(?:225|284|663|731)"/g) || []).length, 4);
+  assert.match(boat, /phone|rect x="636"/i);
   assert.match(boat, /<path[^>]+fill="url\(#hull\)"/);
 });

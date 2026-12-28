@@ -71,6 +71,51 @@
   <path d="M211 115 Q215 107 226 107 L266 108 Q275 108 279 118" fill="none" stroke="#b7c8cc" stroke-width="3"/>
   <path d="M630 130 L712 129 L746 146 L640 151Z" fill="#aab9bf" stroke="#f4e8d2" stroke-width="3"/>
 
+  <!-- Guests watching the fireworks: distinct silhouettes, kept low against the skyline. -->
+  <g class="passenger" stroke-linecap="round" stroke-linejoin="round">
+    <!-- Rear guest, pointing toward the sky. -->
+    <ellipse cx="226" cy="59" rx="12" ry="5" fill="#ffce8a" opacity=".18"/>
+    <circle cx="225" cy="69" r="10" fill="#18283a" stroke="#b3c0c5" stroke-width="2"/>
+    <path d="M216 69 Q219 56 230 61 Q238 66 234 77 Q227 73 216 75Z" fill="#101c2b"/>
+    <path d="M216 82 Q226 77 236 83 L242 111 L236 125 L214 124 L210 103Z" fill="#263c50" stroke="#9aabb5" stroke-width="2"/>
+    <path d="M216 88 Q204 78 198 63 L194 47" fill="none" stroke="#263c50" stroke-width="8"/>
+    <path d="M194 48 L190 39" fill="none" stroke="#b7c4c8" stroke-width="5"/>
+    <path d="M218 121 L214 137 M232 121 L236 137" fill="none" stroke="#14243a" stroke-width="8"/>
+    <path d="M207 138 L220 138 M230 138 L242 138" stroke="#d3d9d5" stroke-width="5"/>
+
+    <!-- Guest beside the cockpit, holding a phone at eye level. -->
+    <ellipse cx="285" cy="65" rx="13" ry="5" fill="#ffd18d" opacity=".16"/>
+    <circle cx="284" cy="75" r="9" fill="#1b2b3c" stroke="#c1c9c7" stroke-width="2"/>
+    <path d="M275 74 Q278 60 291 67 Q296 73 291 80 L278 82Z" fill="#111e2e"/>
+    <path d="M276 86 Q285 81 294 88 L299 116 L294 129 L272 127 L269 105Z" fill="#34485b" stroke="#a9b9c0" stroke-width="2"/>
+    <path d="M276 91 L264 75 L254 68" fill="none" stroke="#34485b" stroke-width="7"/>
+    <path d="M254 68 L251 58" fill="none" stroke="#c8d4d3" stroke-width="4"/>
+    <path d="M288 92 L300 102 L302 117" fill="none" stroke="#34485b" stroke-width="7"/>
+    <path d="M271 124 L270 138 M290 125 L295 138" fill="none" stroke="#17263a" stroke-width="7"/>
+    <path d="M263 139 L276 139 M289 139 L301 139" stroke="#d6dbd6" stroke-width="5"/>
+
+    <!-- Foredeck guest, filming the fireworks with a raised phone. -->
+    <ellipse cx="662" cy="51" rx="14" ry="5" fill="#ffd18d" opacity=".2"/>
+    <circle cx="663" cy="62" r="10" fill="#1a2b3d" stroke="#d0d7d2" stroke-width="2"/>
+    <path d="M654 59 Q655 47 668 52 Q675 58 672 66 L657 69Z" fill="#111d2d"/>
+    <path d="M653 74 Q662 69 672 76 L682 108 L674 125 L650 123 L646 100Z" fill="#334c60" stroke="#aebdc3" stroke-width="2"/>
+    <path d="M654 80 L645 66 L642 47" fill="none" stroke="#334c60" stroke-width="7"/>
+    <rect x="636" y="36" width="8" height="14" rx="2" fill="#172a3d" stroke="#d4e9ef" stroke-width="1.5" transform="rotate(-8 640 43)"/>
+    <path d="M671 81 L689 91 L696 105" fill="none" stroke="#334c60" stroke-width="7"/>
+    <path d="M654 120 L650 137 M671 121 L676 137" fill="none" stroke="#17263a" stroke-width="8"/>
+    <path d="M644 138 L657 138 M669 138 L682 138" stroke="#d6dbd6" stroke-width="5"/>
+
+    <!-- Fourth guest, leaning on the bow rail. -->
+    <ellipse cx="731" cy="69" rx="12" ry="5" fill="#ffd18d" opacity=".15"/>
+    <circle cx="731" cy="80" r="9" fill="#1d2c3a" stroke="#c4cfce" stroke-width="2"/>
+    <path d="M723 78 Q723 66 735 70 Q743 76 737 84 L726 87Z" fill="#101d2a"/>
+    <path d="M722 92 Q731 87 740 93 L750 116 L743 130 L720 127 L715 108Z" fill="#4b5967" stroke="#b3c0c3" stroke-width="2"/>
+    <path d="M724 98 L713 107 L704 105" fill="none" stroke="#4b5967" stroke-width="7"/>
+    <path d="M737 98 L750 104 L760 101" fill="none" stroke="#4b5967" stroke-width="7"/>
+    <path d="M723 125 L720 139 M739 126 L742 139" fill="none" stroke="#18283a" stroke-width="7"/>
+    <path d="M713 140 L726 140 M737 140 L749 140" stroke="#d6dbd6" stroke-width="5"/>
+  </g>
+
   <!-- Stainless rails around the bow and stern. -->
   <g fill="none" stroke="#e1e7e3" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
     <path d="M92 136 L92 91 Q93 83 102 83 L179 91 L197 124"/>
