@@ -304,6 +304,16 @@ test('rocket launches trigger the existing whistle effect before the burst sound
 });
 
 
+test('the soundtrack-locked 15-second sequence deliberately includes the requested flower and heart shells', () => {
+  for (const style of ['bouquet', 'heart', 'rose', 'rosace']) {
+    assert.ok(script.includes("style:'" + style + "'"), 'the timed finale should schedule ' + style);
+  }
+  assert.ok(script.includes("{beatIndex:10,shots:2,power:1.10,style:'bouquet'"));
+  assert.ok(script.includes("{beatIndex:14,shots:1,power:1.12,style:'heart'"));
+  assert.ok(script.includes("{beatIndex:16.5,shots:3,power:1.16,style:'rose'"));
+  assert.ok(script.includes("{beatIndex:19,shots:3,power:1.20,style:'rosace'"));
+});
+
 test('the countdown fireworks launch from a beat-locked schedule with flight-time compensation', () => {
   assert.match(script, /function launchSynchronizedSalvo\(event\)/);
   assert.match(script, /function updateSynchronizedSalvos\(now\)/);
