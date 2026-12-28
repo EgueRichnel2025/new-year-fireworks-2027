@@ -218,3 +218,12 @@ test('firework bursts cast a matching coloured glow over the boat and passengers
   assert.match(script, /glow\(pose\.centerX,pose\.y\+pose\.height\*\.48,pose\.width\*\.72,strongest/);
   assert.match(script, /drawWaterfrontBoatFireworkGlow\(boatPose\)/);
 });
+
+
+test('the boat wake and navigation-light pulses respect reduced motion', () => {
+  assert.match(script, /wakeMotion=reduced\?\.12:1/);
+  assert.match(script, /now\*\.0012\*wakeMotion/);
+  assert.match(script, /Math\.sin\(phase\)\*3\*wakeMotion/);
+  assert.match(script, /const pulse=reduced\?1:\.82\+\.18\*Math\.sin\(now\*\.0031\)/);
+  assert.match(script, /now\*\.0014\*\(reduced\?\.12:1\)/);
+});
