@@ -1,6 +1,6 @@
 # Waterfront ambience
 
-The 15-second waterfront sequence now has an optional procedural ambience bed, controlled by the existing sound button.
+The full experience now has a procedural ambience bed that starts automatically with the soundtrack when the visitor first lights the match.
 
 ## Sound layers
 
@@ -13,10 +13,10 @@ The layers are generated with the Web Audio API at runtime. No external recordin
 
 ## Playback and accessibility
 
-- Nothing is generated or played before the user activates sound.
-- The existing sound control enables/disables music, firework effects, and ambience together.
-- The ambience has a soft fade-in and a quicker fade-out.
-- The ambience graph is created once and reused on mute/unmute; a rapid mute during `AudioContext.resume()` cannot leave it playing.
+- The browser starts audio from the match-lighting pointer/keyboard gesture; no autoplay attempt is made on page load.
+- The sound switch is deliberately absent: visitors do not need to activate or reactivate audio between scenes.
+- The ambience graph is created on first enable and remains active across the 3D introduction, the Cosmos handoff and the full finale.
+- No mute fade or teardown is triggered during the scene handoff; only the intro-specific match/fuse audio graph is disposed after its effects finish.
 - Browsers without Web Audio support continue to play the music and firework effects; only the procedural ambience is omitted.
 - No synthetic speech or fake crowd voices are used. The four passengers remain visual spectators; any human reactions should use an appropriate real recording rather than generated murmurs.
 
