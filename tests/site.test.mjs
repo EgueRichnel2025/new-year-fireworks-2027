@@ -150,7 +150,10 @@ test('the waterfront boat is loaded and positioned from the true waterline', () 
   assert.match(script, /const width=mobile\?Math\.min\(w\*\.6,250\):Math\.min\(w\*\.29,440\)/);
   assert.match(script, /y:waterlineY\+deckOffset-height\*\.5\+bob/);
   assert.match(script, /function drawWaterfrontBoat\(now\)/);
-  assert.match(script, /ctx\.drawImage\(waterfrontBoatImage,-pose\.width\*\.5,-pose\.height\*\.5,pose\.width,pose\.height\)/);
+  assert.match(script, /function prepareWaterfrontBoatRaster\(pose\)/);
+  assert.match(script, /waterfrontBoatRasterCtx\.drawImage\(waterfrontBoatImage,0,0,pixelWidth,pixelHeight\)/);
+  assert.match(script, /if\(key===waterfrontBoatRasterKey\)return true/);
+  assert.match(script, /ctx\.drawImage\(waterfrontBoatRaster,-pose\.width\*\.5,-pose\.height\*\.5,pose\.width,pose\.height\)/);
   assert.match(script, /ctx\.drawImage\(waterLayer,0,waterlineY,w,waterLayer\.height\);\s*drawWaterfrontBoat\(now\);/);
 });
 

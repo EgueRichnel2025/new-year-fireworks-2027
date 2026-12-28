@@ -239,6 +239,9 @@ const waterLayer=document.createElement('canvas'),waterCtx=waterLayer.getContext
 const music=document.getElementById('backgroundMusic'),soundButton=document.getElementById('soundToggle');
 const cityImage=new Image();
 const waterfrontBoatImage=new Image();waterfrontBoatImage.src='assets/images/waterfront-boat.svg';
+const waterfrontBoatRaster=document.createElement('canvas');
+const waterfrontBoatRasterCtx=waterfrontBoatRaster.getContext('2d',{alpha:true});
+let waterfrontBoatRasterKey='';
 const soundFiles=['fireworkBurst','fireworkWhistle','fireworkEcho'].map(id=>document.getElementById(id));
 let soundEnabled=false,lastBurstSound=0,lastWhistleSound=0,soundAttempt=0;
 music.volume=.62;music.preload="auto";
@@ -452,13 +455,27 @@ function drawWaterReflections(dt,now,targetCtx=ctx){
  }
 }
 
+function prepareWaterfrontBoatRaster(pose){
+ if(!waterfrontBoatImage.complete||!waterfrontBoatImage.naturalWidth)return false;
+ const scale=Math.min(2,Math.max(1,devicePixelRatio||1));
+ const pixelWidth=Math.max(1,Math.ceil(pose.width*scale));
+ const pixelHeight=Math.max(1,Math.ceil(pose.height*scale));
+ const key=pixelWidth+'x'+pixelHeight;
+ if(key===waterfrontBoatRasterKey)return true;
+ waterfrontBoatRaster.width=pixelWidth;waterfrontBoatRaster.height=pixelHeight;
+ waterfrontBoatRasterCtx.setTransform(1,0,0,1,0,0);
+ waterfrontBoatRasterCtx.clearRect(0,0,pixelWidth,pixelHeight);
+ waterfrontBoatRasterCtx.drawImage(waterfrontBoatImage,0,0,pixelWidth,pixelHeight);
+ waterfrontBoatRasterKey=key;
+ return true;
+}
 function drawWaterfrontBoatReflection(now,targetCtx=waterCtx){
- if(!waterfrontBoatImage.complete||!waterfrontBoatImage.naturalWidth)return;
  const pose=getWaterfrontBoatPose(now),paint=targetCtx;
+ if(!prepareWaterfrontBoatRaster(pose))return;
  const hullBottom=pose.y+pose.height*(233/260);
  paint.save();paint.globalCompositeOperation='screen';paint.globalAlpha=.19;
  paint.translate(pose.centerX,hullBottom);paint.scale(1,-.32);
- paint.drawImage(waterfrontBoatImage,-pose.width*.5,-pose.height,pose.width,pose.height);
+ paint.drawImage(waterfrontBoatRaster,-pose.width*.5,-pose.height,pose.width,pose.height);
  paint.restore();paint.globalAlpha=1;paint.globalCompositeOperation='source-over';
 }
 function drawWaterfrontBoatWake(now,targetCtx=waterCtx){
@@ -520,10 +537,10 @@ function getWaterfrontBoatPose(now){
  return cachedBoatPose;
 }
 function drawWaterfrontBoat(now){
- if(!waterfrontBoatImage.complete||!waterfrontBoatImage.naturalWidth)return;
  const pose=getWaterfrontBoatPose(now);
+ if(!prepareWaterfrontBoatRaster(pose))return;
  ctx.save();ctx.translate(pose.centerX,pose.y+pose.height*.5);ctx.rotate(pose.angle);
- ctx.drawImage(waterfrontBoatImage,-pose.width*.5,-pose.height*.5,pose.width,pose.height);
+ ctx.drawImage(waterfrontBoatRaster,-pose.width*.5,-pose.height*.5,pose.width,pose.height);
  ctx.restore();
 }
 
