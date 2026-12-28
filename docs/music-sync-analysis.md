@@ -16,8 +16,9 @@ The selected 15-second passage starts at **72.26 seconds** and ends at **87.26 s
 ## Synchronisation design
 
 - The MP3 is fetched once and assigned through a Blob URL so seeking works even on simple local servers that do not expose HTTP byte ranges.
-- The HTML audio element starts when the visitor lights the match (the first direct user gesture), which satisfies browser autoplay restrictions without presenting a separate sound switch.
-- When the seekable Blob preparation is ready before ignition, playback begins at `72.26s`; otherwise it starts immediately from the original source rather than waiting or swapping sources during playback.
+- The HTML audio element is started silently when the visitor drags the lit match onto the main fuse (the direct user gesture), which satisfies browser autoplay restrictions without presenting a separate sound switch. The match strike and the fuse hiss/crackle are the only prominent sounds before a rocket launches.
+- When the seekable Blob preparation is ready before fuse ignition, playback is positioned at `72.26s`; otherwise it starts from the original source without swapping or interrupting the active media element.
+- The soundtrack remains muted until the first rocket launch whistle has been triggered. It then fades up over about one second, and the waterfront ambience joins at the same point. This prevents musical impacts from sounding like premature firework explosions while the fuse is still burning.
 - The soundtrack is never paused or sought again at the 3D-to-Cosmos handoff. Cosmos captures the current audio timeline as its own zero point, so the 15-second countdown starts after the camera handoff while the same music keeps playing.
 - Musical salvo scheduling is rebased to the next measured beat while the original cue segment is still active. If the full track has looped during the introduction, or playback began before the measured cue was available, a local beat grid and the monotonic fallback keep the visual sequence running.
 - The music element loops, and the intro-to-Cosmos handoff does not stop or recreate the soundtrack.
