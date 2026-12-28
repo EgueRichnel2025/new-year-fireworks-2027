@@ -81,15 +81,24 @@ test('the waterfront animates the photographed water without moving the skyline'
   assert.match(script, /function refreshCityImageLayout\(\)/);
   assert.match(script, /waterlineY=Math\.max\(h\*\.55/);
   assert.match(script, /function makeWaterGlints\(\)/);
-  assert.match(script, /function drawAnimatedWater\(now\)/);
-  assert.match(script, /ctx\.drawImage\(cityImage,layout\.sx,sourceY,layout\.sw,sourceHeight/);
-  assert.match(script, /Math\.sin\(y\*\.014\+now\*\.00072\)/);
-  assert.match(script, /ctx\.lineTo\(x\+length\*\.5,y\+Math\.sin\(phase\)\*\.55\)/);
-  assert.match(script, /const count=Math\.min\(138,Math\.max\(58,Math\.round\(w\/11\.5\)\)\)/);
-  assert.match(script, /rowHeight=reduced\?14:9\.5/);
+  assert.match(script, /function drawAnimatedWater\(now,targetCtx=ctx\)/);
+  assert.match(script, /paint\.drawImage\(cityImage,layout\.sx,sourceY,layout\.sw,sourceHeight/);
+  assert.match(script, /Math\.sin\(y\*\.021\+now\*\.00115\)\*amplitude/);
+  assert.match(script, /paint\.quadraticCurveTo\(x,y\+Math\.sin\(phase\+\.8\)\*1\.8/);
+  assert.match(script, /const count=Math\.min\(112,Math\.max\(54,Math\.round\(w\/14\)\)\)/);
+  assert.match(script, /rowHeight=reduced\?13:7\.5,amplitude=reduced\?1\.1:4\.8/);
+  assert.match(script, /for\(let i=0;i<21;i\+\+\)waterWaveBands\.push/);
+  assert.match(script, /alpha:rand\(\.085,\.18\),width:rand\(\.9,1\.5\)/);
   assert.match(script, /this\.surface=waterlineY/);
   assert.match(script, /this\.life=rand\(1450,2050\)/);
-  assert.match(script, /drawNightCity\(now\);\s*drawAnimatedWater\(now\);\s*drawWaterReflections\(dt,now\);/);
+  assert.match(script, /const count=Math\.round\(26\*power\)/);
+  assert.match(script, /glow\(this\.x,this\.surface\+12,Math\.max\(34,Math\.min\(w\*\.12,94\)\)\*this\.power,this\.color,fade\*appear\*\.26,paint\)/);
+  assert.match(script, /if\(!waterRendered\|\|now-lastWaterRender>=50\)/);
+  assert.match(script, /drawAnimatedWater\(now,waterCtx\)/);
+  assert.match(script, /drawWaterReflections\(waterElapsed,now,waterCtx\)/);
+  assert.match(script, /ctx\.drawImage\(waterLayer,0,waterlineY,w,waterLayer\.height\)/);
+  assert.match(script, /waterLayer\.height=Math\.max\(1,Math\.ceil\(h-waterlineY\)\)/);
+  assert.match(script, /waterCtx\.setTransform\(1,0,0,1,0,-waterlineY\)/);
 });
 
 test('the fireworks use one fixed Cosmos palette and varied shells', () => {
