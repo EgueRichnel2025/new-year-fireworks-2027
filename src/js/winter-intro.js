@@ -802,6 +802,7 @@ export async function startWinterIntro({ onComplete = () => {}, preview = false 
   // Four volumetric 3D firework bursts. Each point has its own velocity,
   // gravity, lifetime and colour; the shared GPU point cloud keeps the effect light.
   const fireworkPalette = [0xff3d5b, 0x58aaff, 0x49e6a3, 0xc47bff];
+  const introBurstStyles = ['heart', 'bouquet', 'rose', 'rosace'];
   const fireworkCapacity = 4 * 160 + 12 * 80;
   const fireworkPositions = new Float32Array(fireworkCapacity * 3);
   const fireworkColorValues = new Float32Array(fireworkCapacity * 3);
@@ -938,7 +939,13 @@ export async function startWinterIntro({ onComplete = () => {}, preview = false 
     index,
     position,
     seconds,
-    { projectile = rockets[index], particleCount = 160, particleLife = [2.65, 3.35], sparkCount = 34 } = {}
+    {
+      projectile = rockets[index],
+      particleCount = 160,
+      particleLife = [2.65, 3.35],
+      sparkCount = 34,
+      style = introBurstStyles[index % introBurstStyles.length],
+    } = {}
   ) {
     if (projectile?.userData.exploded) return;
     introAudio.burst(index);
@@ -949,6 +956,8 @@ export async function startWinterIntro({ onComplete = () => {}, preview = false 
       projectile.userData.exhaustLight.intensity = 0;
     }
 
+    const previousStyles = canvas.dataset.fireworkStyles ? `${canvas.dataset.fireworkStyles},` : '';
+    canvas.dataset.fireworkStyles = `${previousStyles}${style}`;
     const colorHex = fireworkPalette[index % fireworkPalette.length];
     const burstColor = new THREE.Color(colorHex);
     const goldColor = new THREE.Color(0xffd58c);
@@ -956,17 +965,45 @@ export async function startWinterIntro({ onComplete = () => {}, preview = false 
     const mobileScale = window.innerWidth < 620 ? 0.62 : 1;
 
     for (let particleIndex = 0; particleIndex < particleCount; particleIndex++) {
-      const vertical = rand(-0.94, 0.96);
-      const horizontal = Math.sqrt(Math.max(0, 1 - vertical * vertical));
-      const angle = rand(0, TAU);
-      const direction = new THREE.Vector3(
-        Math.cos(angle) * horizontal,
-        vertical,
-        Math.sin(angle) * horizontal
-      );
-      direction.y += 0.12;
-      direction.normalize();
-      const speed = (particleIndex < 144 ? rand(4.8, 7.7) : rand(2.7, 4.7)) * mobileScale;
+      const progress = particleIndex / particleCount;
+      const angle = progress * TAU;
+      let direction;
+      let profileScale = 1;
+
+      if (style === 'heart') {
+        const heartX = 16 * Math.sin(angle) ** 3;
+        const heartY = 13 * Math.cos(angle)
+          - 5 * Math.cos(2 * angle)
+          - 2 * Math.cos(3 * angle)
+          - Math.cos(4 * angle);
+        direction = new THREE.Vector3(
+          heartX / 17 + rand(-0.009, 0.009),
+          heartY / 17 + rand(-0.009, 0.009),
+          rand(-0.12, 0.12)
+        );
+      } else if (style === 'bouquet') {
+        const branch = particleIndex % 13;
+        const spread = branch / 12 - 0.5;
+        const fanAngle = spread * 1.24;
+        direction = new THREE.Vector3(
+          Math.sin(fanAngle) + rand(-0.012, 0.012),
+          Math.cos(fanAngle),
+          rand(-0.15, 0.15)
+        );
+      } else {
+        const petals = style === 'rose' ? 5 : 8;
+        const petalWave = 0.5 + 0.5 * Math.cos(petals * angle);
+        profileScale = 0.32 + 0.68 * Math.pow(petalWave, 0.72);
+        direction = new THREE.Vector3(
+          Math.cos(angle) * profileScale,
+          Math.sin(angle) * profileScale,
+          rand(-0.14, 0.14)
+        );
+      }
+
+      if (style !== 'heart') direction.normalize();
+      const speed = (particleIndex < 144 ? rand(4.8, 7.7) : rand(2.7, 4.7))
+        * mobileScale * profileScale;
       const selectedColor = particleIndex % 13 === 0
         ? whiteColor
         : particleIndex % 6 === 0
@@ -1132,6 +1169,7 @@ export async function startWinterIntro({ onComplete = () => {}, preview = false 
           particleCount: 80,
           particleLife: [2.4, 2.95],
           sparkCount: 16,
+          style: introBurstStyles[aerial.sequence % introBurstStyles.length],
         });
         aerialShells[i] = aerialShells[aerialShells.length - 1];
         aerialShells.pop();

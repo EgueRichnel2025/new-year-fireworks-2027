@@ -253,6 +253,23 @@ test('all four rockets create coloured 3D bursts with particles, flashes and oce
   assert.ok(moduleSource.includes('launchFireworkBurst(index, explosionPosition, seconds)'));
 });
 
+test('the four 3D opening rockets explode into distinct heart, bouquet, rose and rosace profiles', () => {
+  assert.ok(moduleSource.includes("const introBurstStyles = ['heart', 'bouquet', 'rose', 'rosace']"));
+  assert.ok(moduleSource.includes('style = introBurstStyles[index % introBurstStyles.length]'));
+  assert.ok(moduleSource.includes('heartX = 16 * Math.sin(angle) ** 3'));
+  assert.ok(moduleSource.includes('heartY = 13 * Math.cos(angle)'));
+  assert.ok(moduleSource.includes("} else if (style === 'bouquet') {"));
+  assert.ok(moduleSource.includes("const petals = style === 'rose' ? 5 : 8"));
+  assert.ok(moduleSource.includes('const petalWave = 0.5 + 0.5 * Math.cos(petals * angle)'));
+  assert.ok(moduleSource.includes('canvas.dataset.fireworkStyles ='));
+});
+
+test('the continuous 3D aerial salvos cycle through all four floral profiles', () => {
+  assert.ok(moduleSource.includes('style: introBurstStyles[aerial.sequence % introBurstStyles.length]'));
+  assert.ok(moduleSource.includes('particleCount: 80'));
+  assert.ok(moduleSource.includes('function updateAerialSalvos(seconds)'));
+});
+
 test('the explosion camera frames the city and water photograph before a delayed handoff', () => {
   assert.ok(moduleSource.includes('const panoramaTarget = new THREE.Vector3(0, cityBackdrop.position.y, cityBackdrop.position.z)'));
   assert.ok(moduleSource.includes('const panoramaFov = camera.aspect < 0.85 ? 82 : 62'));
