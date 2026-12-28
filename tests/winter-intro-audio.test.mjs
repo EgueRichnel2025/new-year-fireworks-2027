@@ -48,7 +48,7 @@ test('winter intro audio stays silent and creates no graph until the visitor lig
   const audio = createWinterIntroAudio({ AudioContextCtor: FakeAudioContext });
   assert.deepEqual(audio.getState(), {
     supported: true, unlocked: false, disposed: false,
-    contextState: 'not-created', fuseActive: false
+    contextState: 'not-created', fuseActive: false, fuseCracklesActive: false
   });
   assert.equal(FakeAudioContext.instances.length, 0);
 });
@@ -73,12 +73,14 @@ test('the fuse crackles at ignition, hisses continuously, then fades when the ro
   const audio = createWinterIntroAudio({ AudioContextCtor: FakeAudioContext });
   audio.igniteFuse();
   assert.equal(audio.getState().fuseActive, true);
+  assert.equal(audio.getState().fuseCracklesActive, true);
   const context = FakeAudioContext.instances[0];
   const loop = context.nodes.filter(node => node instanceof FakeBufferSource && node.loop);
   assert.equal(loop.length, 1);
   assert.equal(loop[0].started, true);
   audio.launch(0);
   assert.equal(audio.getState().fuseActive, false);
+  assert.equal(audio.getState().fuseCracklesActive, false);
   assert.equal(loop[0].stopped, true);
 });
 

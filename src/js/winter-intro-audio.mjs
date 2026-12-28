@@ -39,6 +39,7 @@ export function createWinterIntroAudio({
   let noiseBuffer = null;
   let fuseSource = null;
   let fuseGain = null;
+  let fuseCrackleTimer = null;
   let disposed = false;
   let unlocked = false;
 
@@ -100,6 +101,12 @@ export function createWinterIntroAudio({
     source.stop(now + duration);
   }
 
+  function scheduleFuseCrackle() {
+    if (!fuseSource || disposed) return;
+    playNoiseBurst(0.026 + Math.random() * 0.025, 0.035 + Math.random() * 0.035, 2600 + Math.random() * 2500);
+    fuseCrackleTimer = setTimeout(scheduleFuseCrackle, 74 + Math.random() * 168);
+  }
+
   function startFuse() {
     if (!context || !master || !noiseBuffer || fuseSource || disposed) return;
     const source = context.createBufferSource();
@@ -122,9 +129,12 @@ export function createWinterIntroAudio({
     source.start();
     fuseSource = source;
     fuseGain = gain;
+    scheduleFuseCrackle();
   }
 
   function stopFuse() {
+    if (fuseCrackleTimer !== null) clearTimeout(fuseCrackleTimer);
+    fuseCrackleTimer = null;
     if (!fuseSource) return;
     const source = fuseSource;
     fuseSource = null;
@@ -181,6 +191,7 @@ export function createWinterIntroAudio({
       disposed,
       contextState: context?.state ?? 'not-created',
       fuseActive: Boolean(fuseSource),
+      fuseCracklesActive: fuseCrackleTimer !== null,
     };
   }
 
