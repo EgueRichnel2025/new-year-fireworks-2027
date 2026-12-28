@@ -76,6 +76,23 @@ test('finale lettering uses bold typography and evenly packed luminous sparks', 
   assert.match(script, /puff\.life=Math\.min\(puff\.life,780\)/);
 });
 
+
+test('the waterfront animates the photographed water without moving the skyline', () => {
+  assert.match(script, /const CITY_WATERLINE_SOURCE_RATIO=\.835/);
+  assert.match(script, /function refreshCityImageLayout\(\)/);
+  assert.match(script, /waterlineY=Math\.max\(h\*\.55/);
+  assert.match(script, /function makeWaterGlints\(\)/);
+  assert.match(script, /function drawAnimatedWater\(now\)/);
+  assert.match(script, /ctx\.drawImage\(cityImage,layout\.sx,sourceY,layout\.sw,sourceHeight/);
+  assert.match(script, /Math\.sin\(y\*\.014\+now\*\.00072\)/);
+  assert.match(script, /ctx\.lineTo\(x\+length\*\.5,y\+Math\.sin\(phase\)\*\.55\)/);
+  assert.match(script, /const count=Math\.min\(138,Math\.max\(58,Math\.round\(w\/11\.5\)\)\)/);
+  assert.match(script, /rowHeight=reduced\?14:9\.5/);
+  assert.match(script, /this\.surface=waterlineY/);
+  assert.match(script, /this\.life=rand\(1450,2050\)/);
+  assert.match(script, /drawNightCity\(now\);\s*drawAnimatedWater\(now\);\s*drawWaterReflections\(dt,now\);/);
+});
+
 test('the fireworks use one fixed Cosmos palette and varied shells', () => {
   assert.match(script, /const activePalette=\['#fff5ff','#e7a4ff','#bd79ff','#8b62ff','#64d9ff','#ff79d2','#ffffff'\]/);
   for (const pattern of ['peony', 'chrysanthemum', 'palm', 'willow', 'brocade', 'ring', 'crossette', 'spider', 'strobe', 'pistil']) {
