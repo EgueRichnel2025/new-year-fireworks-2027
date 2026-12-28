@@ -28,10 +28,32 @@ test('the winter intro uses a locally vendored Three.js runtime and GLTFLoader',
   ]) assert.ok(existsSync(asset(file)), `missing local Three.js dependency ${file}`);
 });
 
-test('lighting the match starts the continuous soundtrack in the original user gesture', () => {
+test('lighting the match produces only its own ignition sound', () => {
   const lightMatch = moduleSource.match(/function lightMatch\(\) \{([\s\S]*?)\n  \}/)?.[1] ?? '';
-  assert.match(lightMatch, /window\.startContinuousSound\?\.\(\)/);
-  assert.ok(lightMatch.indexOf('window.startContinuousSound') < lightMatch.indexOf('introAudio.matchLit()'));
+  assert.match(lightMatch, /introAudio\.matchLit\(\)/);
+  assert.doesNotMatch(lightMatch, /startContinuousSound|revealContinuousSound|introAudio\.(launch|burst)/);
+});
+
+test('touching the main fuse starts the continuous soundtrack alongside the fuse hiss', () => {
+  const igniteFuse = moduleSource.match(/function igniteAtMainFuse\(\) \{([\s\S]*?)\n  \}/)?.[1] ?? '';
+  assert.match(igniteFuse, /introAudio\.igniteFuse\(\)/);
+  assert.match(igniteFuse, /window\.startContinuousSound\?\.\(\)/);
+  assert.ok(igniteFuse.indexOf('introAudio.igniteFuse()') < igniteFuse.indexOf('window.startContinuousSound'));
+  assert.doesNotMatch(igniteFuse, /introAudio\.(launch|burst)/);
+});
+
+test('rocket launch audio and music reveal happen only when the first rocket begins to move', () => {
+  const launch = moduleSource.match(/function beginBranchLaunch\(index, seconds\) \{([\s\S]*?)\n  \}/)?.[1] ?? '';
+  assert.match(launch, /introAudio\.launch\(index\)/);
+  assert.match(launch, /if \(index === 0\) window\.revealContinuousSound\?\.\(\)/);
+  assert.ok(launch.indexOf('introAudio.launch(index)') < launch.indexOf('window.revealContinuousSound'));
+});
+
+test('explosion samples are triggered by the actual 3D rocket burst event', () => {
+  const burstStart = moduleSource.indexOf('function launchFireworkBurst(');
+  const burstEnd = moduleSource.indexOf('const previousStyles', burstStart);
+  const burst = moduleSource.slice(burstStart, burstEnd);
+  assert.match(burst, /introAudio\.burst\(index\)/);
 });
 
 test('the Blender source and exported GLB are committed assets', () => {
@@ -138,7 +160,7 @@ test('the visible fuse revision bypasses stale cached garden assets and scripts'
   const revision = '20261227-fuse-centered-10';
   assert.ok(moduleSource.includes(`city-winter-garden.glb?v=${revision}`));
   assert.ok(previewModuleSource.includes(`city-winter-garden.glb?v=${revision}`));
-  assert.ok(html.includes('winter-intro.js?v=20261228-continuous-sound-1'));
+  assert.ok(html.includes('winter-intro.js?v=20261228-ordered-firework-audio-2'));
   assert.ok(previewHtml.includes(`city-garden-preview.js?v=${revision}`));
 });
 
