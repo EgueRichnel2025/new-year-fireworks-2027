@@ -228,7 +228,7 @@ body.is-live .hero-index{opacity:0}
   <button class="btn-primary wish-submit" type="submit">ENVOYER MON VŒU <svg viewBox="0 0 24 24"><path d="M4 12h15m-6-6 6 6-6 6"/></svg></button>
  </form>
 </div>
-<audio id="backgroundMusic" src="assets/audio/dreaming-big.mp3" preload="auto" loop></audio>
+<audio id="backgroundMusic" src="assets/audio/dreaming-big.mp3" preload="none" loop></audio>
 <audio id="fireworkBurst" src="assets/audio/fireworks-burst.mp3" preload="none"></audio>
 <audio id="fireworkWhistle" src="assets/audio/fireworks-whistle.mp3" preload="none"></audio>
 <audio id="fireworkEcho" src="assets/audio/fireworks-echo.mp3" preload="none"></audio>
@@ -244,7 +244,7 @@ const waterfrontBoatRasterCtx=waterfrontBoatRaster.getContext('2d',{alpha:true})
 let waterfrontBoatRasterKey='';
 const soundFiles=['fireworkBurst','fireworkWhistle','fireworkEcho'].map(id=>document.getElementById(id));
 let soundEnabled=false,lastBurstSound=0,lastWhistleSound=0,soundAttempt=0;
-music.volume=.62;music.preload="auto";
+music.volume=.62;music.preload="none";
 // A Blob-backed media URL exposes a seekable range even on simple local servers without HTTP Range support.
 soundButton.disabled=true;
 const musicSeekableReady=(async()=>{
@@ -253,7 +253,7 @@ const musicSeekableReady=(async()=>{
   if(!response.ok)throw new Error('HTTP '+response.status+' while loading soundtrack');
   const musicBlob=await response.blob();
   const seekableUrl=URL.createObjectURL(musicBlob);
-  music.src=seekableUrl;music.load();
+  music.preload='auto';music.src=seekableUrl;music.load();
   if(music.readyState<1){
    await new Promise((resolve,reject)=>{
     const timer=setTimeout(()=>reject(new Error('Soundtrack metadata timed out')),12000);

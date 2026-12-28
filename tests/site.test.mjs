@@ -332,3 +332,11 @@ test('the soundtrack is loaded into a seekable Blob URL before sound can be enab
   assert.match(script, /soundButton\.disabled=false/);
   assert.match(script, /music\.dataset\.seekable='true'/);
 });
+
+
+test('the soundtrack is fetched once before being assigned to its seekable Blob URL', () => {
+  assert.match(html, /id="backgroundMusic"[^>]*preload="none"/);
+  assert.match(script, /music\.volume=\.62;music\.preload="none"/);
+  assert.match(script, /const response=await fetch\(music\.src,\{cache:'force-cache'\}\)/);
+  assert.match(script, /music\.preload='auto';music\.src=seekableUrl;music\.load\(\)/);
+});
