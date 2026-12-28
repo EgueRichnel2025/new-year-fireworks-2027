@@ -60,6 +60,14 @@
   <path d="M348 69 Q354 57 369 57 L421 58 L416 119 L326 122Z" fill="url(#glass)" stroke="#d4e2e4" stroke-width="4"/>
   <path d="M434 58 L500 59 L521 121 L426 120Z" fill="url(#glass)" stroke="#d4e2e4" stroke-width="4"/>
   <path d="M512 59 L559 60 Q573 61 583 77 L608 126 L530 123Z" fill="url(#glass)" stroke="#d4e2e4" stroke-width="4"/>
+  <!-- Warm cabin interior and soft reflections in the glazing. -->
+  <path d="M359 100 Q405 92 419 103 L419 116 L354 118Z" fill="#ffc879" opacity=".2"/>
+  <path d="M442 105 L503 105 L509 117 L438 117Z" fill="#ffd28d" opacity=".19"/>
+  <path d="M535 104 L577 105 L588 122 L540 120Z" fill="#ffca7e" opacity=".18"/>
+  <path d="M367 70 L400 68 L393 110 L362 112Z" fill="#d9f2f7" opacity=".12"/>
+  <path d="M451 67 L487 68 L503 111 L460 111Z" fill="#f7d6a1" opacity=".13"/>
+  <path d="M530 69 L560 70 L581 111 L548 109Z" fill="#dff3fb" opacity=".1"/>
+  <path d="M344 121 Q472 126 603 129" fill="none" stroke="#ffe2ae" stroke-width="2" opacity=".5"/>
   <path d="M332 125 L618 132" stroke="#536e81" stroke-width="7" opacity=".8"/>
   <path d="M365 42 L566 44" stroke="#fff4df" stroke-width="7" stroke-linecap="round"/>
   <path d="M382 38 L548 39" stroke="#6f8794" stroke-width="3" stroke-linecap="round"/>
@@ -70,6 +78,9 @@
   <path d="M208 117 Q210 102 226 102 L267 103 Q282 104 285 119 L286 132 L205 130Z" fill="#526b7d" stroke="#dce3df" stroke-width="3"/>
   <path d="M211 115 Q215 107 226 107 L266 108 Q275 108 279 118" fill="none" stroke="#b7c8cc" stroke-width="3"/>
   <path d="M630 130 L712 129 L746 146 L640 151Z" fill="#aab9bf" stroke="#f4e8d2" stroke-width="3"/>
+  <path d="M202 151 L286 151" stroke="#ffe3b0" stroke-width="2.5" opacity=".62"/>
+  <path d="M654 151 L724 149" stroke="#ffe2ad" stroke-width="2" opacity=".48"/>
+  <path d="M306 139 L315 139 M313 144 L322 144 M600 140 L609 140" stroke="#587187" stroke-width="2" opacity=".55"/>
 
   <!-- Guests watching the fireworks: distinct silhouettes, kept low against the skyline. -->
   <g class="passenger" stroke-linecap="round" stroke-linejoin="round">

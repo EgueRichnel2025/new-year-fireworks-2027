@@ -227,3 +227,13 @@ test('the boat wake and navigation-light pulses respect reduced motion', () => {
   assert.match(script, /const pulse=reduced\?1:\.82\+\.18\*Math\.sin\(now\*\.0031\)/);
   assert.match(script, /now\*\.0014\*\(reduced\?\.12:1\)/);
 });
+
+
+test('the leisure boat artwork has warm cabin lighting and reflective glazing', async () => {
+  const { readFile } = await import('node:fs/promises');
+  const boat = await readFile(new URL('../assets/images/waterfront-boat.svg', import.meta.url), 'utf8');
+  assert.match(boat, /Warm cabin interior and soft reflections/);
+  assert.match(boat, /fill="#ffc879" opacity="\.2"/);
+  assert.match(boat, /fill="#ffd28d" opacity="\.19"/);
+  assert.match(boat, /stroke="#ffe2ae" stroke-width="2" opacity="\.5"/);
+});
