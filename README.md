@@ -17,7 +17,7 @@ A full-screen New Year fireworks experience. The opening is a Blender-authored w
 - Automatic fireworks and varied shell patterns: peony, chrysanthemum, palm, willow, brocade, ring, crossette, spider, strobe, pistil, heart, bouquet/gerbe, five-petal rose and eight-petal rosace.
 - A one-time grand finale with exactly two distinct shells (a chrysanthemum and a golden brocade), whose sparks form four messages: **BONNE ANNÉE 2027**, **MEILLEURS VŒUX 2027**, **SANTÉ · BONHEUR · RÉUSSITE** and **PAIX · AMOUR · PROSPÉRITÉ**.
 - Personal wishes built from firework particles.
-- Exactly three main actions: **Mon vœu**, **Plein écran** and **Partager**. Sound remains a separate control.
+- Exactly three main actions: **Mon vœu**, **Plein écran** and **Partager**. The soundtrack and waterfront ambience start when the match is lit and continue through the complete finale; there is no sound toggle.
 - Native share, clipboard copy, selectable-link and WhatsApp fallbacks.
 - Responsive desktop and mobile layout. The winter scene caps device pixel ratio and instances a single CC0 snow-covered oak mesh across the park. A locally bundled Draco decoder keeps the compressed garden near 6.6 MB; no Three.js or decoder CDN is required.
 
