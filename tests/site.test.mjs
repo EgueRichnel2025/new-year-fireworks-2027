@@ -276,7 +276,7 @@ test('the music passage uses the measured 69.8 BPM beat grid and rocket flight c
 });
 
 
-test('the soundtrack starts with the match and is never restarted at the 3D-to-Cosmos handoff', () => {
+test('the soundtrack is not restarted at the 3D-to-Cosmos handoff', () => {
   assert.match(script, /function startContinuousSound\(\)/);
   assert.match(script, /music\.play\(\)\.catch/);
   assert.match(script, /music\.currentTime=MUSIC_CUE_START_SECONDS/);
