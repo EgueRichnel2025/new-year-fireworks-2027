@@ -152,7 +152,8 @@ test('the production intro loads the winter park GLB and the existing city-night
   assert.ok(moduleSource.includes('city-winter-garden.glb'));
   assert.match(moduleSource, /city-night-background\.webp/);
   assert.match(moduleSource, /cityBackdrop\.position\.set\(0, 6\.8, -13\.55\)/);
-  assert.match(moduleSource, /new THREE\.Vector3\(0, 5\.25, 25\.8\)/);
+  assert.match(moduleSource, /portraitLayout \? 6\.3 : 5\.25/);
+  assert.match(moduleSource, /portraitLayout \? 35\.5 : 25\.8/);
   assert.match(moduleSource, /new THREE\.Vector3\(0, 1\.95, -4\.9\)/);
 });
 
@@ -169,11 +170,21 @@ test('winter garden asset URLs preserve the GitHub Pages project subpath', () =>
   assert.match(moduleSource, /new URL\('\.\.\/\.\.\/assets\/images\/city-night-background\.webp', import\.meta\.url\)/);
 });
 
+test('portrait framing keeps the full winter garden and outer rockets visible on narrow screens', () => {
+  assert.match(moduleSource, /let portraitLayout = window\.innerWidth \/ Math\.max\(1, window\.innerHeight\) < 0\.85/);
+  assert.match(moduleSource, /portraitLayout \? 6\.3 : 5\.25/);
+  assert.match(moduleSource, /portraitLayout \? 35\.5 : 25\.8/);
+  assert.match(moduleSource, /portraitLayout \? 62 : \(width < 620 \? 57 : 49\)/);
+  assert.match(moduleSource, /camera\.position\.z = initialCameraPosition\.z/);
+  assert.match(moduleSource, /camera\.position\.copy\(initialCameraPosition\)/);
+  assert.match(moduleSource, /matchHitArea\.scale\.setScalar\(portraitLayout \? 2 : 1\)/);
+});
+
 test('the visible fuse revision bypasses stale cached garden assets and scripts', () => {
   const revision = '20261227-fuse-centered-10';
   assert.ok(moduleSource.includes(`city-winter-garden.glb?v=${revision}`));
   assert.ok(previewModuleSource.includes(`city-winter-garden.glb?v=${revision}`));
-  assert.ok(html.includes('winter-intro.js?v=20261228-github-pages-path-fix-1'));
+  assert.ok(html.includes('winter-intro.js?v=20261228-mobile-responsive-sharpness-1'));
   assert.ok(previewHtml.includes('city-garden-preview.js?v=20261228-github-pages-path-fix-1'));
 });
 
@@ -358,8 +369,7 @@ test('the firework particle renderer uses dynamic GPU buffers and constant-time 
   assert.ok(moduleSource.includes('fireworkParticles[i] = fireworkParticles[fireworkParticles.length - 1]'));
   assert.ok(moduleSource.includes('sparkData[i] = sparkData[sparkData.length - 1]'));
   assert.ok(moduleSource.includes('const pixelRatioForViewport = () =>'));
-  assert.ok(moduleSource.includes('(lowPowerDevice ? 1.0 : 1.5)'));
-  assert.ok(moduleSource.includes('(lowPowerDevice ? 1.25 : 1.75)'));
+  assert.ok(moduleSource.includes('lowPowerDevice ? 1.5 : 2.0'));
   assert.ok(moduleSource.includes('const fireworkCapacity = 4 * 160 + 12 * 80'));
   assert.ok(moduleSource.includes('function pushFireworkParticle(particle)'));
   assert.ok(moduleSource.includes('fireworkParticles[fireworkCapacity - 1] = particle'));
@@ -367,8 +377,9 @@ test('the firework particle renderer uses dynamic GPU buffers and constant-time 
 });
 
 test('WebGL and Cosmos preserve sharper output on high-DPI screens with device-aware limits', () => {
-  assert.match(moduleSource, /window\.innerWidth < 620\s+\? \(lowPowerDevice \? 1\.0 : 1\.5\)\s+: \(lowPowerDevice \? 1\.25 : 1\.75\)/);
-  assert.match(inlineScript, /dpr=Math\.min\(devicePixelRatio\|\|1,innerWidth<620\?1\.5:1\.75\)/);
+  assert.match(moduleSource, /lowPowerDevice \? 1\.5 : 2\.0/);
+  assert.match(moduleSource, /antialias: true/);
+  assert.match(inlineScript, /dpr=Math\.min\(devicePixelRatio\|\|1,2\)/);
 });
 
 test('smoke uses one pooled GPU point cloud instead of per-puff sprite draw calls', () => {

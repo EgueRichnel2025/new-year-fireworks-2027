@@ -898,7 +898,7 @@ function drawNightCity(t){
  ctx.fillStyle=vignette;ctx.fillRect(0,0,w,h);
 }
 function resize(){
- dpr=Math.min(devicePixelRatio||1,innerWidth<620?1.5:1.75);w=innerWidth;h=innerHeight;
+ dpr=Math.min(devicePixelRatio||1,2);w=innerWidth;h=innerHeight;
  canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr);
  canvas.style.width=w+'px';canvas.style.height=h+'px';
  ctx.setTransform(dpr,0,0,dpr,0,0);
@@ -1484,7 +1484,7 @@ window.startCosmosShow=()=>{
 })();
 </script>
 <script type="module">
-import { startWinterIntro } from './src/js/winter-intro.js?v=20261228-github-pages-path-fix-1';
+import { startWinterIntro } from './src/js/winter-intro.js?v=20261228-mobile-responsive-sharpness-1';
 import { createWaterfrontAmbience } from './src/js/waterfront-ambience.mjs?v=20261228-waterfront-ambience-1';
 window.registerWaterfrontAmbience?.(createWaterfrontAmbience());
 startWinterIntro({onComplete:()=>window.startCosmosShow()}).catch(error=>{
