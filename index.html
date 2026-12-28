@@ -253,7 +253,10 @@ function setSoundEnabled(enabled){
  soundButton.title=enabled?'Couper le son':'Activer le son';
  document.getElementById('soundLabel').textContent=enabled?'SON ACTIVÉ':'ACTIVER LE SON';
  soundButton.innerHTML=(enabled?'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg>':'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="m16 9 5 6m0-6-5 6"/></svg>')+'<span id="soundLabel">'+(enabled?'SON ACTIVÉ':'ACTIVER LE SON')+'</span>';
- if(enabled){music.play().catch(()=>{soundEnabled=false;soundButton.setAttribute('aria-pressed','false');document.getElementById('soundLabel').textContent='Activer le son';});}else{music.pause();soundButton.dataset.ready='false'}
+ if(enabled){
+  alignMusicToShowClock(performance.now());
+  music.play().catch(()=>{soundEnabled=false;soundButton.setAttribute('aria-pressed','false');soundButton.setAttribute('aria-label','Activer le son');soundButton.title='Activer le son';document.getElementById('soundLabel').textContent='ACTIVER LE SON';});
+ }else{music.pause();soundButton.dataset.ready='false'}
 }
 soundButton.addEventListener('pointerdown',e=>e.stopPropagation());
 setSoundEnabled(false);
@@ -346,6 +349,24 @@ const synchronizedSalvos=synchronizedSalvoPlan.map(event=>({
   -MUSIC_CUE_START_SECONDS-estimateRocketFlightSeconds(event.power)
 }));
 let nextSynchronizedSalvo=0;
+function getShowElapsedSeconds(now=performance.now()){
+ if(soundEnabled&&!music.paused&&music.readyState>=2&&Number.isFinite(music.currentTime)){
+  const audioElapsed=music.currentTime-MUSIC_CUE_START_SECONDS;
+  if(audioElapsed>=0)return audioElapsed;
+ }
+ return finaleStartedAt?Math.max(0,(now-finaleStartedAt)/1000):0;
+}
+function alignMusicToShowClock(now=performance.now()){
+ const elapsed=finaleStartedAt?Math.max(0,(now-finaleStartedAt)/1000):0;
+ const target=MUSIC_CUE_START_SECONDS+elapsed;
+ const seek=()=>{
+  if(!soundEnabled)return;
+  const duration=music.duration;
+  music.currentTime=Number.isFinite(duration)&&duration>0?target%duration:target;
+ };
+ if(music.readyState>=1)seek();
+ else music.addEventListener('loadedmetadata',seek,{once:true});
+}
 let finaleCompleted=false;
 let countdownPaintAt=0;
 const celebrationMessages=['BONNE ANNÉE 2027','MEILLEURS VŒUX 2027','SANTÉ • BONHEUR • RÉUSSITE','PAIX • AMOUR • PROSPÉRITÉ'];
@@ -1355,6 +1376,7 @@ window.startCosmosShow=()=>{
  const now=performance.now();
  document.body.classList.add('is-live');
  finaleStartedAt=now;nextGrandFinale=now+finaleDuration;countdownPaintAt=0;
+ if(soundEnabled)alignMusicToShowClock(now);
  last=now;nextAuto=now+180;finalePhase='idle';finaleCompleted=false;autoShow=true;
  byId('finaleTimer').textContent='00:15';
  byId('finaleCountdown').classList.remove('hidden','urgent');

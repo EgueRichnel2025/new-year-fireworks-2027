@@ -261,3 +261,20 @@ test('the music passage uses the measured 69.8 BPM beat grid and rocket flight c
   assert.match(script, /launchAtSeconds:MUSIC_BEAT_ANCHOR_SECONDS\+event\.beatIndex\*MUSIC_BEAT_SECONDS/);
   assert.match(script, /let nextSynchronizedSalvo=0/);
 });
+
+
+test('background music seeks to the matching show-clock position when enabled', () => {
+  assert.match(script, /function alignMusicToShowClock\(now=performance\.now\(\)\)/);
+  assert.match(script, /const target=MUSIC_CUE_START_SECONDS\+elapsed/);
+  assert.match(script, /music\.currentTime=Number\.isFinite\(duration\)&&duration>0\?target%duration:target/);
+  assert.match(script, /if\(music\.readyState>=1\)seek\(\)/);
+  assert.match(script, /music\.addEventListener\('loadedmetadata',seek,\{once:true\}\)/);
+  assert.match(script, /if\(enabled\)\{\s*alignMusicToShowClock\(performance\.now\(\)\)/);
+  assert.match(script, /if\(soundEnabled\)alignMusicToShowClock\(now\)/);
+});
+
+test('the audio element is the master timeline only while playback is actually running', () => {
+  assert.match(script, /function getShowElapsedSeconds\(now=performance\.now\(\)\)/);
+  assert.match(script, /if\(soundEnabled&&!music\.paused&&music\.readyState>=2&&Number\.isFinite\(music\.currentTime\)\)/);
+  assert.match(script, /return finaleStartedAt\?Math\.max\(0,\(now-finaleStartedAt\)\/1000\):0/);
+});
