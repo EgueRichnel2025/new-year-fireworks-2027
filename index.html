@@ -238,6 +238,7 @@ const canvas=document.getElementById('sky'),ctx=canvas.getContext('2d',{alpha:fa
 const waterLayer=document.createElement('canvas'),waterCtx=waterLayer.getContext('2d',{alpha:true,desynchronized:true});
 const music=document.getElementById('backgroundMusic'),soundButton=document.getElementById('soundToggle');
 const cityImage=new Image();
+const waterfrontBoatImage=new Image();waterfrontBoatImage.src='assets/images/waterfront-boat.svg';
 const soundFiles=['fireworkBurst','fireworkWhistle','fireworkEcho'].map(id=>document.getElementById(id));
 let soundEnabled=false,lastBurstSound=0,lastWhistleSound=0,soundAttempt=0;
 music.volume=.62;music.preload="auto";
@@ -448,6 +449,25 @@ function drawWaterReflections(dt,now,targetCtx=ctx){
   const reflection=waterReflections[i];reflection.update(dt);reflection.draw(now,targetCtx);
   if(reflection.life<=0)waterReflections.splice(i,1);
  }
+}
+
+function getWaterfrontBoatPose(now){
+ const mobile=w<600,waterHeight=Math.max(1,h-waterlineY);
+ const width=mobile?Math.min(w*.6,250):Math.min(w*.29,440);
+ const height=width*(260/920),centerX=w*(mobile?.65:.77);
+ const deckOffset=waterHeight*(mobile?.065:.065);
+ const bob=Math.sin(now*.00175)* (mobile?1.05:2.15)
+  +Math.sin(now*.00091+1.2)*(mobile?.35:.8);
+ return {mobile,width,height,centerX,x:centerX-width*.5,
+  y:waterlineY+deckOffset-height*.5+bob,
+  angle:Math.sin(now*.00105)*.0035};
+}
+function drawWaterfrontBoat(now){
+ if(!waterfrontBoatImage.complete||!waterfrontBoatImage.naturalWidth)return;
+ const pose=getWaterfrontBoatPose(now);
+ ctx.save();ctx.translate(pose.centerX,pose.y+pose.height*.5);ctx.rotate(pose.angle);
+ ctx.drawImage(waterfrontBoatImage,-pose.width*.5,-pose.height*.5,pose.width,pose.height);
+ ctx.restore();
 }
 
 function drawAnimatedWater(now,targetCtx=ctx){
@@ -1115,6 +1135,7 @@ function frame(now){
   lastWaterRender=now;waterRendered=true;
  }
  ctx.drawImage(waterLayer,0,waterlineY,w,waterLayer.height);
+ drawWaterfrontBoat(now);
  for(let i=smoke.length-1;i>=0;i--){
   const cloud=smoke[i];cloud.update(dt);cloud.draw();
   if(cloud.life<=0)smoke.splice(i,1);

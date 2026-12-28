@@ -142,3 +142,14 @@ test('the waterfront leisure boat artwork is a scalable illustrated asset', asyn
   assert.match(boat, /phone|rect x="636"/i);
   assert.match(boat, /<path[^>]+fill="url\(#hull\)"/);
 });
+
+
+test('the waterfront boat is loaded and positioned from the true waterline', () => {
+  assert.match(script, /const waterfrontBoatImage=new Image\(\);waterfrontBoatImage\.src='assets\/images\/waterfront-boat\.svg'/);
+  assert.match(script, /function getWaterfrontBoatPose\(now\)/);
+  assert.match(script, /const width=mobile\?Math\.min\(w\*\.6,250\):Math\.min\(w\*\.29,440\)/);
+  assert.match(script, /y:waterlineY\+deckOffset-height\*\.5\+bob/);
+  assert.match(script, /function drawWaterfrontBoat\(now\)/);
+  assert.match(script, /ctx\.drawImage\(waterfrontBoatImage,-pose\.width\*\.5,-pose\.height\*\.5,pose\.width,pose\.height\)/);
+  assert.match(script, /ctx\.drawImage\(waterLayer,0,waterlineY,w,waterLayer\.height\);\s*drawWaterfrontBoat\(now\);/);
+});
