@@ -358,12 +358,17 @@ test('the firework particle renderer uses dynamic GPU buffers and constant-time 
   assert.ok(moduleSource.includes('fireworkParticles[i] = fireworkParticles[fireworkParticles.length - 1]'));
   assert.ok(moduleSource.includes('sparkData[i] = sparkData[sparkData.length - 1]'));
   assert.ok(moduleSource.includes('const pixelRatioForViewport = () =>'));
-  assert.ok(moduleSource.includes('(lowPowerDevice ? 0.7 : 0.78)'));
-  assert.ok(moduleSource.includes('(lowPowerDevice ? 0.8 : 0.88)'));
+  assert.ok(moduleSource.includes('(lowPowerDevice ? 1.0 : 1.5)'));
+  assert.ok(moduleSource.includes('(lowPowerDevice ? 1.25 : 1.75)'));
   assert.ok(moduleSource.includes('const fireworkCapacity = 4 * 160 + 12 * 80'));
   assert.ok(moduleSource.includes('function pushFireworkParticle(particle)'));
   assert.ok(moduleSource.includes('fireworkParticles[fireworkCapacity - 1] = particle'));
   assert.ok(moduleSource.includes('canvas.dataset.fireworkParticleCapacity = String(fireworkCapacity)'));
+});
+
+test('WebGL and Cosmos preserve sharper output on high-DPI screens with device-aware limits', () => {
+  assert.match(moduleSource, /window\.innerWidth < 620\s+\? \(lowPowerDevice \? 1\.0 : 1\.5\)\s+: \(lowPowerDevice \? 1\.25 : 1\.75\)/);
+  assert.match(inlineScript, /dpr=Math\.min\(devicePixelRatio\|\|1,innerWidth<620\?1\.5:1\.75\)/);
 });
 
 test('smoke uses one pooled GPU point cloud instead of per-puff sprite draw calls', () => {

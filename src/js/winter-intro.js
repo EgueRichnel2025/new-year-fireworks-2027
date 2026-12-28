@@ -80,8 +80,8 @@ export async function startWinterIntro({ onComplete = () => {}, preview = false 
   const pixelRatioForViewport = () => Math.min(
     window.devicePixelRatio || 1,
     window.innerWidth < 620
-      ? (lowPowerDevice ? 0.7 : 0.78)
-      : (lowPowerDevice ? 0.8 : 0.88)
+      ? (lowPowerDevice ? 1.0 : 1.5)
+      : (lowPowerDevice ? 1.25 : 1.75)
   );
   let renderPixelRatio = pixelRatioForViewport();
 
