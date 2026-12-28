@@ -355,7 +355,7 @@ const MUSIC_BEAT_SECONDS=60/MUSIC_TEMPO_BPM;
 const MUSIC_BEAT_ANCHOR_SECONDS=70.03;
 const MUSIC_CUE_START_SECONDS=72.26;
 function estimateRocketFlightSeconds(power){
- return Math.max(.62,.817-(power-1.02)*.76);
+ return Math.max(.62,.897-(power-1.02)*.76);
 }
 const synchronizedSalvoPlan=[
  {beatIndex:4,shots:1,power:1.06,style:'chrysanthemum',center:.22},
@@ -366,7 +366,7 @@ const synchronizedSalvoPlan=[
  {beatIndex:14,shots:1,power:1.12,style:'willow',center:.48},
  {beatIndex:16.5,shots:3,power:1.16,style:'brocade',center:.5},
  {beatIndex:18,shots:2,power:1.20,style:'ring',center:.3},
- {beatIndex:20,shots:3,power:1.24,style:'chrysanthemum',center:.7}
+ {beatIndex:19,shots:3,power:1.20,style:'chrysanthemum',center:.7}
 ];
 const synchronizedSalvos=synchronizedSalvoPlan.map(event=>({
  ...event,
@@ -1391,6 +1391,7 @@ function frame(now){
  if(finalePhase==='idle'&&getShowElapsedSeconds(now)>=finaleDuration/1000){
   finalePhase='pair';finalePhaseAt=now;autoShow=false;
   rockets.length=0;particles.length=0;smoke.length=0;shellFlares.length=0;waterReflections.length=0;messageSparks.length=0;
+  byId('finaleTimer').textContent='00:00';
   byId('finaleCountdown').classList.add('hidden');
   byId('finaleCountdown').setAttribute('aria-label','La grande finale commence');
   launchFinalePair();

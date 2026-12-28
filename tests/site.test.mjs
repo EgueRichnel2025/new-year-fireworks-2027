@@ -38,7 +38,7 @@ test('the previously validated full-screen Cosmos interface is the default page'
 test('the grand finale countdown is exactly fifteen seconds', () => {
   assert.match(html, /id="finaleTimer">00:15<\/strong>/);
   assert.match(script, /const finaleDuration\s*=\s*15_000/);
-  assert.match(script, /finaleCountdown'\)\.classList\.add\('hidden'\)/);
+  assert.match(script, /byId\('finaleTimer'\)\.textContent='00:00';\s*byId\('finaleCountdown'\)\.classList\.add\('hidden'\)/);
 });
 
 test('the grand finale launches exactly two distinct writing fireworks', () => {
@@ -255,8 +255,11 @@ test('the music passage uses the measured 69.8 BPM beat grid and rocket flight c
   assert.match(script, /const MUSIC_BEAT_ANCHOR_SECONDS=70\.03/);
   assert.match(script, /const MUSIC_CUE_START_SECONDS=72\.26/);
   assert.match(script, /function estimateRocketFlightSeconds\(power\)/);
+  assert.match(script, /return Math\.max\(\.62,\.897-\(power-1\.02\)\*\.76\)/);
   assert.match(script, /const synchronizedSalvoPlan=\[/);
   assert.match(script, /beatIndex:16\.5/);
+  assert.match(script, /beatIndex:19,shots:3,power:1\.20/);
+  assert.doesNotMatch(script, /beatIndex:20,shots:/);
   assert.match(script, /const synchronizedSalvos=synchronizedSalvoPlan\.map/);
   assert.match(script, /launchAtSeconds:MUSIC_BEAT_ANCHOR_SECONDS\+event\.beatIndex\*MUSIC_BEAT_SECONDS/);
   assert.match(script, /let nextSynchronizedSalvo=0/);
