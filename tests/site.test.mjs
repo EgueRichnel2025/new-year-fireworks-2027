@@ -195,3 +195,12 @@ test('the boat respects the reduced-motion preference without disabling its pres
   assert.match(script, /swell\.lift\*\(mobile\?\.38:\.72\)\*motionScale/);
   assert.match(script, /angle:\(Math\.sin\(now\*\.00105\)\*\.0022\+roll\)\*motionScale/);
 });
+
+
+test('boat pose and wave sampling are cached once per animation frame', () => {
+  assert.match(script, /let cachedBoatPoseAt=-1,cachedBoatPoseViewport='',cachedBoatPose=null/);
+  assert.match(script, /if\(cachedBoatPose&&cachedBoatPoseAt===now&&cachedBoatPoseViewport===viewportKey\)return cachedBoatPose/);
+  assert.match(script, /const viewportKey=w\+'x'\+h\+'@'\+waterlineY/);
+  assert.match(script, /cachedBoatPose=\{mobile,width,height,centerX,x:centerX-width\*\.5/);
+  assert.match(script, /cachedBoatPoseAt=now;cachedBoatPoseViewport=viewportKey/);
+});

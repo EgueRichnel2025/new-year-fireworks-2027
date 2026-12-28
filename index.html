@@ -270,6 +270,7 @@ function playFireworkSound(kind,now){
 
 const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
 let w=0,h=0,dpr=1,last=0,nextAuto=0,lastWaterRender=0,waterRendered=false;
+let cachedBoatPoseAt=-1,cachedBoatPoseViewport='',cachedBoatPose=null;
 const rockets=[],particles=[],smoke=[],waterReflections=[],rings=[],shellFlares=[],stars=[],buildings=[],waterGlints=[],waterWaveBands=[];
 const rand=(a,b)=>a+Math.random()*(b-a),pick=a=>a[Math.random()*a.length|0];
 const TAU=Math.PI*2;
@@ -501,6 +502,8 @@ function sampleWaterfrontSwell(x,now){
  return {lift:vertical/weight,roll:roll/weight};
 }
 function getWaterfrontBoatPose(now){
+ const viewportKey=w+'x'+h+'@'+waterlineY;
+ if(cachedBoatPose&&cachedBoatPoseAt===now&&cachedBoatPoseViewport===viewportKey)return cachedBoatPose;
  const mobile=w<600,waterHeight=Math.max(1,h-waterlineY);
  const width=mobile?Math.min(w*.6,250):Math.min(w*.29,440);
  const height=width*(260/920),centerX=w*(mobile?.65:.77);
@@ -510,9 +513,11 @@ function getWaterfrontBoatPose(now){
  const swell=sampleWaterfrontSwell(centerX,now);
  const bob=baseBob+swell.lift*(mobile?.38:.72)*motionScale;
  const roll=Math.max(-.008,Math.min(.008,swell.roll*.0026))*motionScale;
- return {mobile,width,height,centerX,x:centerX-width*.5,
+ cachedBoatPose={mobile,width,height,centerX,x:centerX-width*.5,
   y:waterlineY+deckOffset-height*.5+bob,
   angle:(Math.sin(now*.00105)*.0022+roll)*motionScale};
+ cachedBoatPoseAt=now;cachedBoatPoseViewport=viewportKey;
+ return cachedBoatPose;
 }
 function drawWaterfrontBoat(now){
  if(!waterfrontBoatImage.complete||!waterfrontBoatImage.naturalWidth)return;
