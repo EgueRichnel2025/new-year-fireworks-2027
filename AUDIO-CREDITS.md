@@ -8,3 +8,7 @@ The local audio assets in `assets/audio/` were downloaded from Mixkit and are us
 - `fireworks-echo.mp3` — “Whistles firework echo and explosion”. https://mixkit.co/free-sound-effects/fireworks/
 
 License: https://mixkit.co/license/
+
+## Procedural waterfront ambience
+
+The waterfront water wash, foam, night wind and distant harbour bed are generated locally at runtime by `src/js/waterfront-ambience.mjs` with the Web Audio API. They use no third-party recording or additional audio asset, so no external audio attribution is required for these layers.
