@@ -287,3 +287,21 @@ test('rocket launches trigger the existing whistle effect before the burst sound
   assert.match(script, /if\(now-lastWhistleSound<720\)return/);
   assert.match(script, /playFireworkSound\('burst',performance\.now\(\)\)/);
 });
+
+
+test('the countdown fireworks launch from a beat-locked schedule with flight-time compensation', () => {
+  assert.match(script, /function launchSynchronizedSalvo\(event\)/);
+  assert.match(script, /function updateSynchronizedSalvos\(now\)/);
+  assert.match(script, /while\(nextSynchronizedSalvo<synchronizedSalvos\.length&&elapsed>=synchronizedSalvos\[nextSynchronizedSalvo\]\.launchAtSeconds\)/);
+  assert.match(script, /launch\(launchX,h\*\.29,event\.power,\{shellStyle:event\.style\}\)/);
+  assert.match(script, /updateSynchronizedSalvos\(now\);/);
+  assert.match(script, /if\(finalePhase==='complete'&&autoShow&&now>nextAuto\)/);
+  assert.match(script, /autoShow=false;nextSynchronizedSalvo=0/);
+  assert.doesNotMatch(script, /setTimeout\(\(\)=>launch\(w\*\.22/);
+  assert.doesNotMatch(script, /setTimeout\(\(\)=>burst\(w\*\.39/);
+});
+
+test('the fifteen-second countdown follows the soundtrack clock while it plays', () => {
+  assert.match(script, /const elapsed=Math\.min\(finaleDuration,Math\.max\(0,getShowElapsedSeconds\(now\)\*1000\)\)/);
+  assert.match(script, /getShowElapsedSeconds\(now\)>=finaleDuration\/1000/);
+});

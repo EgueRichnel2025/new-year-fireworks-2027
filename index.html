@@ -1203,7 +1203,25 @@ function launchFinalePair(){
   if(shell.delay)setTimeout(fire,shell.delay);else fire();
  });
 }
-function launch(x=rand(w*.08,w*.92),y=rand(h*.08,h*.5),power=1){rockets.push(new Rocket(x,y,power,activePalette))}
+function launch(x=rand(w*.08,w*.92),y=rand(h*.08,h*.5),power=1,options={}){
+ rockets.push(new Rocket(x,y,power,activePalette,options));
+}
+function launchSynchronizedSalvo(event){
+ const centerX=w*event.center,spacing=Math.min(w*.085,64);
+ for(let shot=0;shot<event.shots;shot++){
+  const offset=(shot-(event.shots-1)*.5)*spacing;
+  const launchX=Math.max(w*.06,Math.min(w*.94,centerX+offset));
+  launch(launchX,h*.29,event.power,{shellStyle:event.style});
+ }
+}
+function updateSynchronizedSalvos(now){
+ if(finalePhase!=='idle'||!finaleStartedAt)return;
+ const elapsed=getShowElapsedSeconds(now);
+ while(nextSynchronizedSalvo<synchronizedSalvos.length&&elapsed>=synchronizedSalvos[nextSynchronizedSalvo].launchAtSeconds){
+  launchSynchronizedSalvo(synchronizedSalvos[nextSynchronizedSalvo]);
+  nextSynchronizedSalvo++;
+ }
+}
 function triggerUserFire(x,y){
  const count=w<600?2:3;
  for(let i=0;i<count;i++)setTimeout(()=>launch(x+rand(-65,65),Math.max(55,y+rand(-115,25)),rand(1,1.35)),i*85);
@@ -1295,7 +1313,7 @@ function frame(now){
  const dt=Math.min(38,now-(last||now));last=now;
  if(!finaleCompleted&&finalePhase==='idle'&&now-countdownPaintAt>=100){
   countdownPaintAt=now;
-  const elapsed=Math.max(0,now-finaleStartedAt);
+  const elapsed=Math.min(finaleDuration,Math.max(0,getShowElapsedSeconds(now)*1000));
   const remaining=Math.max(0,finaleDuration-elapsed);
   const wholeSeconds=Math.ceil(remaining/1000);
   const minutes=String(Math.floor(wholeSeconds/60)).padStart(2,'0');
@@ -1304,6 +1322,7 @@ function frame(now){
   byId('finaleCountdown').classList.toggle('urgent',wholeSeconds<=10);
  }
  if(finalePhase==='idle'&&messageShowUntil&&now>=messageShowUntil){messageShowUntil=0;autoShow=true;nextAuto=now+250;}
+ updateSynchronizedSalvos(now);
  drawNightCity(now);
  const waterElapsed=lastWaterRender?Math.min(90,now-lastWaterRender):0;
  if(!waterRendered||now-lastWaterRender>=50){
@@ -1326,7 +1345,7 @@ function frame(now){
   const cloud=smoke[i];cloud.update(dt);cloud.draw();
   if(cloud.life<=0)smoke.splice(i,1);
  }
- if(autoShow&&now>nextAuto){
+ if(finalePhase==='complete'&&autoShow&&now>nextAuto){
   nextAuto=now+(reduced?2300:rand(410,640));
   const salvoSize=reduced?1:Math.random()<.2?4:Math.random()<.72?2:1;
   const centre=rand(w*.18,w*.82);
@@ -1339,7 +1358,7 @@ function frame(now){
    else launch(launchX,launchY,power);
   }
  }
- if(finalePhase==='idle'&&now>=nextGrandFinale){
+ if(finalePhase==='idle'&&(now>=nextGrandFinale||getShowElapsedSeconds(now)>=finaleDuration/1000)){
   finalePhase='pair';finalePhaseAt=now;autoShow=false;
   rockets.length=0;particles.length=0;smoke.length=0;shellFlares.length=0;waterReflections.length=0;messageSparks.length=0;
   byId('finaleCountdown').classList.add('hidden');
@@ -1378,15 +1397,11 @@ window.startCosmosShow=()=>{
  document.body.classList.add('is-live');
  finaleStartedAt=now;nextGrandFinale=now+finaleDuration;countdownPaintAt=0;
  if(soundEnabled)alignMusicToShowClock(now);
- last=now;nextAuto=now+180;finalePhase='idle';finaleCompleted=false;autoShow=true;
+ last=now;nextAuto=now+180;finalePhase='idle';finaleCompleted=false;autoShow=false;nextSynchronizedSalvo=0;
  byId('finaleTimer').textContent='00:15';
  byId('finaleCountdown').classList.remove('hidden','urgent');
- // The validated Cosmos interface and opening volley begin only after the 3D camera handoff.
+ // The opening burst hits the cue's first transient; subsequent rockets are beat scheduled.
  burst(w*.69,h*.29,activePalette,1.05,'chrysanthemum');
- setTimeout(()=>launch(w*.22,h*.34,.94),1050);
- setTimeout(()=>burst(w*.39,h*.24,activePalette,1.12,'willow'),1880);
- setTimeout(()=>launch(w*.7,h*.29,1.08),2200);
- setTimeout(()=>launch(w*.48,h*.39,1.15),2920);
  requestAnimationFrame(frame);
 };
 })();
