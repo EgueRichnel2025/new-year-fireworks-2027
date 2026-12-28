@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#071522">
+<link rel="icon" href="data:,">
+<script type="importmap">{"imports":{"three":"./assets/vendor/three/build/three.module.js"}}</script>
+<title>Jardin d'hiver dans la ville — Cosmos 2027</title>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#071522}
+body{background-image:linear-gradient(180deg,rgba(4,12,23,.18),rgba(4,11,20,.08) 42%,rgba(4,10,18,.28)),url('./assets/images/city-night-background.webp');background-size:cover;background-position:center 54%;background-repeat:no-repeat}
+#cityGardenScene{position:fixed;inset:0;z-index:2;width:100%;height:100%;display:block;pointer-events:none}
+</style>
+</head>
+<body>
+
+<canvas id="cityGardenScene" aria-label="Parc urbain enneigé en trois dimensions devant la ville illuminée"></canvas>
+
+<script type="module" src="./src/js/city-garden-preview.js?v=20261227-fuse-centered-10"></script>
+</body>
+</html>

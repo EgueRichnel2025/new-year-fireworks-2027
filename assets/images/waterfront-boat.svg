@@ -1,0 +1,161 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 260" role="img" aria-label="Bateau de plaisance vu de profil, éclairé pour une promenade nocturne">
+  <defs>
+    <linearGradient id="hull" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#314e6b"/>
+      <stop offset=".24" stop-color="#172f49"/>
+      <stop offset=".72" stop-color="#091a2d"/>
+      <stop offset="1" stop-color="#030c18"/>
+    </linearGradient>
+    <linearGradient id="hullSide" x1="0" y1="0" x2="1" y2=".2">
+      <stop offset="0" stop-color="#8199a9"/>
+      <stop offset=".12" stop-color="#29465f"/>
+      <stop offset=".58" stop-color="#10263e"/>
+      <stop offset="1" stop-color="#344d61"/>
+    </linearGradient>
+    <linearGradient id="deck" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#fff0d3"/>
+      <stop offset=".35" stop-color="#c6d2d7"/>
+      <stop offset="1" stop-color="#627b8d"/>
+    </linearGradient>
+    <linearGradient id="cabin" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#eef2ed"/>
+      <stop offset="1" stop-color="#8197a5"/>
+    </linearGradient>
+    <linearGradient id="glass" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#9ed8ef" stop-opacity=".9"/>
+      <stop offset=".4" stop-color="#315e7c" stop-opacity=".94"/>
+      <stop offset="1" stop-color="#10283f"/>
+    </linearGradient>
+    <linearGradient id="goldLine" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#f4d9a0" stop-opacity=".3"/>
+      <stop offset=".35" stop-color="#fff0c4"/>
+      <stop offset="1" stop-color="#e7a95e" stop-opacity=".35"/>
+    </linearGradient>
+    <radialGradient id="deckGlow">
+      <stop offset="0" stop-color="#ffe1a1" stop-opacity=".75"/>
+      <stop offset="1" stop-color="#ffb85e" stop-opacity="0"/>
+    </radialGradient>
+    <filter id="softShadow" x="-20%" y="-80%" width="140%" height="260%">
+      <feGaussianBlur stdDeviation="10"/>
+    </filter>
+  </defs>
+
+  <!-- Soft contact shadow over the water. -->
+  <ellipse cx="490" cy="222" rx="365" ry="18" fill="#020b16" opacity=".55" filter="url(#softShadow)"/>
+
+  <!-- Deep hull and its curved bow. -->
+  <path d="M54 139 C100 149 154 159 222 165 L739 158 C808 153 858 126 902 87 C886 142 856 183 805 204 C761 222 696 232 592 233 L275 230 C172 225 103 203 70 171 Z" fill="url(#hull)" stroke="#8ca5b3" stroke-width="3"/>
+  <path d="M72 169 C170 190 245 193 355 193 L745 183 C810 179 853 152 887 112 C868 164 831 195 786 211 C730 228 652 231 576 230 L275 226 C172 221 111 201 72 169Z" fill="url(#hullSide)" opacity=".72"/>
+  <path d="M100 185 C238 207 403 206 586 202 C727 199 819 178 872 132" fill="none" stroke="url(#goldLine)" stroke-width="5" opacity=".9"/>
+  <path d="M166 215 C302 229 510 230 657 222" fill="none" stroke="#9db4c0" stroke-width="2" opacity=".2"/>
+
+  <!-- Main deck, gunwale and aft swimming platform. -->
+  <path d="M76 139 C122 127 167 124 214 127 L715 128 C784 128 844 108 896 82 L872 125 C841 151 795 165 738 169 L226 174 C158 169 107 158 76 145Z" fill="url(#deck)" stroke="#f4e8d2" stroke-width="3"/>
+  <path d="M78 143 C137 151 186 151 248 151 L735 146 C804 144 850 124 891 91" fill="none" stroke="#fff7e6" stroke-width="5" opacity=".75"/>
+  <path d="M90 154 L184 160 L177 174 L105 166Z" fill="#405d72" opacity=".75"/>
+  <path d="M102 171 L174 180 L163 190 L113 183Z" fill="#071a2b" opacity=".8"/>
+
+  <!-- Cockpit and windscreen. -->
+  <path d="M316 128 L337 67 Q345 48 367 47 L560 49 Q582 50 598 72 L631 130Z" fill="url(#cabin)" stroke="#f4ead7" stroke-width="4"/>
+  <path d="M348 69 Q354 57 369 57 L421 58 L416 119 L326 122Z" fill="url(#glass)" stroke="#d4e2e4" stroke-width="4"/>
+  <path d="M434 58 L500 59 L521 121 L426 120Z" fill="url(#glass)" stroke="#d4e2e4" stroke-width="4"/>
+  <path d="M512 59 L559 60 Q573 61 583 77 L608 126 L530 123Z" fill="url(#glass)" stroke="#d4e2e4" stroke-width="4"/>
+  <!-- Warm cabin interior and soft reflections in the glazing. -->
+  <path d="M359 100 Q405 92 419 103 L419 116 L354 118Z" fill="#ffc879" opacity=".2"/>
+  <path d="M442 105 L503 105 L509 117 L438 117Z" fill="#ffd28d" opacity=".19"/>
+  <path d="M535 104 L577 105 L588 122 L540 120Z" fill="#ffca7e" opacity=".18"/>
+  <path d="M367 70 L400 68 L393 110 L362 112Z" fill="#d9f2f7" opacity=".12"/>
+  <path d="M451 67 L487 68 L503 111 L460 111Z" fill="#f7d6a1" opacity=".13"/>
+  <path d="M530 69 L560 70 L581 111 L548 109Z" fill="#dff3fb" opacity=".1"/>
+  <path d="M344 121 Q472 126 603 129" fill="none" stroke="#ffe2ae" stroke-width="2" opacity=".5"/>
+  <path d="M332 125 L618 132" stroke="#536e81" stroke-width="7" opacity=".8"/>
+  <path d="M365 42 L566 44" stroke="#fff4df" stroke-width="7" stroke-linecap="round"/>
+  <path d="M382 38 L548 39" stroke="#6f8794" stroke-width="3" stroke-linecap="round"/>
+  <path d="M372 44 L360 60 M576 45 L592 66" stroke="#f4ead7" stroke-width="5" stroke-linecap="round"/>
+
+  <!-- Aft lounge and seating. -->
+  <path d="M198 125 L290 126 L303 151 L197 151Z" fill="#b9c6c8" stroke="#f8eedb" stroke-width="3"/>
+  <path d="M208 117 Q210 102 226 102 L267 103 Q282 104 285 119 L286 132 L205 130Z" fill="#526b7d" stroke="#dce3df" stroke-width="3"/>
+  <path d="M211 115 Q215 107 226 107 L266 108 Q275 108 279 118" fill="none" stroke="#b7c8cc" stroke-width="3"/>
+  <path d="M630 130 L712 129 L746 146 L640 151Z" fill="#aab9bf" stroke="#f4e8d2" stroke-width="3"/>
+  <path d="M202 151 L286 151" stroke="#ffe3b0" stroke-width="2.5" opacity=".62"/>
+  <path d="M654 151 L724 149" stroke="#ffe2ad" stroke-width="2" opacity=".48"/>
+  <path d="M306 139 L315 139 M313 144 L322 144 M600 140 L609 140" stroke="#587187" stroke-width="2" opacity=".55"/>
+
+  <!-- Guests watching the fireworks: distinct silhouettes, kept low against the skyline. -->
+  <g class="passenger" stroke-linecap="round" stroke-linejoin="round">
+    <!-- Rear guest, pointing toward the sky. -->
+    <ellipse cx="226" cy="59" rx="12" ry="5" fill="#ffce8a" opacity=".18"/>
+    <circle cx="225" cy="69" r="10" fill="#18283a" stroke="#b3c0c5" stroke-width="2"/>
+    <path d="M216 69 Q219 56 230 61 Q238 66 234 77 Q227 73 216 75Z" fill="#101c2b"/>
+    <path d="M216 82 Q226 77 236 83 L242 111 L236 125 L214 124 L210 103Z" fill="#263c50" stroke="#9aabb5" stroke-width="2"/>
+    <path d="M216 88 Q204 78 198 63 L194 47" fill="none" stroke="#263c50" stroke-width="8"/>
+    <path d="M194 48 L190 39" fill="none" stroke="#b7c4c8" stroke-width="5"/>
+    <path d="M218 121 L214 137 M232 121 L236 137" fill="none" stroke="#14243a" stroke-width="8"/>
+    <path d="M207 138 L220 138 M230 138 L242 138" stroke="#d3d9d5" stroke-width="5"/>
+
+    <!-- Guest beside the cockpit, holding a phone at eye level. -->
+    <ellipse cx="285" cy="65" rx="13" ry="5" fill="#ffd18d" opacity=".16"/>
+    <circle cx="284" cy="75" r="9" fill="#1b2b3c" stroke="#c1c9c7" stroke-width="2"/>
+    <path d="M275 74 Q278 60 291 67 Q296 73 291 80 L278 82Z" fill="#111e2e"/>
+    <path d="M276 86 Q285 81 294 88 L299 116 L294 129 L272 127 L269 105Z" fill="#34485b" stroke="#a9b9c0" stroke-width="2"/>
+    <path d="M276 91 L264 75 L254 68" fill="none" stroke="#34485b" stroke-width="7"/>
+    <path d="M254 68 L251 58" fill="none" stroke="#c8d4d3" stroke-width="4"/>
+    <rect x="247" y="46" width="8" height="13" rx="1.5" fill="#13283e" stroke="#e4f1ee" stroke-width="1.2" transform="rotate(-10 251 52)"/>
+    <rect x="249" y="48" width="4" height="8" rx=".7" fill="#dffaff" transform="rotate(-10 251 52)"/>
+    <circle cx="251" cy="52" r="12" fill="#b4e9ff" opacity=".08"/>
+    <path d="M288 92 L300 102 L302 117" fill="none" stroke="#34485b" stroke-width="7"/>
+    <path d="M271 124 L270 138 M290 125 L295 138" fill="none" stroke="#17263a" stroke-width="7"/>
+    <path d="M263 139 L276 139 M289 139 L301 139" stroke="#d6dbd6" stroke-width="5"/>
+
+    <!-- Foredeck guest, filming the fireworks with a raised phone. -->
+    <ellipse cx="662" cy="51" rx="14" ry="5" fill="#ffd18d" opacity=".2"/>
+    <circle cx="663" cy="62" r="10" fill="#1a2b3d" stroke="#d0d7d2" stroke-width="2"/>
+    <path d="M654 59 Q655 47 668 52 Q675 58 672 66 L657 69Z" fill="#111d2d"/>
+    <path d="M653 74 Q662 69 672 76 L682 108 L674 125 L650 123 L646 100Z" fill="#334c60" stroke="#aebdc3" stroke-width="2"/>
+    <path d="M654 80 L645 66 L642 47" fill="none" stroke="#334c60" stroke-width="7"/>
+    <rect x="636" y="36" width="8" height="14" rx="2" fill="#172a3d" stroke="#d4e9ef" stroke-width="1.5" transform="rotate(-8 640 43)"/>
+    <rect x="638" y="38" width="4" height="9" rx=".8" fill="#edfbff" transform="rotate(-8 640 43)"/>
+    <circle cx="640" cy="43" r="13" fill="#a9e8ff" opacity=".1"/>
+    <path d="M671 81 L689 91 L696 105" fill="none" stroke="#334c60" stroke-width="7"/>
+    <path d="M654 120 L650 137 M671 121 L676 137" fill="none" stroke="#17263a" stroke-width="8"/>
+    <path d="M644 138 L657 138 M669 138 L682 138" stroke="#d6dbd6" stroke-width="5"/>
+
+    <!-- Fourth guest, leaning on the bow rail. -->
+    <ellipse cx="731" cy="69" rx="12" ry="5" fill="#ffd18d" opacity=".15"/>
+    <circle cx="731" cy="80" r="9" fill="#1d2c3a" stroke="#c4cfce" stroke-width="2"/>
+    <path d="M723 78 Q723 66 735 70 Q743 76 737 84 L726 87Z" fill="#101d2a"/>
+    <path d="M722 92 Q731 87 740 93 L750 116 L743 130 L720 127 L715 108Z" fill="#4b5967" stroke="#b3c0c3" stroke-width="2"/>
+    <path d="M724 98 L713 107 L704 105" fill="none" stroke="#4b5967" stroke-width="7"/>
+    <path d="M737 98 L750 104 L760 101" fill="none" stroke="#4b5967" stroke-width="7"/>
+    <path d="M723 125 L720 139 M739 126 L742 139" fill="none" stroke="#18283a" stroke-width="7"/>
+    <path d="M713 140 L726 140 M737 140 L749 140" stroke="#d6dbd6" stroke-width="5"/>
+  </g>
+
+  <!-- Stainless rails around the bow and stern. -->
+  <g fill="none" stroke="#e1e7e3" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M92 136 L92 91 Q93 83 102 83 L179 91 L197 124"/>
+    <path d="M110 91 L110 132 M151 94 L151 137 M176 96 L176 132" stroke-width="3"/>
+    <path d="M642 127 L668 85 Q673 76 685 74 L819 76 Q834 76 846 65 L884 57"/>
+    <path d="M675 83 L684 127 M723 80 L731 123 M772 78 L778 117 M821 74 L827 107" stroke-width="3"/>
+    <path d="M681 91 L837 87" stroke-width="2" opacity=".7"/>
+  </g>
+
+  <!-- Deck fittings and navigation lights. -->
+  <path d="M285 128 L306 128 M620 129 L640 129" stroke="#435d70" stroke-width="5" stroke-linecap="round"/>
+  <ellipse cx="136" cy="146" rx="30" ry="18" fill="url(#deckGlow)" opacity=".6"/>
+  <ellipse cx="798" cy="145" rx="28" ry="16" fill="url(#deckGlow)" opacity=".5"/>
+  <circle cx="135" cy="137" r="5" fill="#ffe3aa" stroke="#fff7df" stroke-width="2"/>
+  <circle cx="790" cy="139" r="5" fill="#ffcf85" stroke="#fff5dc" stroke-width="2"/>
+  <circle cx="875" cy="86" r="6" fill="#ffffff" stroke="#d8f3ff" stroke-width="2"/>
+  <circle cx="88" cy="135" r="4" fill="#ff5b55"/>
+  <path d="M338 131 L594 136" stroke="#fff5d9" stroke-width="3" opacity=".55"/>
+
+  <!-- Hull portholes. -->
+  <g fill="#a9d9e9" stroke="#d7e4e4" stroke-width="2" opacity=".8">
+    <ellipse cx="348" cy="179" rx="7" ry="4"/>
+    <ellipse cx="389" cy="180" rx="7" ry="4"/>
+    <ellipse cx="430" cy="180" rx="7" ry="4"/>
+    <ellipse cx="471" cy="180" rx="7" ry="4"/>
+  </g>
+</svg>
