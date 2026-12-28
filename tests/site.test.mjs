@@ -30,7 +30,7 @@ test('the previously validated full-screen Cosmos interface is the default page'
   assert.match(html, /<section class="control-room" id="controlRoom"/);
   assert.match(html, /<div class="control-dock" role="toolbar"/);
   assert.match(html, /<div class="finale-countdown" id="finaleCountdown"/);
-  assert.match(html, /<div class="sound-control"/);
+  assert.doesNotMatch(html, /sound-control|soundToggle|soundLabel/);
   assert.match(html, /\.control-room\{position:fixed;z-index:6;inset:0;opacity:1;visibility:visible/);
   assert.match(html, /\.finale-countdown\{[^}]*display:flex/);
 });
@@ -272,25 +272,32 @@ test('the music passage uses the measured 69.8 BPM beat grid and rocket flight c
   assert.match(script, /beatIndex:16\.5/);
   assert.match(script, /beatIndex:19,shots:3,power:1\.20/);
   assert.doesNotMatch(script, /beatIndex:20,shots:/);
-  assert.match(script, /const synchronizedSalvos=synchronizedSalvoPlan\.map/);
-  assert.match(script, /launchAtSeconds:MUSIC_BEAT_ANCHOR_SECONDS\+event\.beatIndex\*MUSIC_BEAT_SECONDS/);
+  assert.match(script, /let synchronizedSalvos=\[\]/);
+  assert.match(script, /function configureSynchronizedSalvos\(trackStartSeconds\)/);
+  assert.match(script, /const hasMeasuredCue=musicLoopOffset===0&&Number\.isFinite\(trackStartSeconds\)&&trackStartSeconds>=MUSIC_CUE_START_SECONDS-1\.5/);
+  assert.match(script, /const firstBeatIndex=Math\.ceil\(\(trackStartSeconds\+firstFlight-MUSIC_BEAT_ANCHOR_SECONDS\)\/MUSIC_BEAT_SECONDS-1e-7\)/);
+  assert.match(script, /firstImpactBeatSeconds=MUSIC_BEAT_ANCHOR_SECONDS\+firstBeatIndex\*MUSIC_BEAT_SECONDS-trackStartSeconds/);
+  assert.match(script, /launchAtSeconds:Math\.max\(0,impactAt-trackStartSeconds-estimateRocketFlightSeconds\(event\.power\)\)/);
   assert.match(script, /let nextSynchronizedSalvo=0/);
 });
 
 
-test('background music seeks to the matching show-clock position when enabled', () => {
-  assert.match(script, /function alignMusicToShowClock\(now=performance\.now\(\)\)/);
-  assert.match(script, /const target=MUSIC_CUE_START_SECONDS\+elapsed/);
-  assert.match(script, /music\.currentTime=Number\.isFinite\(duration\)&&duration>0\?target%duration:target/);
-  assert.match(script, /if\(music\.readyState>=1\)seek\(\)/);
-  assert.match(script, /music\.addEventListener\('loadedmetadata',seek,\{once:true\}\)/);
-  assert.match(script, /if\(enabled\)\{\s*window\.waterfrontAmbienceController\?\.setEnabled\(true\)[\s\S]*?alignMusicToShowClock\(performance\.now\(\)\)/);
-  assert.match(script, /if\(soundEnabled\)alignMusicToShowClock\(now\)/);
+test('the soundtrack starts with the match and is never restarted at the 3D-to-Cosmos handoff', () => {
+  assert.match(script, /function startContinuousSound\(\)/);
+  assert.match(script, /music\.play\(\)\.catch/);
+  assert.match(script, /music\.currentTime=MUSIC_CUE_START_SECONDS/);
+  assert.match(script, /window\.waterfrontAmbienceController\?\.setEnabled\(true\)/);
+  assert.match(script, /window\.startContinuousSound=startContinuousSound/);
+  assert.match(script, /cosmosMusicStartSeconds=soundEnabled&&musicStarted&&!music\.paused/);
+  assert.doesNotMatch(script, /music\.pause\(\)|alignMusicToShowClock|music\.currentTime=Number\.isFinite/);
 });
 
 test('the audio element is the master timeline only while playback is actually running', () => {
   assert.match(script, /function getShowElapsedSeconds\(now=performance\.now\(\)\)/);
-  assert.match(script, /if\(soundEnabled&&!music\.paused&&music\.readyState>=2&&Number\.isFinite\(music\.currentTime\)\)/);
+  assert.match(script, /if\(soundEnabled&&musicStarted&&!music\.paused&&cosmosMusicStartSeconds!==null&&Number\.isFinite\(music\.currentTime\)\)/);
+  assert.match(script, /getMusicTimelineSeconds\(\)-cosmosMusicStartSeconds/);
+  assert.match(script, /music\.addEventListener\('timeupdate',getMusicTimelineSeconds\)/);
+  assert.match(script, /musicLoopOffset\+=duration;\s*musicBeatUsesTrackAnchor=false/);
   assert.match(script, /return finaleStartedAt\?Math\.max\(0,\(now-finaleStartedAt\)\/1000\):0/);
 });
 
@@ -334,7 +341,7 @@ test('the fifteen-second countdown follows the soundtrack clock while it plays',
 
 test('the finale lettering reveal begins on the next measured music beat after both bursts', () => {
   assert.match(script, /function nextMusicBeatElapsed\(now=performance\.now\(\)\)/);
-  assert.match(script, /const trackTime=MUSIC_CUE_START_SECONDS\+getShowElapsedSeconds\(now\)/);
+  assert.match(script, /const trackTime=getMusicTimelineSeconds\(\)/);
   assert.match(script, /const beatIndex=Math\.ceil\(\(trackTime-MUSIC_BEAT_ANCHOR_SECONDS\)\/MUSIC_BEAT_SECONDS-1e-7\)/);
   assert.match(script, /finalePhase='reveal';finalePhaseAt=now;finalePhaseBeatAt=nextMusicBeatElapsed\(now\)/);
   assert.match(script, /finalePhase==='reveal'&&getShowElapsedSeconds\(now\)>=finalePhaseBeatAt/);
@@ -344,39 +351,23 @@ test('the finale lettering reveal begins on the next measured music beat after b
 });
 
 
-test('the soundtrack is loaded into a seekable Blob URL before sound can be enabled', () => {
+test('the soundtrack is prepared for seamless playback and starts only from the ignition gesture', () => {
   assert.match(script, /const musicSeekableReady=\(async\(\)=>\{/);
   assert.match(script, /const response=await fetch\(music\.src,\{cache:'force-cache'\}\)/);
   assert.match(script, /const musicBlob=await response\.blob\(\)/);
+  assert.match(script, /if\(musicStarted\)return false/);
   assert.match(script, /const seekableUrl=URL\.createObjectURL\(musicBlob\)/);
-  assert.match(script, /music\.src=seekableUrl;music\.load\(\)/);
-  assert.match(script, /soundButton\.disabled=true/);
-  assert.match(script, /soundTrackReady=true;\s*updateSoundButtonAvailability\(\)/);
+  assert.match(script, /music\.src=seekableUrl;music\.preload='auto';music\.load\(\)/);
   assert.match(script, /music\.dataset\.seekable='true'/);
+  assert.match(html, /id="backgroundMusic"[^>]*preload="auto"[^>]*loop/);
+  assert.match(script, /music\.volume=\.62;music\.preload='auto';music\.loop=true/);
 });
 
-
-test('the soundtrack is fetched once before being assigned to its seekable Blob URL', () => {
-  assert.match(html, /id="backgroundMusic"[^>]*preload="none"/);
-  assert.match(script, /music\.volume=\.62;music\.preload="none"/);
-  assert.match(script, /const response=await fetch\(music\.src,\{cache:'force-cache'\}\)/);
-  assert.match(script, /music\.preload='auto';music\.src=seekableUrl;music\.load\(\)/);
-});
-
-
-test('the waterfront ambience module is registered before the sound control becomes available', () => {
-  assert.match(script, /let soundTrackReady=false,waterfrontAmbienceReady=false/);
+test('the continuous ambience has a single automatic start and no user-operated sound switch', () => {
   assert.match(script, /window\.registerWaterfrontAmbience=controller=>\{/);
-  assert.match(script, /function updateSoundButtonAvailability\(\)/);
-  assert.match(script, /soundButton\.disabled=\!\(soundTrackReady&&waterfrontAmbienceReady\)/);
-  assert.match(script, /soundTrackReady=true;\s*updateSoundButtonAvailability\(\)/);
-  assert.match(html, /import \{ createWaterfrontAmbience \} from '\.\/src\/js\/waterfront-ambience\.mjs\?v=/);
+  assert.match(script, /function startContinuousSound\(\)/);
+  assert.match(script, /window\.waterfrontAmbienceController\?\.setEnabled\(true\)/);
+  assert.doesNotMatch(script, /waterfrontAmbienceController\?\.setEnabled\(false\)|music\.pause\(\)|setSoundEnabled|soundButton/);
+  assert.doesNotMatch(html, /sound-control|soundToggle|soundLabel|Activer le son|Couper le son/);
   assert.match(html, /registerWaterfrontAmbience\?\.\(createWaterfrontAmbience\(\)\)/);
-});
-
-test('the sound switch fades the waterfront ambience in and out with the music', () => {
-  assert.match(script, /waterfrontAmbienceController\?\.setEnabled\(true\)/);
-  assert.match(script, /waterfrontAmbienceController\?\.setEnabled\(false\)/);
-  assert.match(script, /music\.pause\(\);window\.waterfrontAmbienceController\?\.setEnabled\(false\)/);
-  assert.match(script, /soundEnabled=false;window\.waterfrontAmbienceController\?\.setEnabled\(false\)/);
 });
