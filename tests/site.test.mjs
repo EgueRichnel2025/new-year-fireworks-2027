@@ -204,3 +204,13 @@ test('boat pose and wave sampling are cached once per animation frame', () => {
   assert.match(script, /cachedBoatPose=\{mobile,width,height,centerX,x:centerX-width\*\.5/);
   assert.match(script, /cachedBoatPoseAt=now;cachedBoatPoseViewport=viewportKey/);
 });
+
+
+test('firework bursts cast a matching coloured glow over the boat and passengers', () => {
+  assert.match(script, /function drawWaterfrontBoatFireworkGlow\(pose\)/);
+  assert.match(script, /for\(const flare of shellFlares\)/);
+  assert.match(script, /const horizontal=Math\.max\(0,1-Math\.abs\(flare\.x-pose\.centerX\)\/\(w\*\.46\)\)/);
+  assert.match(script, /const heightFactor=Math\.max\(0,Math\.min\(1,\(waterlineY-flare\.y\)\/\(h\*\.52\)\)\)/);
+  assert.match(script, /glow\(pose\.centerX,pose\.y\+pose\.height\*\.48,pose\.width\*\.72,strongest/);
+  assert.match(script, /drawWaterfrontBoatFireworkGlow\(boatPose\)/);
+});
