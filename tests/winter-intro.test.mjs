@@ -184,7 +184,7 @@ test('the visible fuse revision bypasses stale cached garden assets and scripts'
   const revision = '20261227-fuse-centered-10';
   assert.ok(moduleSource.includes(`city-winter-garden.glb?v=${revision}`));
   assert.ok(previewModuleSource.includes(`city-winter-garden.glb?v=${revision}`));
-  assert.ok(html.includes('winter-intro.js?v=20261228-github-pages-path-fix-1'));
+  assert.ok(html.includes('winter-intro.js?v=20261228-mobile-responsive-sharpness-1'));
   assert.ok(previewHtml.includes('city-garden-preview.js?v=20261228-github-pages-path-fix-1'));
 });
 
