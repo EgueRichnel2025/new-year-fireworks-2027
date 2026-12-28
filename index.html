@@ -337,23 +337,23 @@ function makeWaterGlints(){
  waterGlints.length=0;waterWaveBands.length=0;
  const anchors=[.025,.085,.145,.215,.285,.355,.425,.495,.565,.635,.705,.775,.845,.915,.975];
  const colors=['#ffd69a','#9acfff','#f8c77f','#a8cfff','#ffe0a5','#82bfff'];
- const count=Math.min(112,Math.max(54,Math.round(w/14)));
+ const count=Math.min(128,Math.max(62,Math.round(w/12.5)));
  for(let i=0;i<count;i++){
   const depth=Math.pow(Math.random(),.82),anchor=anchors[Math.random()*anchors.length|0];
   const spread=(w*.006+w*.075*depth)*rand(.22,.82);
   waterGlints.push({
    anchor,offset:rand(-spread,spread),depth,
-   length:rand(24,58)*(.72+depth*1.35),
-   alpha:rand(.1,.22),width:rand(.95,2),
-   phase:rand(0,TAU),speed:rand(.0008,.0021),drift:rand(3,9),
+   length:rand(30,72)*(.72+depth*1.35),
+   alpha:rand(.15,.28),width:rand(1.1,2.25),
+   phase:rand(0,TAU),speed:rand(.0009,.0023),drift:rand(4,12),
    color:pick(colors)
   });
  }
  // Longer moving wave crests make the water motion readable even between fireworks.
- for(let i=0;i<21;i++)waterWaveBands.push({
-  x:rand(-.12,1.02),depth:rand(.1,.98),length:rand(w*.055,w*.23),
-  phase:rand(0,TAU),speed:rand(.00065,.00155),amplitude:rand(1.5,3.8),
-  drift:rand(4,14),alpha:rand(.085,.18),width:rand(.9,1.5),
+ for(let i=0;i<36;i++)waterWaveBands.push({
+  x:rand(-.12,1.02),depth:rand(.08,.99),length:rand(w*.07,w*.29),
+  phase:rand(0,TAU),speed:rand(.00075,.0018),amplitude:rand(2.2,5.1),
+  drift:rand(7,21),alpha:rand(.14,.25),width:rand(1.15,1.9),
   direction:Math.random()<.5?-1:1,
   color:pick(['#b9d9ef','#8dc9ec','#f2d6aa','#ffffff'])
  });
@@ -426,7 +426,7 @@ class WaterReflection{
   if(fade<=0||appear<=0)return;
   const waterHeight=Math.max(0,h-this.surface-5);
   paint.save();paint.globalCompositeOperation='screen';
-  glow(this.x,this.surface+12,Math.max(34,Math.min(w*.12,94))*this.power,this.color,fade*appear*.26,paint);
+  glow(this.x,this.surface+12,Math.max(38,Math.min(w*.14,108))*this.power,this.color,fade*appear*.34,paint);
   for(const strip of this.strips){
    const y=this.surface+7+strip.depth*waterHeight;
    const x=this.x+strip.offset+Math.sin(now*.00125+strip.phase)*7.2;
@@ -458,7 +458,7 @@ function drawAnimatedWater(now,targetCtx=ctx){
  paint.beginPath();paint.rect(0,surface+1,w,waterHeight-1);paint.clip();
  // Re-draw only the photographed water in short horizontal slices. The skyline and shore stay untouched.
  if(cityImageLayout&&cityImage.complete&&cityImage.naturalWidth){
-  const layout=cityImageLayout,rowHeight=reduced?13:7.5,amplitude=reduced?1.1:4.8;
+  const layout=cityImageLayout,rowHeight=reduced?12:5.8,amplitude=reduced?1.4:(w<600?4.4:7.4);
   for(let y=surface+1;y<h;y+=rowHeight){
    const sliceHeight=Math.min(rowHeight+.72,h-y);
    const drift=Math.sin(y*.021+now*.00115)*amplitude
@@ -478,13 +478,13 @@ function drawAnimatedWater(now,targetCtx=ctx){
  paint.globalCompositeOperation='screen';
  for(const glint of waterGlints){
   const phase=now*glint.speed+glint.phase;
-  const y=surface+4+glint.depth*Math.max(1,waterHeight-8)+Math.sin(phase*1.2)*2.1;
+  const y=surface+4+glint.depth*Math.max(1,waterHeight-8)+Math.sin(phase*1.2)*3.2;
   const x=glint.anchor*w+glint.offset+Math.sin(phase)*glint.drift;
   const length=glint.length*(.62+.38*Math.sin(phase*1.7));
   paint.globalAlpha=glint.alpha*(.48+.52*Math.sin(phase*1.35));
   paint.strokeStyle=glint.color;paint.lineWidth=glint.width;
   paint.beginPath();paint.moveTo(x-length*.5,y);
-  paint.quadraticCurveTo(x,y+Math.sin(phase+.8)*1.8,x+length*.5,y+Math.sin(phase)*1.1);paint.stroke();
+  paint.quadraticCurveTo(x,y+Math.sin(phase+.8)*2.8,x+length*.5,y+Math.sin(phase)*1.7);paint.stroke();
  }
  // A few broad, low-contrast wave crests prevent the surface from reading as a flat animated texture.
  for(const band of waterWaveBands){
