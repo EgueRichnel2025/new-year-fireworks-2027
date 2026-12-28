@@ -156,12 +156,25 @@ test('the production intro loads the winter park GLB and the existing city-night
   assert.match(moduleSource, /new THREE\.Vector3\(0, 1\.95, -4\.9\)/);
 });
 
+test('winter garden asset URLs preserve the GitHub Pages project subpath', () => {
+  const pagesModuleUrl = 'https://eguerichnel2025.github.io/new-year-fireworks-2027/src/js/winter-intro.js';
+  const previewModuleUrl = 'https://eguerichnel2025.github.io/new-year-fireworks-2027/src/js/city-garden-preview.js';
+  const mainModelPath = moduleSource.match(/const MODEL_URL = new URL\('([^']+)', import\.meta\.url\)\.href;/)?.[1];
+  const previewModelPath = previewModuleSource.match(/const MODEL_URL = new URL\('([^']+)', import\.meta\.url\)\.href;/)?.[1];
+  assert.ok(mainModelPath, 'the production model URL must be resolved from its module URL');
+  assert.ok(previewModelPath, 'the preview model URL must be resolved from its module URL');
+  assert.equal(new URL(mainModelPath, pagesModuleUrl).pathname, '/new-year-fireworks-2027/assets/3d/city-winter-garden.glb');
+  assert.equal(new URL(previewModelPath, previewModuleUrl).pathname, '/new-year-fireworks-2027/assets/3d/city-winter-garden.glb');
+  assert.match(previewModuleSource, /new URL\('\.\.\/\.\.\/assets\/images\/city-night-background\.webp', import\.meta\.url\)/);
+  assert.match(moduleSource, /new URL\('\.\.\/\.\.\/assets\/images\/city-night-background\.webp', import\.meta\.url\)/);
+});
+
 test('the visible fuse revision bypasses stale cached garden assets and scripts', () => {
   const revision = '20261227-fuse-centered-10';
   assert.ok(moduleSource.includes(`city-winter-garden.glb?v=${revision}`));
   assert.ok(previewModuleSource.includes(`city-winter-garden.glb?v=${revision}`));
-  assert.ok(html.includes('winter-intro.js?v=20261228-ordered-firework-audio-2'));
-  assert.ok(previewHtml.includes(`city-garden-preview.js?v=${revision}`));
+  assert.ok(html.includes('winter-intro.js?v=20261228-github-pages-path-fix-1'));
+  assert.ok(previewHtml.includes('city-garden-preview.js?v=20261228-github-pages-path-fix-1'));
 });
 
 test('the match is a physical 3D object with no hand or character asset', () => {
@@ -345,12 +358,17 @@ test('the firework particle renderer uses dynamic GPU buffers and constant-time 
   assert.ok(moduleSource.includes('fireworkParticles[i] = fireworkParticles[fireworkParticles.length - 1]'));
   assert.ok(moduleSource.includes('sparkData[i] = sparkData[sparkData.length - 1]'));
   assert.ok(moduleSource.includes('const pixelRatioForViewport = () =>'));
-  assert.ok(moduleSource.includes('(lowPowerDevice ? 0.7 : 0.78)'));
-  assert.ok(moduleSource.includes('(lowPowerDevice ? 0.8 : 0.88)'));
+  assert.ok(moduleSource.includes('(lowPowerDevice ? 1.0 : 1.5)'));
+  assert.ok(moduleSource.includes('(lowPowerDevice ? 1.25 : 1.75)'));
   assert.ok(moduleSource.includes('const fireworkCapacity = 4 * 160 + 12 * 80'));
   assert.ok(moduleSource.includes('function pushFireworkParticle(particle)'));
   assert.ok(moduleSource.includes('fireworkParticles[fireworkCapacity - 1] = particle'));
   assert.ok(moduleSource.includes('canvas.dataset.fireworkParticleCapacity = String(fireworkCapacity)'));
+});
+
+test('WebGL and Cosmos preserve sharper output on high-DPI screens with device-aware limits', () => {
+  assert.match(moduleSource, /window\.innerWidth < 620\s+\? \(lowPowerDevice \? 1\.0 : 1\.5\)\s+: \(lowPowerDevice \? 1\.25 : 1\.75\)/);
+  assert.match(inlineScript, /dpr=Math\.min\(devicePixelRatio\|\|1,innerWidth<620\?1\.5:1\.75\)/);
 });
 
 test('smoke uses one pooled GPU point cloud instead of per-puff sprite draw calls', () => {

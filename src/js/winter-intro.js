@@ -3,7 +3,7 @@ import { GLTFLoader } from '../../assets/vendor/three/examples/jsm/loaders/GLTFL
 import { DRACOLoader } from '../../assets/vendor/three/examples/jsm/loaders/DRACOLoader.js';
 import { createWinterIntroAudio } from './winter-intro-audio.mjs?v=20261228-match-fuse-audio-1';
 
-const MODEL_URL = '../../assets/3d/city-winter-garden.glb?v=20261227-fuse-centered-10';
+const MODEL_URL = new URL('../../assets/3d/city-winter-garden.glb?v=20261227-fuse-centered-10', import.meta.url).href;
 const TAU = Math.PI * 2;
 const clamp01 = (value) => Math.max(0, Math.min(1, value));
 const smooth = (value) => { const t = clamp01(value); return t * t * (3 - 2 * t); };
@@ -80,8 +80,8 @@ export async function startWinterIntro({ onComplete = () => {}, preview = false 
   const pixelRatioForViewport = () => Math.min(
     window.devicePixelRatio || 1,
     window.innerWidth < 620
-      ? (lowPowerDevice ? 0.7 : 0.78)
-      : (lowPowerDevice ? 0.8 : 0.88)
+      ? (lowPowerDevice ? 1.0 : 1.5)
+      : (lowPowerDevice ? 1.25 : 1.75)
   );
   let renderPixelRatio = pixelRatioForViewport();
 
