@@ -320,7 +320,7 @@ function getSmokeStamp(tint){
  smokeStampCache.set(tint,stamp);return stamp;
 }
 let intensity=1,autoShow=true;
-let finalePhase='idle',finalePhaseAt=0,finalePairExploded=0,finaleExplosionOrigins=[],messageShowUntil=0;
+let finalePhase='idle',finalePhaseAt=0,finalePhaseBeatAt=0,finalePairExploded=0,finaleExplosionOrigins=[],messageShowUntil=0;
 const finaleDuration=15_000;
 let finaleStartedAt=0;
 let nextGrandFinale=Infinity;
@@ -355,6 +355,11 @@ function getShowElapsedSeconds(now=performance.now()){
   if(audioElapsed>=0)return audioElapsed;
  }
  return finaleStartedAt?Math.max(0,(now-finaleStartedAt)/1000):0;
+}
+function nextMusicBeatElapsed(now=performance.now()){
+ const trackTime=MUSIC_CUE_START_SECONDS+getShowElapsedSeconds(now);
+ const beatIndex=Math.ceil((trackTime-MUSIC_BEAT_ANCHOR_SECONDS)/MUSIC_BEAT_SECONDS-1e-7);
+ return MUSIC_BEAT_ANCHOR_SECONDS+beatIndex*MUSIC_BEAT_SECONDS-MUSIC_CUE_START_SECONDS;
 }
 function alignMusicToShowClock(now=performance.now()){
  const elapsed=finaleStartedAt?Math.max(0,(now-finaleStartedAt)/1000):0;
@@ -1365,13 +1370,18 @@ function frame(now){
   byId('finaleCountdown').setAttribute('aria-label','La grande finale commence');
   launchFinalePair();
  }
- if(finalePhase==='pair'&&finalePairExploded>=2){finalePhase='reveal';finalePhaseAt=now;}
- if(finalePhase==='reveal'&&now-finalePhaseAt>=720){
-  finalePhase='writing';finalePhaseAt=now;
-  launchSkyMessage(celebrationMessages,{origins:finaleExplosionOrigins,hold:8800,maxSparks:w<600?1700:2900,softTransition:true});
+ if(finalePhase==='pair'&&finalePairExploded>=2){
+  finalePhase='reveal';finalePhaseAt=now;finalePhaseBeatAt=nextMusicBeatElapsed(now);
  }
- if(finalePhase==='writing'&&messageSparks.length===0){finalePhase='closing';finalePhaseAt=now;}
- if(finalePhase==='closing'&&now-finalePhaseAt>1_700){
+ if(finalePhase==='reveal'&&getShowElapsedSeconds(now)>=finalePhaseBeatAt){
+  finalePhase='writing';finalePhaseAt=now;
+  launchSkyMessage(celebrationMessages,{origins:finaleExplosionOrigins,hold:Math.round(MUSIC_BEAT_SECONDS*10_000),maxSparks:w<600?1700:2900,softTransition:true});
+ }
+ if(finalePhase==='writing'&&messageSparks.length===0){
+  finalePhase='closing';finalePhaseAt=now;
+  finalePhaseBeatAt=nextMusicBeatElapsed(now)+MUSIC_BEAT_SECONDS*2;
+ }
+ if(finalePhase==='closing'&&getShowElapsedSeconds(now)>=finalePhaseBeatAt){
   finalePhase='complete';finaleCompleted=true;autoShow=true;nextAuto=now+900;
  }
  for(let i=rockets.length-1;i>=0;i--){const r=rockets[i];r.update(dt);r.draw();if(r.dead)rockets.splice(i,1)}

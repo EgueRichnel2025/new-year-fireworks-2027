@@ -70,7 +70,7 @@ test('finale lettering uses bold typography and evenly packed luminous sparks', 
   assert.match(script, /const lines=compact\?\['PAIX • AMOUR','PROSPÉRITÉ'\]:\[overlay\.text\]/);
   assert.match(script, /drawFinaleReadabilityOverlay\(now\)/);
   assert.match(script, /ctx\.drawImage\(this\.stamp/);
-  assert.match(script, /hold:8800,maxSparks:w<600\?1700:2900,softTransition:true/);
+  assert.match(script, /hold:Math\.round\(MUSIC_BEAT_SECONDS\*10_000\),maxSparks:w<600\?1700:2900,softTransition:true/);
   assert.match(script, /'PAIX • AMOUR • PROSPÉRITÉ'/);
   assert.match(script, /particle\.life=Math\.min\(particle\.life,850\)/);
   assert.match(script, /puff\.life=Math\.min\(puff\.life,780\)/);
@@ -304,4 +304,16 @@ test('the countdown fireworks launch from a beat-locked schedule with flight-tim
 test('the fifteen-second countdown follows the soundtrack clock while it plays', () => {
   assert.match(script, /const elapsed=Math\.min\(finaleDuration,Math\.max\(0,getShowElapsedSeconds\(now\)\*1000\)\)/);
   assert.match(script, /getShowElapsedSeconds\(now\)>=finaleDuration\/1000/);
+});
+
+
+test('the finale lettering reveal begins on the next measured music beat after both bursts', () => {
+  assert.match(script, /function nextMusicBeatElapsed\(now=performance\.now\(\)\)/);
+  assert.match(script, /const trackTime=MUSIC_CUE_START_SECONDS\+getShowElapsedSeconds\(now\)/);
+  assert.match(script, /const beatIndex=Math\.ceil\(\(trackTime-MUSIC_BEAT_ANCHOR_SECONDS\)\/MUSIC_BEAT_SECONDS-1e-7\)/);
+  assert.match(script, /finalePhase='reveal';finalePhaseAt=now;finalePhaseBeatAt=nextMusicBeatElapsed\(now\)/);
+  assert.match(script, /finalePhase==='reveal'&&getShowElapsedSeconds\(now\)>=finalePhaseBeatAt/);
+  assert.match(script, /hold:Math\.round\(MUSIC_BEAT_SECONDS\*10_000\),maxSparks:w<600\?1700:2900,softTransition:true/);
+  assert.match(script, /finalePhaseBeatAt=nextMusicBeatElapsed\(now\)\+MUSIC_BEAT_SECONDS\*2/);
+  assert.match(script, /finalePhase==='closing'&&getShowElapsedSeconds\(now\)>=finalePhaseBeatAt/);
 });
