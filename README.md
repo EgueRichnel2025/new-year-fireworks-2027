@@ -15,7 +15,7 @@ A full-screen New Year fireworks experience. The opening is a Blender-authored w
 
 - One fixed **Cosmos** palette: violet, magenta, electric blue and white.
 - Automatic fireworks and varied shell patterns: peony, chrysanthemum, palm, willow, brocade, ring, crossette, spider, strobe, pistil, heart, bouquet/gerbe, five-petal rose and eight-petal rosace.
-- A one-time grand finale with exactly two distinct shells (a chrysanthemum and a golden brocade), whose sparks form four messages: **BONNE ANNÉE 2027**, **MEILLEURS VŒUX 2027**, **SANTÉ · BONHEUR · RÉUSSITE** and **PAIX · AMOUR · PROSPÉRITÉ**.
+- A one-time grand finale with exactly two distinct shells (a chrysanthemum and a golden brocade), whose sparks form three messages: **BONNE ANNÉE 2027**, **MEILLEURS VŒUX 2027** and **SANTÉ · BONHEUR · RÉUSSITE**.
 - Personal wishes built from firework particles.
 - Exactly three main actions: **Mon vœu**, **Plein écran** and **Partager**. The match has its own ignition sound; the fuse crackles until the rockets launch, then the soundtrack and waterfront ambience fade in and continue through the complete finale. There is no sound toggle.
 - Native share, clipboard copy, selectable-link and WhatsApp fallbacks.
