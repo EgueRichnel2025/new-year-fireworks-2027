@@ -237,3 +237,13 @@ test('the leisure boat artwork has warm cabin lighting and reflective glazing', 
   assert.match(boat, /fill="#ffd28d" opacity="\.19"/);
   assert.match(boat, /stroke="#ffe2ae" stroke-width="2" opacity="\.5"/);
 });
+
+
+test('two boat passengers visibly record the fireworks with illuminated phones', async () => {
+  const { readFile } = await import('node:fs/promises');
+  const boat = await readFile(new URL('../assets/images/waterfront-boat.svg', import.meta.url), 'utf8');
+  assert.match(boat, /rect x="247" y="46" width="8" height="13"/);
+  assert.match(boat, /rect x="249" y="48" width="4" height="8"/);
+  assert.match(boat, /rect x="636" y="36" width="8" height="14"/);
+  assert.match(boat, /rect x="638" y="38" width="4" height="9"/);
+});
