@@ -92,7 +92,7 @@ test('muting fades ambience smoothly without destroying the reusable audio graph
   assert.equal(state.masterLevel, 0);
   const context = FakeAudioContext.instances[0];
   const master = context.nodes.find(node => node instanceof FakeGain && node.connections.includes(context.destination));
-  assert.deepEqual(master.gain.events.at(-1), ['target', 0, 4, 0.42]);
+  assert.deepEqual(master.gain.events.at(-1), ['target', 0, 4, 0.2]);
   assert.ok(context.nodes.some(node => node instanceof FakeBufferSource && node.started && !node.stopped));
 });
 
@@ -133,5 +133,29 @@ test('a rapid mute during AudioContext resume cannot leave ambience accidentally
   assert.equal(ambience.getState().enabled, false);
   const context = FakeAudioContext.instances[0];
   const master = context.nodes.find(node => node instanceof FakeGain && node.connections.includes(context.destination));
-  assert.deepEqual(master.gain.events.at(-1), ['target', 0, 4, 0.42]);
+  assert.deepEqual(master.gain.events.at(-1), ['target', 0, 4, 0.2]);
+});
+
+
+test('the water bed remains the dominant ambience layer and fades out promptly', async () => {
+  FakeAudioContext.instances.length = 0;
+  const ambience = createWaterfrontAmbience({ AudioContextCtor: FakeAudioContext });
+  await ambience.setEnabled(true);
+  const context = FakeAudioContext.instances[0];
+  const gains = context.nodes.filter(node => node instanceof FakeGain).map(node => node.gain.value);
+  assert.ok(gains.includes(0.28), 'water wash should be the strongest layer');
+  assert.ok(gains.includes(0.06), 'fine foam should sit below the main water wash');
+  assert.ok(gains.includes(0.035), 'night wind should remain subtle');
+  await ambience.setEnabled(false);
+  const master = context.nodes.find(node => node instanceof FakeGain && node.connections.includes(context.destination));
+  assert.deepEqual(master.gain.events.at(-1), ['target', 0, 4, 0.2]);
+});
+
+
+test('procedural ambience uses no external sound asset or fake crowd voice', async () => {
+  const { readFile } = await import('node:fs/promises');
+  const source = await readFile(new URL('../src/js/waterfront-ambience.mjs', import.meta.url), 'utf8');
+  assert.doesNotMatch(source, /new Audio\(|fetch\(|https?:\/\//);
+  assert.match(source, /distant, low harbour air tone: no voices or synthetic crowd sounds/);
+  assert.match(source, /createBufferSource\(\)/);
 });

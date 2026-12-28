@@ -90,24 +90,24 @@ export function createWaterfrontAmbience({ AudioContextCtor } = {}) {
     const water = connectLayer(context, waterSource, [
       ['highpass', 48],
       ['lowpass', 520]
-    ], 0.105, master);
-    addModulation(context, water.gain, 0.047, 0.038, oscillators);
-    addModulation(context, water.gain, 0.113, 0.014, oscillators);
+    ], 0.28, master);
+    addModulation(context, water.gain, 0.047, 0.075, oscillators);
+    addModulation(context, water.gain, 0.113, 0.025, oscillators);
 
     // Fine foam and little lapping edges, kept quieter than the body of the water.
     const foam = connectLayer(context, waterSource, [
       ['highpass', 760],
       ['lowpass', 3400]
-    ], 0.022, master);
-    addModulation(context, foam.gain, 0.061, 0.009, oscillators);
-    addModulation(context, foam.gain, 0.157, 0.004, oscillators);
+    ], 0.06, master);
+    addModulation(context, foam.gain, 0.061, 0.018, oscillators);
+    addModulation(context, foam.gain, 0.157, 0.007, oscillators);
 
     // Soft night breeze, with very gentle stereo drift.
     const wind = connectLayer(context, windSource, [
       ['highpass', 115],
       ['lowpass', 720]
-    ], 0.018, master);
-    addModulation(context, wind.gain, 0.024, 0.005, oscillators);
+    ], 0.035, master);
+    addModulation(context, wind.gain, 0.024, 0.01, oscillators);
     const panner = context.createStereoPanner?.();
     if (panner) {
       wind.disconnect();
@@ -120,7 +120,7 @@ export function createWaterfrontAmbience({ AudioContextCtor } = {}) {
     connectLayer(context, windSource, [
       ['bandpass', 245, 0.55],
       ['lowpass', 560]
-    ], 0.0055, master);
+    ], 0.012, master);
 
     waterSource.start();
     windSource.start();
@@ -143,7 +143,7 @@ export function createWaterfrontAmbience({ AudioContextCtor } = {}) {
       master.gain.setTargetAtTime(
         requested ? AMBIENCE_MASTER_LEVEL : 0,
         now,
-        requested ? 0.9 : 0.42
+        requested ? 0.9 : 0.2
       );
       return true;
     } catch (error) {
