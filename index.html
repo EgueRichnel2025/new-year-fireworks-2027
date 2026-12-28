@@ -236,10 +236,12 @@ let musicStarted=false,musicLoopOffset=0,lastMusicCurrentTime=0;
 let cosmosMusicStartSeconds=null;
 window.registerWaterfrontAmbience=controller=>{
  window.waterfrontAmbienceController=controller;
- if(soundEnabled)controller.setEnabled(true).catch(error=>console.warn('Waterfront ambience could not start:',error));
+ if(musicFadeInStarted)controller.setEnabled(true).catch(error=>console.warn('Waterfront ambience could not start:',error));
 };
-music.volume=.62;music.preload='auto';music.loop=true;
-// Prepare a seekable copy before the visitor lights the match. If playback starts first,
+const MUSIC_OUTPUT_VOLUME=.62;
+let musicFadeTimer=null,musicFadeInStarted=false;
+music.volume=0;music.preload='auto';music.loop=true;
+// Prepare a seekable copy before the visitor touches the main fuse. If ignition starts first,
 // never replace the active media source: a source swap would interrupt the continuous soundtrack.
 const musicSeekableReady=(async()=>{
  try{
@@ -267,8 +269,9 @@ const musicSeekableReady=(async()=>{
 soundFiles.forEach(audio=>{audio.preload='auto';audio.load()});
 function startContinuousSound(){
  soundEnabled=true;
- window.waterfrontAmbienceController?.setEnabled(true).catch(error=>console.warn('Waterfront ambience could not start:',error));
- if(!music.paused)return;
+ if(musicStarted&&!music.paused)return;
+ if(musicFadeTimer!==null){clearInterval(musicFadeTimer);musicFadeTimer=null;}
+ music.volume=0;
  musicStarted=true;
  if(music.dataset.seekable==='true'&&music.readyState>=1){
   try{music.currentTime=MUSIC_CUE_START_SECONDS;}catch(error){console.warn('Soundtrack cue could not be selected:',error);}
@@ -279,7 +282,26 @@ function startContinuousSound(){
   console.warn('Continuous soundtrack could not start:',error);
  });
 }
+// Keep the early ignition sequence clean: music and waterfront ambience enter with
+// the first real rocket launch, after the match strike and fuse have been heard.
+function revealContinuousSound(){
+ if(!musicStarted||music.paused||musicFadeInStarted)return;
+ musicFadeInStarted=true;
+ window.waterfrontAmbienceController?.setEnabled(true).catch(error=>console.warn('Waterfront ambience could not start:',error));
+ const steps=24,intervalMs=45;
+ let step=0;
+ music.volume=0;
+ musicFadeTimer=setInterval(()=>{
+  step++;
+  music.volume=Math.min(MUSIC_OUTPUT_VOLUME,MUSIC_OUTPUT_VOLUME*step/steps);
+  if(step>=steps){
+   clearInterval(musicFadeTimer);
+   musicFadeTimer=null;
+  }
+ },intervalMs);
+}
 window.startContinuousSound=startContinuousSound;
+window.revealContinuousSound=revealContinuousSound;
 function playFireworkSound(kind,now){
  if(!soundEnabled)return;
  if(kind==='burst'){
@@ -1493,6 +1515,7 @@ function frame(now){
 }
 window.startCosmosShow=()=>{
  if(finaleStartedAt)return;
+ window.revealContinuousSound?.();
  const now=performance.now();
  document.body.classList.add('is-live');
  finaleStartedAt=now;countdownPaintAt=0;
@@ -1509,7 +1532,7 @@ window.startCosmosShow=()=>{
 })();
 </script>
 <script type="module">
-import { startWinterIntro } from './src/js/winter-intro.js?v=20261228-continuous-sound-1';
+import { startWinterIntro } from './src/js/winter-intro.js?v=20261228-ordered-firework-audio-2';
 import { createWaterfrontAmbience } from './src/js/waterfront-ambience.mjs?v=20261228-waterfront-ambience-1';
 window.registerWaterfrontAmbience?.(createWaterfrontAmbience());
 startWinterIntro({onComplete:()=>window.startCosmosShow()}).catch(error=>{
