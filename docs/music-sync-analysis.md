@@ -16,9 +16,11 @@ The selected 15-second passage starts at **72.26 seconds** and ends at **87.26 s
 ## Synchronisation design
 
 - The MP3 is fetched once and assigned through a Blob URL so seeking works even on simple local servers that do not expose HTTP byte ranges.
-- The HTML audio element's `currentTime` is the playback master clock whenever music is enabled.
-- On enabling sound, the music seeks to `72.26s + elapsed show time`, so enabling audio late does not restart the show out of sync.
-- When sound is disabled or playback is unavailable, the monotonic show clock (`performance.now`) keeps the visual timeline running normally.
+- The HTML audio element starts when the visitor lights the match (the first direct user gesture), which satisfies browser autoplay restrictions without presenting a separate sound switch.
+- When the seekable Blob preparation is ready before ignition, playback begins at `72.26s`; otherwise it starts immediately from the original source rather than waiting or swapping sources during playback.
+- The soundtrack is never paused or sought again at the 3D-to-Cosmos handoff. Cosmos captures the current audio timeline as its own zero point, so the 15-second countdown starts after the camera handoff while the same music keeps playing.
+- Musical salvo scheduling is rebased to the next measured beat while the original cue segment is still active. If the full track has looped during the introduction, or playback began before the measured cue was available, a local beat grid and the monotonic fallback keep the visual sequence running.
+- The music element loops, and the intro-to-Cosmos handoff does not stop or recreate the soundtrack.
 - Countdown salvos are scheduled by musical beat index and launch early enough to compensate for measured rocket flight time. The first desktop browser pass justified an additional 80 ms lead to account for the real Canvas update cadence.
 - The two finale rockets retain their existing distinct styles and stagger; their second burst leads into the next beat. The lettering reveal and ten-beat hold are also expressed in beat durations.
 - Whistle effects are triggered at rocket launch; burst/echo effects remain attached to actual explosions.
