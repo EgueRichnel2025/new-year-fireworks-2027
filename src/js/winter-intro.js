@@ -1,6 +1,7 @@
 import * as THREE from '../../assets/vendor/three/build/three.module.js';
 import { GLTFLoader } from '../../assets/vendor/three/examples/jsm/loaders/GLTFLoader.js';
 import { DRACOLoader } from '../../assets/vendor/three/examples/jsm/loaders/DRACOLoader.js';
+import { createWinterIntroAudio } from './winter-intro-audio.mjs?v=20261228-match-fuse-audio-1';
 
 const MODEL_URL = '../../assets/3d/city-winter-garden.glb?v=20261227-fuse-centered-10';
 const TAU = Math.PI * 2;
@@ -17,6 +18,43 @@ export async function startWinterIntro({ onComplete = () => {}, preview = false 
   const canvas = document.getElementById('winterScene');
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   if (!canvas) throw new Error('Missing #winterScene canvas');
+
+  const introAudioSamples = new Map();
+  const introSampleIds = { whistle: 'fireworkWhistle', burst: 'fireworkBurst', echo: 'fireworkEcho' };
+  const introAudio = createWinterIntroAudio({
+    playSample(kind, { volume = 0.5, delayMs = 0 } = {}) {
+      const template = document.getElementById(introSampleIds[kind]);
+      if (!template) return;
+      const sample = template.cloneNode(true);
+      sample.preload = 'auto';
+      sample.volume = Math.max(0, Math.min(1, volume));
+      let timer = 0;
+      const cleanup = () => {
+        if (timer) window.clearTimeout(timer);
+        sample.pause();
+        sample.removeAttribute('src');
+        sample.load();
+        introAudioSamples.delete(sample);
+      };
+      introAudioSamples.set(sample, cleanup);
+      sample.addEventListener('ended', cleanup, { once: true });
+      const play = () => {
+        timer = 0;
+        try { sample.currentTime = 0; } catch { /* metadata may still be loading */ }
+        sample.play().catch((error) => {
+          console.warn('Winter intro firework sample could not play:', error);
+          cleanup();
+        });
+      };
+      if (delayMs > 0) timer = window.setTimeout(play, delayMs);
+      else play();
+    },
+  });
+  function disposeIntroAudio() {
+    for (const cleanup of [...introAudioSamples.values()]) cleanup();
+    void introAudio.dispose();
+  }
+
   canvas.dataset.stage = 'loading';
   const interactionHint = document.getElementById('winterInteractionHint');
   const loadingScreen = document.getElementById('winterLoading');
@@ -500,6 +538,7 @@ export async function startWinterIntro({ onComplete = () => {}, preview = false 
   function lightMatch() {
     if (matchLit || ignitionStartedAt !== null) return;
     matchLit = true;
+    introAudio.matchLit();
     matchFlame.position.copy(matchHeadPosition).add(new THREE.Vector3(0, 0.035, 0));
     matchFlame.quaternion.identity();
     matchFlame.visible = true;
@@ -513,6 +552,7 @@ export async function startWinterIntro({ onComplete = () => {}, preview = false 
   function igniteAtMainFuse() {
     if (ignitionStartedAt !== null) return;
     setMatchHeadPosition(fuseStart.clone().add(new THREE.Vector3(0, 0.055, 0)), true);
+    introAudio.igniteFuse();
     ignitionStartedAt = timelineSeconds;
     matchDragging = false;
     if (activeMatchPointerId !== null) {
@@ -901,6 +941,7 @@ export async function startWinterIntro({ onComplete = () => {}, preview = false 
     { projectile = rockets[index], particleCount = 160, particleLife = [2.65, 3.35], sparkCount = 34 } = {}
   ) {
     if (projectile?.userData.exploded) return;
+    introAudio.burst(index);
     if (projectile) {
       projectile.userData.exploded = true;
       projectile.visible = false;
@@ -1162,6 +1203,7 @@ export async function startWinterIntro({ onComplete = () => {}, preview = false 
     const rocket = rockets[index];
     if (!rocket || rocket.userData.launch) return;
     rocket.userData.launch = { start: seconds, duration: 2.55 + index * 0.12, startPosition: rocket.position.clone() };
+    introAudio.launch(index);
     rocket.userData.exploded = false;
     canvas.dataset.rocketLaunchTimes = rockets.map((candidate) => candidate?.userData.launch?.start ?? '').join(',');
     rocket.userData.lastTrailTime = seconds;
@@ -1576,6 +1618,7 @@ export async function startWinterIntro({ onComplete = () => {}, preview = false 
   function finishHandoff() {
     if (finished || disposed) return;
     finished = true;
+    disposeIntroAudio();
     window.removeEventListener('resize', resize);
     canvas.removeEventListener('pointerdown', handleMatchPointerDown);
     canvas.removeEventListener('pointermove', handleMatchPointerMove);
@@ -1676,6 +1719,7 @@ export async function startWinterIntro({ onComplete = () => {}, preview = false 
     ignite() { timelineSeconds = 0; },
     dispose() {
       disposed = true;
+      disposeIntroAudio();
       window.removeEventListener('resize', resize);
       canvas.removeEventListener('pointerdown', handleMatchPointerDown);
       canvas.removeEventListener('pointermove', handleMatchPointerMove);

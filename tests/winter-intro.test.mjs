@@ -132,7 +132,7 @@ test('the visible fuse revision bypasses stale cached garden assets and scripts'
   const revision = '20261227-fuse-centered-10';
   assert.ok(moduleSource.includes(`city-winter-garden.glb?v=${revision}`));
   assert.ok(previewModuleSource.includes(`city-winter-garden.glb?v=${revision}`));
-  assert.ok(html.includes('winter-intro.js?v=20261227-fluid-direct-cosmos-23'));
+  assert.ok(html.includes('winter-intro.js?v=20261228-interactive-ignition-audio-1'));
   assert.ok(previewHtml.includes(`city-garden-preview.js?v=${revision}`));
 });
 
@@ -160,6 +160,17 @@ test('the match requires a user touch to light and a drag to the centered fuse t
   assert.match(moduleSource, /if \(ignitionStartedAt === null\) \{/);
   assert.match(html, /pointer-events:auto;touch-action:none/);
   assert.match(html, /id="winterInteractionHint" role="status"/);
+});
+
+test('each stage of the tactile winter ignition plays its synchronized sound effect', () => {
+  assert.ok(moduleSource.includes("import { createWinterIntroAudio } from './winter-intro-audio.mjs?v="));
+  assert.ok(moduleSource.includes('introAudio.matchLit()'));
+  assert.ok(moduleSource.includes('introAudio.igniteFuse()'));
+  assert.ok(moduleSource.includes('introAudio.launch(index)'));
+  assert.ok(moduleSource.includes('introAudio.burst(index)'));
+  assert.ok(moduleSource.includes('function disposeIntroAudio()'));
+  assert.ok(moduleSource.includes('introAudio.dispose()'));
+  assert.ok(moduleSource.includes("introSampleIds = { whistle: 'fireworkWhistle', burst: 'fireworkBurst', echo: 'fireworkEcho' }"));
 });
 
 test('one shared ground fuse feeds four rocket branches and launches the rockets', () => {
