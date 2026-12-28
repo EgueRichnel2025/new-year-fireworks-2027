@@ -538,7 +538,6 @@ export async function startWinterIntro({ onComplete = () => {}, preview = false 
   function lightMatch() {
     if (matchLit || ignitionStartedAt !== null) return;
     matchLit = true;
-    window.startContinuousSound?.();
     introAudio.matchLit();
     matchFlame.position.copy(matchHeadPosition).add(new THREE.Vector3(0, 0.035, 0));
     matchFlame.quaternion.identity();
@@ -554,6 +553,7 @@ export async function startWinterIntro({ onComplete = () => {}, preview = false 
     if (ignitionStartedAt !== null) return;
     setMatchHeadPosition(fuseStart.clone().add(new THREE.Vector3(0, 0.055, 0)), true);
     introAudio.igniteFuse();
+    window.startContinuousSound?.();
     ignitionStartedAt = timelineSeconds;
     matchDragging = false;
     if (activeMatchPointerId !== null) {
@@ -1243,6 +1243,7 @@ export async function startWinterIntro({ onComplete = () => {}, preview = false 
     if (!rocket || rocket.userData.launch) return;
     rocket.userData.launch = { start: seconds, duration: 2.55 + index * 0.12, startPosition: rocket.position.clone() };
     introAudio.launch(index);
+    if (index === 0) window.revealContinuousSound?.();
     rocket.userData.exploded = false;
     canvas.dataset.rocketLaunchTimes = rockets.map((candidate) => candidate?.userData.launch?.start ?? '').join(',');
     rocket.userData.lastTrailTime = seconds;
